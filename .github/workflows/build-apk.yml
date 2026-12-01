@@ -20,7 +20,7 @@ jobs:
       - name: Install Dependencies
         run: |
           npm install
-          npm install -g @capacitor/cli
+          npm install -g @capacitor/cli@^6.0.0
 
       - name: Build Web App
         run: |
@@ -32,6 +32,7 @@ jobs:
           rm -rf android
           npx cap add android
           npx cap sync android
+          sed -i 's|</resources>|    <string name="default_web_client_id">770749227500-bcuelbshtnapo4ndmm7tnnhmvbpjuqhm.apps.googleusercontent.com</string>\n</resources>|' android/app/src/main/res/values/strings.xml
 
       - name: Setup Java
         uses: actions/setup-java@v4
@@ -44,6 +45,7 @@ jobs:
           cd android
           chmod +x gradlew
           ./gradlew assembleDebug
+          keytool -list -v -keystore ~/.android/debug.keystore -alias androiddebugkey -storepass android -keypass android | grep SHA1 || true
 
       - name: Upload APK Artifact
         uses: actions/upload-artifact@v4
