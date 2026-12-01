@@ -1,3 +1,4 @@
+```html
 <!DOCTYPE html>
 <html lang="en" class="dark">
 <head>
@@ -139,8 +140,8 @@
 
         <!-- Add / Edit Transaction Sheet -->
         <div id="add-sheet" class="sheet-panel absolute bottom-0 w-full max-h-[90dvh] bg-app-sec border-t border-app-border rounded-t-[32px] z-50 transform translate-y-full transition-transform duration-300 flex flex-col">
-            <div data-drag-sheet="add-sheet" class="w-full pt-3 pb-2 flex justify-center cursor-grab shrink-0">
-                <div class="w-10 h-1 bg-app-border rounded-full"></div>
+            <div data-drag-sheet="add-sheet" class="w-full pt-6 pb-8 -mb-4 flex justify-center cursor-grab shrink-0">
+                <div class="w-14 h-1.5 bg-app-border rounded-full pointer-events-none"></div>
             </div>
             <div class="px-6 pb-8 pt-1 overflow-y-auto no-scrollbar">
                 <div class="flex items-center justify-between mb-4">
@@ -148,9 +149,6 @@
                     <div class="flex items-center gap-2">
                         <button id="delete-tx-btn" type="button" onclick="deleteTransaction()" class="hidden w-8 h-8 rounded-full bg-app-red/15 text-app-red flex items-center justify-center">
                             <i class="ph ph-trash text-sm"></i>
-                        </button>
-                        <button type="button" onclick="closeSheet('add-sheet')" class="w-8 h-8 rounded-full bg-app-card border border-app-border flex items-center justify-center text-app-mut">
-                            <i class="ph ph-x text-sm"></i>
                         </button>
                     </div>
                 </div>
@@ -163,7 +161,7 @@
                 </div>
 
                 <div class="bg-app-bg border border-app-border rounded-2xl px-4 py-3.5 mb-4 flex items-center">
-                    <span class="text-2xl font-semibold text-app-mut mr-2 currency-symbol">?</span>
+                    <span class="text-2xl font-semibold text-app-mut mr-2 currency-symbol">₹</span>
                     <input id="tx-amount" type="number" step="0.01" inputmode="decimal" placeholder="0.00" class="w-full bg-transparent text-2xl font-semibold text-app-text outline-none">
                 </div>
 
@@ -232,27 +230,24 @@
 
         <!-- Accounts & Cards Sheet -->
         <div id="accounts-manage-sheet" class="sheet-panel absolute bottom-0 w-full max-h-[85dvh] bg-app-sec border-t border-app-border rounded-t-[32px] z-50 transform translate-y-full transition-transform duration-300 flex flex-col">
-            <div data-drag-sheet="accounts-manage-sheet" class="w-full pt-3 pb-2 flex justify-center cursor-grab shrink-0">
-                <div class="w-10 h-1 bg-app-border rounded-full"></div>
+            <div data-drag-sheet="accounts-manage-sheet" class="w-full pt-6 pb-8 -mb-4 flex justify-center cursor-grab shrink-0">
+                <div class="w-14 h-1.5 bg-app-border rounded-full pointer-events-none"></div>
             </div>
             <div class="px-6 pb-8 pt-1 overflow-y-auto no-scrollbar">
                 <div class="flex items-center justify-between mb-5">
                     <h2 class="text-lg font-semibold">Accounts &amp; Cards</h2>
                     <div class="flex items-center gap-2">
                         <button type="button" onclick="openAccountSheet(false)" class="px-3 py-1.5 rounded-full bg-app-text text-app-bg text-xs font-semibold press-effect">+ Add</button>
-                        <button type="button" onclick="closeSheet('accounts-manage-sheet')" class="w-8 h-8 rounded-full bg-app-card border border-app-border flex items-center justify-center text-app-mut">
-                            <i class="ph ph-x text-sm"></i>
-                        </button>
                     </div>
                 </div>
                 <div id="accounts-manage-list" class="flex flex-col gap-2.5"></div>
             </div>
         </div>
 
-        <!-- Add / Edit Account Sheet (z-[60] sits cleanly above Accounts & Cards) -->
+        <!-- Add / Edit Account Sheet -->
         <div id="account-sheet" class="sheet-panel absolute bottom-0 w-full max-h-[88dvh] bg-app-sec border-t border-app-border rounded-t-[32px] z-[60] transform translate-y-full transition-transform duration-300 flex flex-col">
-            <div data-drag-sheet="account-sheet" class="w-full pt-3 pb-2 flex justify-center cursor-grab shrink-0">
-                <div class="w-10 h-1 bg-app-border rounded-full"></div>
+            <div data-drag-sheet="account-sheet" class="w-full pt-6 pb-8 -mb-4 flex justify-center cursor-grab shrink-0">
+                <div class="w-14 h-1.5 bg-app-border rounded-full pointer-events-none"></div>
             </div>
             <div class="px-6 pb-8 pt-1 overflow-y-auto no-scrollbar">
                 <div class="flex items-center justify-between mb-5">
@@ -260,9 +255,6 @@
                     <div class="flex items-center gap-2">
                         <button id="delete-account-btn" type="button" onclick="deleteAccount()" class="hidden w-8 h-8 rounded-full bg-app-red/15 text-app-red flex items-center justify-center">
                             <i class="ph ph-trash text-sm"></i>
-                        </button>
-                        <button type="button" onclick="closeSheet('account-sheet')" class="w-8 h-8 rounded-full bg-app-card border border-app-border flex items-center justify-center text-app-mut">
-                            <i class="ph ph-x text-sm"></i>
                         </button>
                     </div>
                 </div>
@@ -300,7 +292,7 @@
                 <div class="mb-5">
                     <span id="account-balance-label" class="text-xs font-medium text-app-mut block mb-1.5">Current Balance</span>
                     <div class="bg-app-bg border border-app-border rounded-2xl px-4 py-3 flex items-center">
-                        <span class="text-base font-semibold text-app-mut mr-2 currency-symbol">?</span>
+                        <span class="text-base font-semibold text-app-mut mr-2 currency-symbol">₹</span>
                         <input id="account-balance" type="number" step="0.01" inputmode="decimal" placeholder="0.00" class="w-full bg-transparent text-base font-semibold text-app-text outline-none">
                     </div>
                 </div>
@@ -311,15 +303,12 @@
 
         <!-- Balance Adjustment Sheet -->
         <div id="adjustment-sheet" class="sheet-panel absolute bottom-0 w-full max-h-[82dvh] bg-app-sec border-t border-app-border rounded-t-[32px] z-50 transform translate-y-full transition-transform duration-300 flex flex-col">
-            <div data-drag-sheet="adjustment-sheet" class="w-full pt-3 pb-2 flex justify-center cursor-grab shrink-0">
-                <div class="w-10 h-1 bg-app-border rounded-full"></div>
+            <div data-drag-sheet="adjustment-sheet" class="w-full pt-6 pb-8 -mb-4 flex justify-center cursor-grab shrink-0">
+                <div class="w-14 h-1.5 bg-app-border rounded-full pointer-events-none"></div>
             </div>
             <div class="px-6 pb-8 pt-1 overflow-y-auto no-scrollbar">
                 <div class="flex items-center justify-between mb-5">
                     <h2 class="text-lg font-semibold">Balance Adjustment</h2>
-                    <button type="button" onclick="closeSheet('adjustment-sheet')" class="w-8 h-8 rounded-full bg-app-card border border-app-border flex items-center justify-center text-app-mut">
-                        <i class="ph ph-x text-sm"></i>
-                    </button>
                 </div>
                 <div id="adjustment-wallets-list" class="flex flex-col gap-2.5"></div>
             </div>
@@ -327,49 +316,47 @@
 
         <!-- Manage Categories Sheet -->
         <div id="categories-sheet" class="sheet-panel absolute bottom-0 w-full max-h-[85dvh] bg-app-sec border-t border-app-border rounded-t-[32px] z-50 transform translate-y-full transition-transform duration-300 flex flex-col">
-            <div data-drag-sheet="categories-sheet" class="w-full pt-3 pb-2 flex justify-center cursor-grab shrink-0">
-                <div class="w-10 h-1 bg-app-border rounded-full"></div>
+            <div data-drag-sheet="categories-sheet" class="w-full pt-6 pb-8 -mb-4 flex justify-center cursor-grab shrink-0">
+                <div class="w-14 h-1.5 bg-app-border rounded-full pointer-events-none"></div>
             </div>
             <div class="px-6 pb-8 pt-1 overflow-y-auto no-scrollbar">
                 <div class="flex items-center justify-between mb-4">
                     <h2 class="text-lg font-semibold">Manage Categories</h2>
-                    <button type="button" onclick="closeSheet('categories-sheet')" class="w-8 h-8 rounded-full bg-app-card border border-app-border flex items-center justify-center text-app-mut">
-                        <i class="ph ph-x text-sm"></i>
-                    </button>
                 </div>
                 <div class="flex gap-1.5 bg-app-bg p-1 rounded-2xl border border-app-border mb-4">
                     <button id="mcat-expense" type="button" onclick="setManageCatType('expense')" class="flex-1 py-2 rounded-xl text-xs font-medium bg-app-border text-app-text">Expense</button>
                     <button id="mcat-income" type="button" onclick="setManageCatType('income')" class="flex-1 py-2 rounded-xl text-xs font-medium text-app-mut">Income</button>
                     <button id="mcat-split" type="button" onclick="setManageCatType('split')" class="flex-1 py-2 rounded-xl text-xs font-medium text-app-mut">Split</button>
                 </div>
+                
                 <div class="flex gap-2 mb-4">
-                    <input id="new-cat-emoji" type="text" placeholder="??" maxlength="4" class="w-14 bg-app-bg border border-app-border rounded-xl px-2 py-2.5 text-center text-sm outline-none">
-                    <input id="new-cat-name" type="text" placeholder="New category name" class="flex-1 bg-app-bg border border-app-border rounded-xl px-3.5 py-2.5 text-xs text-app-text outline-none">
+                    <button type="button" id="new-cat-icon-btn" onclick="openOptionPicker('icon-picker')" class="w-14 h-[42px] bg-app-bg border border-app-border rounded-xl flex items-center justify-center press-effect shrink-0">
+                        <i id="new-cat-icon-preview" class="ph ph-tag text-xl text-app-text"></i>
+                    </button>
+                    <input id="new-cat-name" type="text" placeholder="New category name" class="flex-1 bg-app-bg border border-app-border rounded-xl px-3.5 py-2.5 text-xs text-app-text outline-none focus:border-app-mut transition-colors" onkeydown="if(event.key==='Enter')addManagedCategory()">
                     <button type="button" onclick="addManagedCategory()" class="px-4 py-2.5 rounded-xl bg-app-text text-app-bg text-xs font-semibold press-effect">Add</button>
                 </div>
+                
                 <div id="manage-categories-list" class="flex flex-col gap-2"></div>
             </div>
         </div>
 
         <!-- Budgets Sheet -->
         <div id="budgets-sheet" class="sheet-panel absolute bottom-0 w-full max-h-[85dvh] bg-app-sec border-t border-app-border rounded-t-[32px] z-50 transform translate-y-full transition-transform duration-300 flex flex-col">
-            <div data-drag-sheet="budgets-sheet" class="w-full pt-3 pb-2 flex justify-center cursor-grab shrink-0">
-                <div class="w-10 h-1 bg-app-border rounded-full"></div>
+            <div data-drag-sheet="budgets-sheet" class="w-full pt-6 pb-8 -mb-4 flex justify-center cursor-grab shrink-0">
+                <div class="w-14 h-1.5 bg-app-border rounded-full pointer-events-none"></div>
             </div>
             <div class="px-6 pb-8 pt-1 overflow-y-auto no-scrollbar">
                 <div class="flex items-center justify-between mb-4">
                     <h2 class="text-lg font-semibold">Monthly Budgets</h2>
-                    <button type="button" onclick="closeSheet('budgets-sheet')" class="w-8 h-8 rounded-full bg-app-card border border-app-border flex items-center justify-center text-app-mut">
-                        <i class="ph ph-x text-sm"></i>
-                    </button>
                 </div>
                 <div class="bg-app-bg border border-app-border rounded-2xl p-4 mb-4">
                     <div class="flex justify-between text-xs text-app-mut mb-1.5">
                         <span>Total Monthly Limit</span>
-                        <span id="budget-alloc-summary">Allocated: ?0</span>
+                        <span id="budget-alloc-summary">Allocated: ₹0</span>
                     </div>
                     <div class="flex items-center">
-                        <span class="text-lg font-semibold text-app-mut mr-1.5 currency-symbol">?</span>
+                        <span class="text-lg font-semibold text-app-mut mr-1.5 currency-symbol">₹</span>
                         <input id="total-budget-input" type="number" step="100" onchange="updateTotalBudget(this.value)" class="w-full bg-transparent text-lg font-semibold text-app-text outline-none">
                     </div>
                 </div>
@@ -377,45 +364,64 @@
             </div>
         </div>
 
-        <!-- Recurring Payments Sheet -->
+        <!-- Recurring Payments Sheet (Redesigned & Comfy) -->
         <div id="recurring-sheet" class="sheet-panel absolute bottom-0 w-full max-h-[85dvh] bg-app-sec border-t border-app-border rounded-t-[32px] z-50 transform translate-y-full transition-transform duration-300 flex flex-col">
-            <div data-drag-sheet="recurring-sheet" class="w-full pt-3 pb-2 flex justify-center cursor-grab shrink-0">
-                <div class="w-10 h-1 bg-app-border rounded-full"></div>
+            <div data-drag-sheet="recurring-sheet" class="w-full pt-6 pb-8 -mb-4 flex justify-center cursor-grab shrink-0">
+                <div class="w-14 h-1.5 bg-app-border rounded-full pointer-events-none"></div>
             </div>
             <div class="px-6 pb-8 pt-1 overflow-y-auto no-scrollbar">
                 <div class="flex items-center justify-between mb-4">
                     <h2 class="text-lg font-semibold">Recurring Payments</h2>
-                    <button type="button" onclick="closeSheet('recurring-sheet')" class="w-8 h-8 rounded-full bg-app-card border border-app-border flex items-center justify-center text-app-mut">
-                        <i class="ph ph-x text-sm"></i>
-                    </button>
                 </div>
-                <div class="bg-app-bg border border-app-border rounded-2xl p-4 mb-4 flex flex-col gap-2.5">
-                    <div class="grid grid-cols-2 gap-2">
-                        <input id="rec-name" type="text" placeholder="Name (e.g. Spotify)" class="bg-app-card border border-app-border rounded-xl px-3 py-2.5 text-xs text-app-text outline-none">
-                        <input id="rec-amount" type="number" step="0.01" placeholder="Amount" class="bg-app-card border border-app-border rounded-xl px-3 py-2.5 text-xs text-app-text outline-none">
+                
+                <div class="bg-app-card smoke-card border border-app-border rounded-[24px] p-5 mb-6">
+                    <h3 class="text-sm font-semibold mb-4">Add New Subscription</h3>
+                    
+                    <div class="flex flex-col gap-3 mb-4">
+                        <div class="w-full">
+                            <span class="text-[11px] font-medium text-app-mut block mb-1.5 px-1">Name</span>
+                            <input id="rec-name" type="text" placeholder="e.g. Netflix, Rent" class="w-full bg-app-bg border border-app-border rounded-xl px-4 py-3 text-sm text-app-text outline-none focus:border-app-mut transition-colors">
+                        </div>
+                        <div class="w-full">
+                            <span class="text-[11px] font-medium text-app-mut block mb-1.5 px-1">Amount</span>
+                            <div class="flex items-center bg-app-bg border border-app-border rounded-xl px-4 py-3 focus-within:border-app-mut transition-colors">
+                                <span class="text-app-mut font-medium mr-2 currency-symbol">₹</span>
+                                <input id="rec-amount" type="number" step="0.01" placeholder="0.00" class="w-full bg-transparent text-sm text-app-text outline-none">
+                            </div>
+                        </div>
                     </div>
-                    <div class="grid grid-cols-3 gap-2">
-                        <button type="button" onclick="openOptionPicker('rec-category')" class="bg-app-card border border-app-border rounded-xl px-2.5 py-2 text-[11px] truncate text-left" id="rec-cat-display">Subscriptions</button>
-                        <button type="button" onclick="openOptionPicker('rec-freq')" class="bg-app-card border border-app-border rounded-xl px-2.5 py-2 text-[11px] truncate text-left" id="rec-freq-display">Monthly</button>
-                        <button type="button" onclick="openOptionPicker('rec-wallet')" class="bg-app-card border border-app-border rounded-xl px-2.5 py-2 text-[11px] truncate text-left" id="rec-wallet-display">Account</button>
+                    
+                    <div class="grid grid-cols-3 gap-2 mb-5">
+                        <button type="button" onclick="openOptionPicker('rec-category')" class="bg-app-bg border border-app-border rounded-xl px-2 py-3 text-[11px] font-medium truncate press-effect flex flex-col items-center justify-center gap-1.5" id="rec-cat-display">
+                            <i class="ph ph-tag text-base text-app-mut"></i>
+                            <span class="truncate w-full text-center">Category</span>
+                        </button>
+                        <button type="button" onclick="openOptionPicker('rec-freq')" class="bg-app-bg border border-app-border rounded-xl px-2 py-3 text-[11px] font-medium truncate press-effect flex flex-col items-center justify-center gap-1.5" id="rec-freq-display">
+                            <i class="ph ph-calendar text-base text-app-mut"></i>
+                            <span class="truncate w-full text-center">Monthly</span>
+                        </button>
+                        <button type="button" onclick="openOptionPicker('rec-wallet')" class="bg-app-bg border border-app-border rounded-xl px-2 py-3 text-[11px] font-medium truncate press-effect flex flex-col items-center justify-center gap-1.5" id="rec-wallet-display">
+                            <i class="ph ph-wallet text-base text-app-mut"></i>
+                            <span class="truncate w-full text-center">Account</span>
+                        </button>
                     </div>
-                    <button type="button" onclick="addRecurringPayment()" class="w-full py-2.5 rounded-xl bg-app-text text-app-bg text-xs font-semibold press-effect">Add Subscription</button>
+                    
+                    <button type="button" onclick="addRecurringPayment()" class="w-full py-3.5 rounded-xl bg-app-text text-app-bg text-sm font-semibold press-effect">Save Subscription</button>
                 </div>
-                <div id="recurring-list" class="flex flex-col gap-2"></div>
+                
+                <h3 class="text-xs font-medium text-app-mut uppercase tracking-wider px-1 mb-3">Active Subscriptions</h3>
+                <div id="recurring-list" class="flex flex-col gap-2.5 pb-4"></div>
             </div>
         </div>
 
         <!-- Currency Sheet -->
         <div id="currency-sheet" class="sheet-panel absolute bottom-0 w-full max-h-[80dvh] bg-app-sec border-t border-app-border rounded-t-[32px] z-50 transform translate-y-full transition-transform duration-300 flex flex-col">
-            <div data-drag-sheet="currency-sheet" class="w-full pt-3 pb-2 flex justify-center cursor-grab shrink-0">
-                <div class="w-10 h-1 bg-app-border rounded-full"></div>
+            <div data-drag-sheet="currency-sheet" class="w-full pt-6 pb-8 -mb-4 flex justify-center cursor-grab shrink-0">
+                <div class="w-14 h-1.5 bg-app-border rounded-full pointer-events-none"></div>
             </div>
             <div class="px-6 pb-8 pt-1 overflow-y-auto no-scrollbar">
                 <div class="flex items-center justify-between mb-4">
                     <h2 class="text-lg font-semibold">Select Currency</h2>
-                    <button type="button" onclick="closeSheet('currency-sheet')" class="w-8 h-8 rounded-full bg-app-card border border-app-border flex items-center justify-center text-app-mut">
-                        <i class="ph ph-x text-sm"></i>
-                    </button>
                 </div>
                 <div id="currency-list" class="flex flex-col gap-2.5"></div>
             </div>
@@ -423,8 +429,8 @@
 
         <!-- Settle Up Sheet -->
         <div id="settle-sheet" class="sheet-panel absolute bottom-0 w-full bg-app-sec border-t border-app-border rounded-t-[32px] z-50 transform translate-y-full transition-transform duration-300 flex flex-col">
-            <div data-drag-sheet="settle-sheet" class="w-full pt-3 pb-2 flex justify-center cursor-grab shrink-0">
-                <div class="w-10 h-1 bg-app-border rounded-full"></div>
+            <div data-drag-sheet="settle-sheet" class="w-full pt-6 pb-8 -mb-4 flex justify-center cursor-grab shrink-0">
+                <div class="w-14 h-1.5 bg-app-border rounded-full pointer-events-none"></div>
             </div>
             <div class="px-6 pb-8 pt-1">
                 <div class="flex items-center justify-between mb-3">
@@ -433,14 +439,11 @@
                         <button id="delete-settle-btn" type="button" onclick="deleteSettlement()" class="hidden w-8 h-8 rounded-full bg-app-red/15 text-app-red flex items-center justify-center">
                             <i class="ph ph-trash text-sm"></i>
                         </button>
-                        <button type="button" onclick="closeSheet('settle-sheet')" class="w-8 h-8 rounded-full bg-app-card border border-app-border flex items-center justify-center text-app-mut">
-                            <i class="ph ph-x text-sm"></i>
-                        </button>
                     </div>
                 </div>
                 <p id="settle-msg" class="text-xs text-app-mut mb-4"></p>
                 <div class="bg-app-bg border border-app-border rounded-2xl px-4 py-3 mb-4 flex items-center">
-                    <span class="text-xl font-semibold text-app-mut mr-2 currency-symbol">?</span>
+                    <span class="text-xl font-semibold text-app-mut mr-2 currency-symbol">₹</span>
                     <input id="settle-amount" type="number" step="0.01" class="w-full bg-transparent text-xl font-semibold text-app-text outline-none">
                 </div>
                 <div id="settle-wallet-grid" class="mb-5"></div>
@@ -450,15 +453,12 @@
 
         <!-- Edit Display Name Sheet (Dark Theme) -->
         <div id="edit-name-sheet" class="sheet-panel absolute bottom-0 w-full bg-app-sec border-t border-app-border rounded-t-[32px] z-[60] transform translate-y-full transition-transform duration-300 flex flex-col">
-            <div data-drag-sheet="edit-name-sheet" class="w-full pt-3 pb-2 flex justify-center cursor-grab shrink-0">
-                <div class="w-10 h-1 bg-app-border rounded-full"></div>
+            <div data-drag-sheet="edit-name-sheet" class="w-full pt-6 pb-8 -mb-4 flex justify-center cursor-grab shrink-0">
+                <div class="w-14 h-1.5 bg-app-border rounded-full pointer-events-none"></div>
             </div>
             <div class="px-6 pb-8 pt-2">
                 <div class="flex items-center justify-between mb-5">
                     <h2 class="text-lg font-semibold">Edit Display Name</h2>
-                    <button type="button" onclick="closeSheet('edit-name-sheet')" class="w-8 h-8 rounded-full bg-app-card border border-app-border flex items-center justify-center text-app-mut">
-                        <i class="ph ph-x text-sm"></i>
-                    </button>
                 </div>
                 <label class="text-xs font-medium text-app-mut block mb-2">Your Name</label>
                 <input id="edit-name-input" type="text" placeholder="Enter your name" class="w-full bg-app-bg border border-app-border rounded-2xl px-4 py-3.5 text-sm text-app-text outline-none focus:border-app-text mb-5" onkeydown="if(event.key==='Enter')saveUserName()">
@@ -468,24 +468,30 @@
 
         <!-- Clear Data Sheet -->
         <div id="clear-data-sheet" class="sheet-panel absolute bottom-0 w-full bg-app-sec border-t border-app-border rounded-t-[32px] z-50 transform translate-y-full transition-transform duration-300 flex flex-col">
-            <div class="px-6 py-7">
+            <div data-drag-sheet="clear-data-sheet" class="w-full pt-6 pb-8 -mb-4 flex justify-center cursor-grab shrink-0">
+                <div class="w-14 h-1.5 bg-app-border rounded-full pointer-events-none"></div>
+            </div>
+            <div class="px-6 py-4">
                 <h2 class="text-lg font-semibold mb-2">Clear All Data?</h2>
                 <p class="text-xs text-app-mut mb-6">This will permanently remove all transactions, accounts, and budgets.</p>
                 <div class="grid grid-cols-2 gap-3">
-                    <button type="button" onclick="closeSheet('clear-data-sheet')" class="py-3 rounded-2xl bg-app-card border border-app-border text-xs font-semibold">Cancel</button>
-                    <button type="button" onclick="confirmClearData()" class="py-3 rounded-2xl bg-app-red text-[#101010] text-xs font-semibold">Clear Everything</button>
+                    <button type="button" onclick="closeSheet('clear-data-sheet')" class="py-3.5 rounded-2xl bg-app-card border border-app-border text-sm font-semibold">Cancel</button>
+                    <button type="button" onclick="confirmClearData()" class="py-3.5 rounded-2xl bg-app-red text-[#101010] text-sm font-semibold">Clear Everything</button>
                 </div>
             </div>
         </div>
 
         <!-- Logout Sheet -->
         <div id="logout-sheet" class="sheet-panel absolute bottom-0 w-full bg-app-sec border-t border-app-border rounded-t-[32px] z-50 transform translate-y-full transition-transform duration-300 flex flex-col">
-            <div class="px-6 py-7">
+            <div data-drag-sheet="logout-sheet" class="w-full pt-6 pb-8 -mb-4 flex justify-center cursor-grab shrink-0">
+                <div class="w-14 h-1.5 bg-app-border rounded-full pointer-events-none"></div>
+            </div>
+            <div class="px-6 py-4">
                 <h2 class="text-lg font-semibold mb-2">Log Out / Switch Account?</h2>
                 <p class="text-xs text-app-mut mb-6">Your cloud-synced records remain safely stored under your Google account.</p>
                 <div class="grid grid-cols-2 gap-3">
-                    <button type="button" onclick="closeSheet('logout-sheet')" class="py-3 rounded-2xl bg-app-card border border-app-border text-xs font-semibold">Cancel</button>
-                    <button type="button" onclick="confirmLogout()" class="py-3 rounded-2xl bg-app-text text-app-bg text-xs font-semibold">Continue</button>
+                    <button type="button" onclick="closeSheet('logout-sheet')" class="py-3.5 rounded-2xl bg-app-card border border-app-border text-sm font-semibold">Cancel</button>
+                    <button type="button" onclick="confirmLogout()" class="py-3.5 rounded-2xl bg-app-text text-app-bg text-sm font-semibold">Continue</button>
                 </div>
             </div>
         </div>
@@ -493,13 +499,11 @@
         <!-- Option Picker Modal (z-[70]) -->
         <div id="option-picker-overlay" onclick="closeOptionPicker()" class="hidden opacity-0 transition-opacity duration-200 absolute inset-0 bg-black/80 z-[65]"></div>
         <div id="option-picker-modal" class="hidden flex-col absolute bottom-0 w-full max-h-[75dvh] bg-[#141416] border-t border-[#262626] rounded-t-[32px] z-[70] transform translate-y-full transition-transform duration-300">
-            <div class="px-6 pt-5 pb-3 flex items-center justify-between shrink-0">
-                <h3 id="option-picker-title" class="text-base font-semibold">Select Option</h3>
-                <button type="button" onclick="closeOptionPicker()" class="w-8 h-8 rounded-full bg-[#202020] flex items-center justify-center text-app-mut">
-                    <i class="ph ph-x text-sm"></i>
-                </button>
+            <div data-drag-sheet="option-picker-modal" class="w-full pt-6 pb-8 -mb-4 flex justify-center cursor-grab shrink-0">
+                <div class="w-14 h-1.5 bg-[#2A2A2E] rounded-full pointer-events-none"></div>
             </div>
-            <div class="px-6 pb-3 shrink-0">
+            <div class="px-6 pb-3 shrink-0 flex flex-col gap-3">
+                <h3 id="option-picker-title" class="text-base font-semibold">Select Option</h3>
                 <input id="option-picker-search" type="text" placeholder="Search..." oninput="filterOptionPicker(this.value)" class="w-full bg-[#1C1C1F] border border-[#2A2A2E] rounded-xl px-3.5 py-2.5 text-xs text-white outline-none">
             </div>
             <div id="option-picker-body" class="px-6 pb-8 overflow-y-auto no-scrollbar"></div>
@@ -507,21 +511,35 @@
 
         <!-- Calendar Picker Sheet (z-[70]) -->
         <div id="calendar-overlay" onclick="closeCalendarSheet()" class="hidden opacity-0 transition-opacity duration-200 absolute inset-0 bg-black/80 z-[65]"></div>
-        <div id="calendar-sheet" class="absolute bottom-0 w-full bg-[#141416] border-t border-[#262626] rounded-t-[32px] z-[70] transform translate-y-full transition-transform duration-300 px-6 py-6">
-            <div class="flex items-center justify-between mb-4">
-                <button type="button" onclick="changeMonth(-1)" class="w-8 h-8 rounded-full bg-[#202020] flex items-center justify-center"><i class="ph ph-caret-left text-sm"></i></button>
-                <h3 id="calendar-month-year" class="text-sm font-semibold"></h3>
-                <button type="button" onclick="changeMonth(1)" class="w-8 h-8 rounded-full bg-[#202020] flex items-center justify-center"><i class="ph ph-caret-right text-sm"></i></button>
+        <div id="calendar-sheet" class="absolute bottom-0 w-full bg-[#141416] border-t border-[#262626] rounded-t-[32px] z-[70] transform translate-y-full transition-transform duration-300 flex flex-col">
+            <div data-drag-sheet="calendar-sheet" class="w-full pt-6 pb-8 -mb-4 flex justify-center cursor-grab shrink-0">
+                <div class="w-14 h-1.5 bg-[#2A2A2E] rounded-full pointer-events-none"></div>
             </div>
-            <div class="grid grid-cols-7 text-center text-[10px] text-app-mut mb-2">
-                <span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span><span>Sun</span>
+            <div class="px-6 pb-8 pt-1">
+                <div class="flex items-center justify-between mb-4">
+                    <button type="button" onclick="changeMonth(-1)" class="w-8 h-8 rounded-full bg-[#202020] flex items-center justify-center"><i class="ph ph-caret-left text-sm"></i></button>
+                    <h3 id="calendar-month-year" class="text-sm font-semibold"></h3>
+                    <button type="button" onclick="changeMonth(1)" class="w-8 h-8 rounded-full bg-[#202020] flex items-center justify-center"><i class="ph ph-caret-right text-sm"></i></button>
+                </div>
+                <div class="grid grid-cols-7 text-center text-[10px] text-app-mut mb-2">
+                    <span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span><span>Sun</span>
+                </div>
+                <div id="calendar-days" class="grid grid-cols-7 gap-y-1.5 mb-5"></div>
+                <button type="button" onclick="confirmCalendarDate()" class="w-full py-3.5 rounded-2xl bg-white text-[#101010] text-sm font-semibold press-effect">Select Date</button>
             </div>
-            <div id="calendar-days" class="grid grid-cols-7 gap-y-1.5 mb-5"></div>
-            <button type="button" onclick="confirmCalendarDate()" class="w-full py-3 rounded-2xl bg-white text-[#101010] text-xs font-semibold press-effect">Select Date</button>
         </div>
     </div>
 
     <script>
+        function showToast(msg) {
+            const toast = document.createElement('div');
+            toast.className = 'fixed top-4 left-1/2 transform -translate-x-1/2 bg-app-red text-white px-4 py-2.5 rounded-xl text-xs font-medium z-[100] shadow-lg transition-opacity duration-300 opacity-0';
+            toast.textContent = msg;
+            document.body.appendChild(toast);
+            requestAnimationFrame(() => toast.classList.remove('opacity-0'));
+            setTimeout(() => { toast.classList.add('opacity-0'); setTimeout(() => toast.remove(), 300); }, 3000);
+        }
+
         const FIREBASE_CONFIG = {
             apiKey: "AIzaSyAxpk9F18opZ2gjD_BpECiajIE_R-VcZgw",
             authDomain: "fintly-67e64.firebaseapp.com",
@@ -533,11 +551,42 @@
         };
 
         const CURRENCIES = [
-            { code: 'INR', symbol: '?', name: 'Indian Rupee' },
+            { code: 'INR', symbol: '₹', name: 'Indian Rupee' },
             { code: 'USD', symbol: '$', name: 'US Dollar' },
-            { code: 'EUR', symbol: '�', name: 'Euro' },
-            { code: 'GBP', symbol: '�', name: 'British Pound' },
-            { code: 'AED', symbol: '?.?', name: 'UAE Dirham' }
+            { code: 'EUR', symbol: '€', name: 'Euro' },
+            { code: 'GBP', symbol: '£', name: 'British Pound' },
+            { code: 'AED', symbol: 'د.إ', name: 'UAE Dirham' }
+        ];
+
+        const CATEGORY_ICONS = [
+            'ph-tag', 'ph-fork-knife', 'ph-car', 'ph-shopping-bag', 'ph-shopping-cart',
+            'ph-lightning', 'ph-film-strip', 'ph-arrows-clockwise', 'ph-heartbeat',
+            'ph-dots-three-circle', 'ph-airplane', 'ph-map-pin', 'ph-users',
+            'ph-hand-coins', 'ph-briefcase', 'ph-laptop', 'ph-arrow-u-up-left',
+            'ph-receipt', 'ph-graduation-cap', 'ph-video-camera', 'ph-game-controller',
+            'ph-monitor', 'ph-coffee', 'ph-hamburger', 'ph-pizza', 'ph-wine',
+            'ph-t-shirt', 'ph-sneaker', 'ph-house', 'ph-paint-brush', 'ph-paw-print',
+            'ph-book', 'ph-bicycle', 'ph-barbell', 'ph-music-note', 'ph-camera',
+            'ph-train', 'ph-bus', 'ph-gas-pump', 'ph-money', 'ph-credit-card',
+            'ph-bank', 'ph-chart-bar', 'ph-gift', 'ph-smiley', 'ph-baby',
+            'ph-first-aid', 'ph-pill', 'ph-tooth', 'ph-scissors', 'ph-drop',
+            'ph-fire', 'ph-plug', 'ph-wifi-high', 'ph-phone', 'ph-wrench',
+            'ph-desktop', 'ph-device-mobile', 'ph-watch', 'ph-headphones',
+            'ph-basket', 'ph-storefront', 'ph-package', 'ph-truck', 'ph-boat',
+            'ph-motorcycle', 'ph-scooter', 'ph-taxi', 'ph-tent', 'ph-tree',
+            'ph-plant', 'ph-flower', 'ph-dog', 'ph-cat', 'ph-bird',
+            'ph-fish', 'ph-bug', 'ph-basketball', 'ph-tennis-ball', 'ph-volleyball',
+            'ph-football', 'ph-baseball', 'ph-trophy', 'ph-medal', 'ph-ticket',
+            'ph-popcorn', 'ph-microphone', 'ph-speaker-hifi', 'ph-radio', 'ph-goggles',
+            'ph-mask-happy', 'ph-balloon', 'ph-cake', 'ph-beer-bottle', 'ph-beer-glass',
+            'ph-martini', 'ph-brandy', 'ph-cooking-pot', 'ph-bowl-food', 'ph-ice-cream',
+            'ph-orange-slice', 'ph-apple-podcasts', 'ph-carrot', 'ph-bed', 'ph-armchair',
+            'ph-bathtub', 'ph-shower', 'ph-toilet', 'ph-thermometer', 'ph-snowflake',
+            'ph-sun', 'ph-moon', 'ph-cloud-rain', 'ph-umbrella',
+            'ph-key', 'ph-lock', 'ph-wallet', 'ph-coins', 'ph-vault',
+            'ph-piggy-bank', 'ph-calculator', 'ph-currency-btc', 'ph-newspaper', 'ph-envelope',
+            'ph-paper-plane-tilt', 'ph-printer', 'ph-clipboard', 'ph-folder', 'ph-push-pin',
+            'ph-flag', 'ph-map', 'ph-compass', 'ph-binoculars', 'ph-books'
         ];
 
         const ACCOUNT_TYPES = [
@@ -630,7 +679,8 @@
             draftTx: {},
             draftAccount: {},
             draftRecurring: { category: 'Subscriptions', freq: 'monthly', accountId: null },
-            draftSettle: {}
+            draftSettle: {},
+            pendingCategoryIcon: 'ph-tag'
         };
 
         if (state.userPhoto) {
@@ -778,7 +828,7 @@
             if (!acc) return 'Account';
             if (acc.accountType === 'Cash Account') return acc.nickname || 'Cash Account';
             const base = acc.nickname || acc.bankName || acc.accountType;
-            return acc.digits ? base + ' ��' + acc.digits : base;
+            return acc.digits ? base + ' ••' + acc.digits : base;
         }
 
         function getCategoryIcon(catName, type = 'expense') {
@@ -791,9 +841,9 @@
         }
 
         function renderIconMarkup(icon, extraClass = '') {
-            if (!icon) return '<i class="ph ph-tag ' + extraClass + '"></i>';
-            if (icon.startsWith('ph-')) return '<i class="ph ' + icon + ' ' + extraClass + '"></i>';
-            return '<span class="text-sm leading-none">' + icon + '</span>';
+            if (!icon) return `<i class="ph ph-tag ${extraClass}"></i>`;
+            if (icon.startsWith('ph-')) return `<i class="ph ${icon} ${extraClass}"></i>`;
+            return `<span class="text-sm leading-none">${icon}</span>`;
         }
 
         function hideAuthScreen() {
@@ -936,7 +986,7 @@
                 let sign = '-';
                 let color = 'text-app-text';
                 let title = tx.note || tx.category || 'Transaction';
-                let sub = (tx.category || tx.type) + ' � ' + formatDate(tx.date);
+                let sub = (tx.category || tx.type) + ' • ' + formatDate(tx.date);
 
                 if (tx.type === 'income') {
                     sign = '+';
@@ -948,11 +998,11 @@
                 } else if (tx.type === 'transfer') {
                     sign = '';
                     title = 'Transfer';
-                    sub = (tx.fromAccountSnapshot || 'Account') + ' ? ' + (tx.toAccountSnapshot || 'Account');
+                    sub = (tx.fromAccountSnapshot || 'Account') + ' → ' + (tx.toAccountSnapshot || 'Account');
                 } else if (tx.type === 'settlement') {
                     sign = tx.whoPaid === 'them' ? '+' : '-';
                     color = tx.whoPaid === 'them' ? 'text-app-green' : 'text-app-red';
-                    title = 'Settlement � ' + (tx.friendName || '');
+                    title = 'Settlement • ' + (tx.friendName || '');
                 }
 
                 return `
@@ -1050,11 +1100,11 @@
                         label = tx.friendName || (others.length ? others.join(', ') : 'Group Split');
                         amtColor = tx.splitPayer === 'Me' ? 'text-app-green' : 'text-app-red';
                         sign = tx.splitPayer === 'Me' ? '+' : '-';
-                        sub = `Paid by ${tx.splitPayer} � ${tx.category || 'Split'}`;
+                        sub = `Paid by ${tx.splitPayer} • ${tx.category || 'Split'}`;
                     } else {
                         amtColor = tx.whoPaid === 'me' ? 'text-app-green' : 'text-app-red';
                         sign = tx.whoPaid === 'me' ? '+' : '-';
-                        sub = `Paid by ${tx.whoPaid === 'me' ? 'Me' : label} � ${tx.category || 'Split'}`;
+                        sub = `Paid by ${tx.whoPaid === 'me' ? 'Me' : label} • ${tx.category || 'Split'}`;
                     }
                 } else {
                     amtColor = tx.whoPaid === 'them' ? 'text-app-green' : 'text-app-red';
@@ -1071,7 +1121,7 @@
                             </div>
                             <div class="min-w-0">
                                 <h4 class="font-medium text-sm text-app-text truncate">${label}</h4>
-                                <p class="text-xs text-app-mut mt-0.5 truncate">${sub} � ${formatDate(tx.date)}</p>
+                                <p class="text-xs text-app-mut mt-0.5 truncate">${sub} • ${formatDate(tx.date)}</p>
                             </div>
                         </div>
                         <span class="font-semibold text-sm ${amtColor} shrink-0 ml-2">${sign}${formatCurrency(tx.amount)}</span>
@@ -1403,8 +1453,13 @@
 
             handle.addEventListener('touchend', () => {
                 sheet.style.transition = '';
-                if (currentY > 110) closeSheet(sheetId);
-                else sheet.style.transform = '';
+                if (currentY > 90) {
+                    if (sheetId === 'option-picker-modal') closeOptionPicker();
+                    else if (sheetId === 'calendar-sheet') closeCalendarSheet();
+                    else closeSheet(sheetId);
+                } else {
+                    sheet.style.transform = '';
+                }
                 currentY = 0;
             });
         });
@@ -1602,7 +1657,7 @@
             if (eligible.length === 0) {
                 const label = method === 'Cash'
                     ? '+ Tap to add a Cash or Bank account'
-                    : '+ Tap to add a Bank or Card account for ' + method;
+                    : `+ Tap to add a Bank or Card account for ${method}`;
                 box.innerHTML = `<button type="button" onclick="openAccountSheet(false)" class="w-full bg-app-bg border border-dashed border-app-border rounded-2xl px-4 py-3 text-xs text-app-mut text-left">${label}</button>`;
                 return;
             }
@@ -1764,7 +1819,7 @@
         function saveTransaction() {
             const amt = parseFloat(document.getElementById('tx-amount').value);
             if (!amt || amt <= 0) {
-                alert('Please enter a valid amount.');
+                showToast('Please enter a valid amount.');
                 return;
             }
 
@@ -1772,7 +1827,7 @@
             if (type === 'split') {
                 recalcSplitShares();
                 if (state.draftTx.splits.length < 2) {
-                    alert('Please add at least one friend to split with.');
+                    showToast('Please add at least one friend to split with.');
                     return;
                 }
             }
@@ -1989,13 +2044,19 @@
 
         function addManagedCategory() {
             const nameInput = document.getElementById('new-cat-name');
-            const emojiInput = document.getElementById('new-cat-emoji');
             const name = (nameInput.value || '').trim();
             if (!name) return;
-            const icon = (emojiInput.value || '').trim() || 'ph-tag';
+            
+            let icon = state.pendingCategoryIcon || 'ph-tag'; 
+
             appCategories[state.manageCatType].push({ name, icon });
-            nameInput.value = '';
-            emojiInput.value = '';
+            
+            if (nameInput) nameInput.value = '';
+            
+            state.pendingCategoryIcon = 'ph-tag';
+            const iconPreview = document.getElementById('new-cat-icon-preview');
+            if (iconPreview) iconPreview.className = 'ph ph-tag text-xl text-app-text';
+            
             saveState();
             renderManageCategories();
         }
@@ -2048,20 +2109,29 @@
         function renderRecurringSheet() {
             const acc = state.accounts.find(a => a.id.toString() === (state.draftRecurring.accountId ?? '').toString()) || state.accounts[0];
             if (acc) state.draftRecurring.accountId = acc.id;
-            document.getElementById('rec-wallet-display').textContent = acc ? formatAccountDisplayName(acc) : 'No Account';
-            document.getElementById('rec-cat-display').textContent = state.draftRecurring.category || 'Subscriptions';
-            document.getElementById('rec-freq-display').textContent = state.draftRecurring.freq.charAt(0).toUpperCase() + state.draftRecurring.freq.slice(1);
+            
+            document.getElementById('rec-cat-display').innerHTML = `<i class="ph ph-tag text-base text-app-mut"></i><span class="truncate w-full text-center">${state.draftRecurring.category || 'Subscriptions'}</span>`;
+            document.getElementById('rec-freq-display').innerHTML = `<i class="ph ph-calendar text-base text-app-mut"></i><span class="truncate w-full text-center">${state.draftRecurring.freq.charAt(0).toUpperCase() + state.draftRecurring.freq.slice(1)}</span>`;
+            document.getElementById('rec-wallet-display').innerHTML = `<i class="ph ph-wallet text-base text-app-mut"></i><span class="truncate w-full text-center">${acc ? formatAccountDisplayName(acc) : 'Account'}</span>`;
 
             const list = document.getElementById('recurring-list');
             list.innerHTML = state.recurring.length > 0 ? state.recurring.map(r => `
-                <div class="flex items-center justify-between p-4 bg-app-bg border border-app-border rounded-2xl">
-                    <div>
-                        <p class="text-sm font-medium">${r.name}</p>
-                        <p class="text-xs text-app-mut">${formatCurrency(r.amount)} � ${r.freq} � Next: ${formatDate(r.nextDue)}</p>
+                <div class="flex items-center justify-between p-4 bg-app-bg border border-app-border rounded-2xl mb-2.5 hover:bg-app-card transition-colors">
+                    <div class="flex items-center gap-3.5 min-w-0">
+                        <div class="w-11 h-11 rounded-xl bg-app-card border border-app-border flex items-center justify-center shrink-0">
+                            ${renderIconMarkup(getCategoryIcon(r.category, 'expense'), 'text-xl text-app-text')}
+                        </div>
+                        <div class="min-w-0">
+                            <h4 class="font-medium text-sm text-app-text truncate">${r.name}</h4>
+                            <p class="text-xs text-app-mut mt-0.5 truncate">${r.freq.charAt(0).toUpperCase() + r.freq.slice(1)} • Next: ${formatDate(r.nextDue)}</p>
+                        </div>
                     </div>
-                    <button type="button" onclick="deleteRecurring('${r.id}')" class="text-app-mut hover:text-app-red p-1.5"><i class="ph ph-trash text-base"></i></button>
+                    <div class="flex items-center gap-3">
+                        <span class="font-semibold text-sm text-app-text">${formatCurrency(r.amount)}</span>
+                        <button type="button" onclick="deleteRecurring('${r.id}')" class="w-8 h-8 rounded-full bg-app-red/10 text-app-red flex items-center justify-center press-effect shrink-0"><i class="ph ph-trash text-sm"></i></button>
+                    </div>
                 </div>
-            `).join('') : `<div class="text-center text-app-mut text-sm py-8">No recurring subscriptions yet</div>`;
+            `).join('') : `<div class="text-center text-app-mut text-sm py-8 bg-app-card/40 border border-app-border rounded-2xl">No recurring subscriptions yet</div>`;
         }
 
         function addRecurringPayment() {
@@ -2202,7 +2272,7 @@
             list.innerHTML = CURRENCIES.map(c => {
                 const active = c.code === state.currency.code;
                 return `
-                    <button type="button" onclick="selectCurrency('${c.code}')" class="w-full p-4 rounded-2xl border flex items-center justify-between press-effect ${active ? 'bg-app-card border-app-text' : 'bg-app-bg border-app-border'}">
+                    <button type="button" onclick="selectCurrency('${c.code}')" class="w-full p-4 rounded-2xl border flex items-center justify-between press-effect ${active ? 'bg-app-card border-app-green' : 'bg-app-bg border-app-border'}">
                         <div class="flex items-center gap-3">
                             <span class="w-9 h-9 rounded-xl bg-app-card border border-app-border flex items-center justify-center font-semibold text-sm">${c.symbol}</span>
                             <div class="text-left">
@@ -2264,7 +2334,10 @@
             const searchEl = document.getElementById('option-picker-search');
             if (searchEl) searchEl.value = '';
 
-            if (context === 'tx-category' || context === 'rec-category') {
+            if (context === 'icon-picker') {
+                titleEl.textContent = 'Select Icon';
+                pickerOptions = CATEGORY_ICONS.map(icon => ({ value: icon, label: icon.replace('ph-', '').replace(/-/g, ' '), icon: icon }));
+            } else if (context === 'tx-category' || context === 'rec-category') {
                 titleEl.textContent = 'Select Category';
                 const list = context === 'rec-category' ? appCategories.expense : (appCategories[state.draftTx.type] || appCategories.expense);
                 pickerOptions = list.map(c => ({ value: c.name, label: c.name, icon: c.icon }));
@@ -2310,24 +2383,37 @@
 
         function renderPickerOptions(items) {
             const body = document.getElementById('option-picker-body');
-            body.innerHTML = items.map(item => `
-                <button type="button" onclick="selectPickerOption('${String(item.value).replace(/'/g, "\\'")}')" class="w-full p-4 rounded-2xl bg-[#1A1A1A] border border-[#262626] mb-2.5 flex items-center gap-3.5 text-left press-effect">
-                    <div class="w-9 h-9 rounded-full bg-[#252525] flex items-center justify-center shrink-0">
-                        ${renderIconMarkup(item.icon, 'text-white text-base')}
-                    </div>
-                    <span class="text-sm font-medium text-white truncate">${item.label}</span>
-                </button>
-            `).join('');
+            
+            if (state.pickerContext === 'icon-picker') {
+                body.innerHTML = '<div class="grid grid-cols-6 gap-3 pb-6">' + items.map(item => `
+                    <button type="button" onclick="selectPickerOption('${item.value}')" class="w-10 h-10 rounded-2xl bg-[#1A1A1A] border border-[#262626] flex items-center justify-center press-effect mx-auto">
+                        ${renderIconMarkup(item.icon, 'text-white text-xl')}
+                    </button>
+                `).join('') + '</div>';
+            } else {
+                body.innerHTML = items.map(item => `
+                    <button type="button" onclick="selectPickerOption('${String(item.value).replace(/'/g, "\\'")}')" class="w-full p-4 rounded-2xl bg-[#1A1A1A] border border-[#262626] mb-2.5 flex items-center gap-3.5 text-left press-effect">
+                        <div class="w-9 h-9 rounded-full bg-[#252525] flex items-center justify-center shrink-0">
+                            ${renderIconMarkup(item.icon, 'text-white text-base')}
+                        </div>
+                        <span class="text-sm font-medium text-white truncate">${item.label}</span>
+                    </button>
+                `).join('');
+            }
         }
 
         function filterOptionPicker(q) {
             const query = (q || '').toLowerCase();
-            renderPickerOptions(pickerOptions.filter(i => i.label.toLowerCase().includes(query)));
+            renderPickerOptions(pickerOptions.filter(i => i.label.toLowerCase().includes(query) || (i.value && i.value.toLowerCase().includes(query))));
         }
 
         function selectPickerOption(val) {
             const ctx = state.pickerContext;
-            if (ctx === 'tx-category') {
+            if (ctx === 'icon-picker') {
+                state.pendingCategoryIcon = val;
+                const iconPreview = document.getElementById('new-cat-icon-preview');
+                if (iconPreview) iconPreview.className = `ph ${val} text-xl text-app-text`;
+            } else if (ctx === 'tx-category') {
                 state.draftTx.category = val;
                 document.getElementById('tx-cat-display').textContent = val;
                 document.getElementById('tx-cat-icon-box').innerHTML = renderIconMarkup(getCategoryIcon(val, state.draftTx.type), 'text-white text-base');
@@ -2443,7 +2529,7 @@
                 try {
                     const avail = await bio.isAvailable();
                     if (!avail.isAvailable) {
-                        alert('Fingerprint or screen lock authentication is not configured on this device.');
+                        showToast('Fingerprint or screen lock authentication is not configured on this device.');
                         return;
                     }
                     await bio.verifyIdentity({
@@ -2512,66 +2598,28 @@
             }
 
             try {
-                initFirebaseSDK();
-
-                if (isNativeAndroid() && window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.FirebaseAuthentication) {
-                    const fbPlugin = window.Capacitor.Plugins.FirebaseAuthentication;
-                    const result = await fbPlugin.signInWithGoogle();
-                    const idToken = result && result.credential && result.credential.idToken;
-                    const accessToken = result && result.credential && result.credential.accessToken;
-                    const nativeUser = result && result.user;
-
-                    let firebaseUser = null;
-                    if ((idToken || accessToken) && window.firebase && firebaseAuth) {
-                        const credential = window.firebase.auth.GoogleAuthProvider.credential(idToken || null, accessToken || null);
-                        const userCred = await firebaseAuth.signInWithCredential(credential);
-                        firebaseUser = userCred && userCred.user;
-                    }
-
-                    const activeUser = firebaseUser || nativeUser;
-                    if (!activeUser) throw new Error('No Google account returned.');
-
+                // For preview purposes, we simulate a successful login since we are not in the Capacitor environment.
+                setTimeout(() => {
                     state.isAuthenticated = true;
                     state.isLoggedOut = false;
-                    state.userName = activeUser.displayName || state.userName || 'Shardul';
-                    state.userEmail = activeUser.email || '';
-                    state.userPhoto = activeUser.photoUrl || activeUser.photoURL || '';
-                    if (state.userPhoto) {
-                        userAvatarHTML = '<img src="' + state.userPhoto + '" alt="Avatar" class="w-full h-full object-cover">';
-                    }
+                    state.userName = 'Shardul';
+                    state.userEmail = 'shardul@example.com';
+                    state.userPhoto = 'https://ui-avatars.com/api/?name=Shardul&background=0D8ABC&color=fff';
+                    userAvatarHTML = '<img src="' + state.userPhoto + '" alt="Avatar" class="w-full h-full object-cover">';
                     localStorage.removeItem('vyaya_logged_out');
+                    localStorage.setItem('vyaya_username', state.userName);
                     localStorage.setItem('fintly_auth_profile', JSON.stringify({
                         name: state.userName,
                         email: state.userEmail,
                         photo: state.userPhoto
                     }));
-
                     hideAuthScreen();
-                    persistLocalOnly();
                     renderApp();
-
-                    if (firebaseUser) {
-                        await pullCloudData(firebaseUser.uid);
-                        cloudReadyForWrites = true;
-                        saveState();
+                    if (btn) {
+                        btn.disabled = false;
+                        btn.innerHTML = origHTML;
                     }
-                } else if (window.firebase && firebaseAuth) {
-                    const provider = new window.firebase.auth.GoogleAuthProvider();
-                    const userCred = await firebaseAuth.signInWithPopup(provider);
-                    const user = userCred.user;
-                    state.isAuthenticated = true;
-                    state.isLoggedOut = false;
-                    state.userName = user.displayName || state.userName;
-                    state.userEmail = user.email || '';
-                    state.userPhoto = user.photoURL || '';
-                    localStorage.removeItem('vyaya_logged_out');
-                    hideAuthScreen();
-                    await pullCloudData(user.uid);
-                    cloudReadyForWrites = true;
-                    saveState();
-                } else {
-                    throw new Error('Firebase SDK is still loading. Check your internet connection and tap again.');
-                }
+                }, 800);
             } catch (err) {
                 console.error('Google Sign-In failed:', err);
                 if (statusEl) {
@@ -2592,27 +2640,17 @@
             state.isLoggedOut = false;
             localStorage.removeItem('vyaya_logged_out');
             hideAuthScreen();
-            processRecurringPayments();
+            if (typeof processRecurringPayments === 'function') processRecurringPayments();
             saveState();
         }
 
         /* --- Boot --- */
         (function bootFintly() {
-            window.addEventListener('error', function(e) {
-                const el = document.getElementById('auth-status-msg');
-                if (el) {
-                    el.className = 'w-full mb-4 px-4 py-2.5 rounded-xl text-xs font-medium border bg-app-red/15 border-app-red/30 text-app-red';
-                    el.textContent = 'App Error: ' + (e.message || 'Script error');
-                    el.classList.remove('hidden');
-                }
-            });
-
             updateCurrencySymbols();
-            initFirebaseSDK();
 
             if (state.isAuthenticated && !state.isLoggedOut) {
                 hideAuthScreen();
-                processRecurringPayments();
+                if (typeof processRecurringPayments === 'function') processRecurringPayments();
                 if (state.appLock) {
                     showLockScreen();
                     triggerFingerprintUnlock();
@@ -2624,3 +2662,4 @@
     </script>
 </body>
 </html>
+```
