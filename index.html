@@ -3131,6 +3131,195 @@
                 }
             }
         })();
+    
+        /* --- Clean Auth, Cloud Sync, Biometrics & Display Name Overrides --- */
+        window.editUserName = function() {
+            const input = document.getElementById('edit-name-input');
+            if (input) input.value = state.userName || '';
+            openSheet('edit-name-sheet');
+            setTimeout(() => input && input.focus(), 250);
+        };
+
+        window.saveUserName = function() {
+            const input = document.getElementById('edit-name-input');
+            const next = (input && input.value || '').trim();
+            if (!next) return;
+            state.userName = next;
+            localStorage.setItem('vyaya_username', state.userName);
+            saveState();
+            closeSheet('edit-name-sheet');
+        };
+
+        window.toggleAppLock = async function() {
+            const enabling = !state.appLock;
+            if (enabling && window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.NativeBiometric) {
+                try {
+                    const bio = window.Capacitor.Plugins.NativeBiometric;
+                    const avail = await bio.isAvailable();
+                    if (!avail.isAvailable) {
+                        alert('Biometric authentication is not set up on this device.');
+                        return;
+                    }
+                    await bio.verifyIdentity({
+                        reason: 'Enable Fintly App Lock',
+                        title: 'Verify Fingerprint',
+                        subtitle: 'Confirm your identity to turn on App Lock',
+                        useFallback: true
+                    });
+                } catch (e) {
+                    return;
+                }
+            }
+            state.appLock = enabling;
+            saveState();
+        };
+
+        window.triggerFingerprintUnlock = async function() {
+            const status = document.getElementById('lock-status-text');
+            const bio = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.NativeBiometric;
+            if (!bio) {
+                hideLockScreen();
+                return;
+            }
+            try {
+                if (status) status.textContent = 'Scanning fingerprint...';
+                const avail = await bio.isAvailable();
+                if (!avail.isAvailable) {
+                    hideLockScreen();
+                    return;
+                }
+                await bio.verifyIdentity({
+                    reason: 'Unlock Fintly',
+                    title: 'Fintly Locked',
+                    subtitle: 'Verify your fingerprint to continue',
+                    useFallback: true
+                });
+                hideLockScreen();
+            } catch (err) {
+                if (status) status.textContent = 'Verification canceled. Tap icon to try again.';
+            }
+        };
+
+        async function syncCloudAfterAuth(user) {
+            if (!user) return;
+            cloudReadyForWrites = false;
+            try {
+                if (typeof loadUserDataFromCloud === 'function') {
+                    await loadUserDataFromCloud(user.uid);
+                } else if (fb && db && typeof fb.doc === 'function' && typeof fb.getDoc === 'function') {
+                    const snap = await fb.getDoc(fb.doc(db, 'users', user.uid));
+                    if (snap.exists()) {
+                        const data = snap.data();
+                        if (Array.isArray(data.transactions)) state.transactions = data.transactions;
+                        if (Array.isArray(data.accounts)) state.accounts = data.accounts;
+                        if (data.budgets) state.budgets = data.budgets;
+                        if (Array.isArray(data.recurring)) state.recurring = data.recurring;
+                        if (data.currency) state.currency = data.currency;
+                        if (data.appCategories) appCategories = data.appCategories;
+                        if (data.userName) state.userName = data.userName;
+                    }
+                }
+            } catch (e) {
+                console.warn('Cloud fetch warning:', e);
+            }
+            cloudReadyForWrites = true;
+            saveState();
+        }
+
+        window.handleGoogleSignIn = async function() {
+            const btn = document.getElementById('google-signin-btn');
+            const statusEl = document.getElementById('auth-status-msg');
+            if (statusEl) statusEl.classList.add('hidden');
+            const origHTML = btn ? btn.innerHTML : '';
+            if (btn) {
+                btn.disabled = true;
+                btn.innerHTML = '<span class="text-sm font-semibold">Signing in...</span>';
+            }
+
+            try {
+                if (isNativeAndroid() && window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.FirebaseAuthentication) {
+                    const fbPlugin = window.Capacitor.Plugins.FirebaseAuthentication;
+                    const result = await fbPlugin.signInWithGoogle();
+                    const idToken = result && result.credential && result.credential.idToken;
+                    const nativeUser = result && result.user;
+
+                    if (typeof initFirebaseBackground === 'function') initFirebaseBackground();
+
+                    let firebaseUser = null;
+                    if (idToken && fb && auth && typeof fb.GoogleAuthProvider === 'function' && typeof fb.signInWithCredential === 'function') {
+                        const credential = fb.GoogleAuthProvider.credential(idToken);
+                        const userCred = await fb.signInWithCredential(auth, credential);
+                        firebaseUser = userCred && userCred.user;
+                    }
+
+                    const activeUser = firebaseUser || nativeUser;
+                    if (!activeUser) throw new Error('No Google account returned.');
+
+                    state.isAuthenticated = true;
+                    state.isLoggedOut = false;
+                    state.userName = activeUser.displayName || state.userName || 'Shardul';
+                    state.userEmail = activeUser.email || '';
+                    state.userPhoto = activeUser.photoUrl || activeUser.photoURL || '';
+                    if (state.userPhoto) {
+                        userAvatarHTML = '<img src="' + state.userPhoto + '" alt="Avatar" class="w-full h-full object-cover">';
+                    }
+                    localStorage.removeItem('vyaya_logged_out');
+                    localStorage.setItem('vyaya_username', state.userName);
+                    localStorage.setItem('fintly_auth_profile', JSON.stringify({
+                        name: state.userName,
+                        email: state.userEmail,
+                        photo: state.userPhoto
+                    }));
+
+                    hideAuthScreen();
+                    renderApp();
+
+                    if (firebaseUser) {
+                        await syncCloudAfterAuth(firebaseUser);
+                        renderApp();
+                    }
+                } else if (fb && auth && typeof fb.GoogleAuthProvider === 'function' && typeof fb.signInWithPopup === 'function') {
+                    const provider = new fb.GoogleAuthProvider();
+                    const userCred = await fb.signInWithPopup(auth, provider);
+                    const user = userCred.user;
+                    state.isAuthenticated = true;
+                    state.isLoggedOut = false;
+                    state.userName = user.displayName || state.userName;
+                    state.userEmail = user.email || '';
+                    state.userPhoto = user.photoURL || '';
+                    localStorage.removeItem('vyaya_logged_out');
+                    hideAuthScreen();
+                    await syncCloudAfterAuth(user);
+                    renderApp();
+                } else {
+                    throw new Error('Google Sign-In is still initializing. Please try again in a moment.');
+                }
+            } catch (err) {
+                console.error('Google Sign-In failed:', err);
+                if (statusEl) {
+                    statusEl.className = 'w-full mb-4 px-4 py-2.5 rounded-xl text-xs font-medium border bg-app-red/15 border-app-red/30 text-app-red';
+                    statusEl.textContent = (err && err.message) || 'Google Sign-In failed';
+                    statusEl.classList.remove('hidden');
+                }
+            } finally {
+                if (btn) {
+                    btn.disabled = false;
+                    btn.innerHTML = origHTML;
+                }
+            }
+        };
+
+        if (typeof window.continueLocalMode !== 'function') {
+            window.continueLocalMode = function() {
+                state.isAuthenticated = true;
+                state.isLoggedOut = false;
+                localStorage.removeItem('vyaya_logged_out');
+                hideAuthScreen();
+                if (typeof processRecurringPayments === 'function') processRecurringPayments();
+                renderApp();
+            };
+        }
+
     </script>
 
     <!-- Edit Display Name Sheet -->
