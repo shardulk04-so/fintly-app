@@ -1,5 +1,5 @@
 {
-  "appId": "com.shardul.fintly",
+  "appId": "com.fintly.app",
   "appName": "Fintly",
   "webDir": "dist",
   "plugins": {
