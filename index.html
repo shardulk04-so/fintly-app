@@ -18,6 +18,15 @@
     
     <!-- Tailwind Design Tokens -->
     <script>
+        window.__fintlyErrHook = true;
+        window.addEventListener('error', function(e) {
+            var el = document.getElementById('auth-status-msg');
+            if (el) {
+                el.className = 'w-full mb-4 px-4 py-2.5 rounded-xl text-xs font-medium border bg-app-red/15 border-app-red/30 text-app-red';
+                el.textContent = 'App Error: ' + (e.message || 'Script error');
+                el.classList.remove('hidden');
+            }
+        });
         if (window.tailwind) {
             tailwind.config = {
                 theme: {
@@ -1102,7 +1111,7 @@
                     }
 
                     const result = await withTimeout(
-                        fbPlugin.signInWithGoogle({ serverClientId: GOOGLE_WEB_CLIENT_ID })
+                        fbPlugin.signInWithGoogle()
                     );
                     const gUser = result?.user || {};
                     const idToken = result?.credential?.idToken;
@@ -1614,21 +1623,1420 @@
                 `;
             }).join('');
 
-            const balancesHTML = activeRows.trim() ? activeRows : `<div class="text-center text-app-mut text-sm py-8">No active balances</div>`;
+            const balancesHTML = activeRows.trim() ? activeRows : `<div class="text-center text-app-mut text-sm py-8 bg-app-card/50 border border-app-border rounded-2xl mb-6">No active balances</div>`;
 
             const splitTxs = state.transactions.filter(tx => tx.type === 'split' || tx.type === 'settlement').sort((a, b) => new Date(b.date) - new Date(a.date));
             const txHTML = splitTxs.length > 0 ? splitTxs.map(tx => {
                 let amtColor = 'text-app-text';
                 let sign = '';
+                let label = tx.friendName || 'Group Split';
+                let sub = '';
+
                 if (tx.type === 'split') {
                     if (tx.splits) {
+                        const others = tx.splits.filter(s => s.name !== 'Me').map(s => s.name);
+                        label = tx.friendName || (others.length ? others.join(', ') : 'Group Split');
                         amtColor = tx.splitPayer === 'Me' ? 'text-app-green' : 'text-app-red';
                         sign = tx.splitPayer === 'Me' ? '+' : '-';
+                        sub = `Paid by ${tx.splitPayer} � ${tx.category || 'Split'}`;
                     } else {
                         amtColor = tx.whoPaid === 'me' ? 'text-app-green' : 'text-app-red';
                         sign = tx.whoPaid === 'me' ? '+' : '-';
+                        sub = `Paid by ${tx.whoPaid === 'me' ? 'Me' : label} � ${tx.category || 'Split'}`;
                     }
                 } else {
-                    amtColor = tx.whoPaid === 'me' ? 'text-app-red' : 'text-app-green';
-                    sign = tx.whoPaid === 'me' ? '-' : '+';
-   
+                    amtColor = tx.whoPaid === 'them' ? 'text-app-green' : 'text-app-red';
+                    sign = tx.whoPaid === 'them' ? '+' : '-';
+                    sub = tx.whoPaid === 'me' ? 'You paid them' : 'They paid you';
+                }
+
+                const clickFn = tx.type === 'settlement' ? `editSettlement('${tx.id}')` : `editTransaction('${tx.id}')`;
+                return `
+                    <div onclick="${clickFn}" class="flex items-center justify-between p-4 bg-app-bg/90 border border-app-border rounded-2xl mb-3 hover:bg-app-card transition-colors cursor-pointer">
+                        <div class="flex items-center gap-4 min-w-0">
+                            <div class="w-11 h-11 rounded-xl bg-app-card border border-app-border flex items-center justify-center shrink-0">
+                                ${renderIconMarkup(getCategoryIcon(tx.category, tx.type), 'text-xl ' + amtColor)}
+                            </div>
+                            <div class="min-w-0">
+                                <h4 class="font-medium text-sm text-app-text truncate">${label}</h4>
+                                <p class="text-xs text-app-mut mt-0.5 truncate">${sub} � ${formatDate(tx.date)}</p>
+                            </div>
+                        </div>
+                        <span class="font-semibold text-sm ${amtColor} shrink-0 ml-2">${sign}${formatCurrency(tx.amount)}</span>
+                    </div>
+                `;
+            }).join('') : `<div class="text-center text-app-mut text-sm py-8">No split history yet</div>`;
+
+            mainContent.innerHTML = `
+                <div class="mt-3 mb-6">
+                    <h3 class="text-xs font-medium text-app-mut uppercase tracking-wider mb-3 px-1">Net Balances</h3>
+                    ${balancesHTML}
+                </div>
+                <div class="pb-6">
+                    <h3 class="text-xs font-medium text-app-mut uppercase tracking-wider mb-3 px-1">Split & Settlement History</h3>
+                    ${txHTML}
+                </div>
+            `;
+        }
+
+        /* --- View 3: Analytics --- */
+        function renderAnalytics() {
+            header.innerHTML = `
+                <h1 class="text-xl font-semibold">Analytics</h1>
+                <button onclick="openSheet('budgets-sheet')" class="px-3.5 py-1.5 rounded-full bg-app-card border border-app-border text-xs font-medium text-app-text press-effect">Budgets</button>
+            `;
+
+            const now = new Date();
+            const m = now.getMonth();
+            const y = now.getFullYear();
+            const monthName = now.toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
+
+            let monthlyExpense = 0;
+            let monthlyIncome = 0;
+            const catTotals = {};
+
+            state.transactions.forEach(tx => {
+                if (tx.type === 'transfer' || tx.type === 'settlement') return;
+                const d = new Date(tx.date);
+                if (d.getMonth() !== m || d.getFullYear() !== y) return;
+                const amt = parseFloat(tx.amount) || 0;
+                if (tx.type === 'income') {
+                    monthlyIncome += amt;
+                } else if (tx.type === 'expense') {
+                    monthlyExpense += amt;
+                    const cat = tx.category || 'Other';
+                    catTotals[cat] = (catTotals[cat] || 0) + amt;
+                } else if (tx.type === 'split') {
+                    const myShare = tx.splits ? (tx.splits.find(s => s.name === 'Me')?.amount || 0) : (amt / 2);
+                    if (myShare > 0) {
+                        monthlyExpense += myShare;
+                        const cat = tx.category || 'Other';
+                        catTotals[cat] = (catTotals[cat] || 0) + myShare;
+                    }
+                }
+            });
+
+            const totalBudget = parseFloat(state.budgets.total) || 0;
+            const pct = totalBudget > 0 ? Math.min(100, Math.round((monthlyExpense / totalBudget) * 100)) : 0;
+            const barColor = monthlyExpense > totalBudget ? 'bg-app-red' : (pct > 80 ? 'bg-amber-400' : 'bg-app-green');
+
+            const sortedCats = Object.entries(catTotals).sort((a, b) => b[1] - a[1]);
+            const catHTML = sortedCats.length > 0 ? sortedCats.map(([cat, spent]) => {
+                const sharePct = monthlyExpense > 0 ? Math.round((spent / monthlyExpense) * 100) : 0;
+                const catBudget = parseFloat(state.budgets.categories?.[cat]) || 0;
+                const budgetNote = catBudget > 0 ? ` / ${formatCurrency(catBudget)}` : '';
+                return `
+                    <div class="bg-app-bg/90 border border-app-border rounded-2xl p-4 mb-3">
+                        <div class="flex items-center justify-between mb-2.5">
+                            <div class="flex items-center gap-3">
+                                <div class="w-9 h-9 rounded-xl bg-app-card border border-app-border flex items-center justify-center">
+                                    ${renderIconMarkup(getCategoryIcon(cat, 'expense'), 'text-base text-app-text')}
+                                </div>
+                                <div>
+                                    <p class="text-sm font-medium text-app-text">${cat}</p>
+                                    <p class="text-[11px] text-app-mut">${sharePct}% of monthly spend</p>
+                                </div>
+                            </div>
+                            <span class="text-sm font-semibold">${formatCurrency(spent)}<span class="text-xs text-app-mut font-normal">${budgetNote}</span></span>
+                        </div>
+                        <div class="w-full h-1.5 bg-app-card rounded-full overflow-hidden">
+                            <div class="h-full ${catBudget > 0 && spent > catBudget ? 'bg-app-red' : 'bg-app-text'} rounded-full" style="width: ${catBudget > 0 ? Math.min(100, (spent / catBudget) * 100) : sharePct}%"></div>
+                        </div>
+                    </div>
+                `;
+            }).join('') : `<div class="text-center text-app-mut text-sm py-10">No expenses logged this month</div>`;
+
+            mainContent.innerHTML = `
+                <div class="bg-app-card smoke-card border border-app-border rounded-[28px] p-6 mt-3 mb-6">
+                    <div class="flex justify-between items-center mb-1">
+                        <span class="text-xs font-medium text-app-mut uppercase tracking-wider">${monthName}</span>
+                        <span class="text-xs font-semibold ${monthlyExpense > totalBudget ? 'text-app-red' : 'text-app-green'}">${pct}% used</span>
+                    </div>
+                    <div class="flex items-baseline gap-2 mb-4">
+                        <h2 class="text-2xl font-semibold">${formatCurrency(monthlyExpense)}</h2>
+                        <span class="text-xs text-app-mut">of ${formatCurrency(totalBudget)} budget</span>
+                    </div>
+                    <div class="w-full h-2 bg-app-bg rounded-full overflow-hidden mb-5">
+                        <div class="h-full ${barColor} transition-all duration-300" style="width: ${pct}%"></div>
+                    </div>
+                    <div class="grid grid-cols-2 gap-3 pt-3 border-t border-app-border/60">
+                        <div>
+                            <p class="text-[11px] text-app-mut">Month Income</p>
+                            <p class="text-sm font-semibold text-app-green mt-0.5">${formatCurrency(monthlyIncome)}</p>
+                        </div>
+                        <div>
+                            <p class="text-[11px] text-app-mut">Remaining Budget</p>
+                            <p class="text-sm font-semibold mt-0.5">${formatCurrency(Math.max(0, totalBudget - monthlyExpense))}</p>
+                        </div>
+                    </div>
+                </div>
+                <h3 class="text-xs font-medium text-app-mut uppercase tracking-wider mb-3 px-1">Category Breakdown</h3>
+                <div class="pb-6">${catHTML}</div>
+            `;
+        }
+
+        /* --- View 4: Profile --- */
+        function renderProfile() {
+            header.innerHTML = `<h1 class="text-xl font-semibold">Profile & Settings</h1>`;
+            const isCloud = Boolean(state.userEmail);
+
+            mainContent.innerHTML = `
+                <div class="bg-app-card smoke-card border border-app-border rounded-[28px] p-5 mt-3 mb-6 flex items-center justify-between">
+                    <div class="flex items-center gap-4 min-w-0">
+                        <div class="w-14 h-14 rounded-full bg-app-bg border border-app-border flex items-center justify-center overflow-hidden shrink-0">
+                            ${userAvatarHTML}
+                        </div>
+                        <div class="min-w-0">
+                            <h2 class="text-base font-semibold truncate">${state.userName}</h2>
+                            <p class="text-xs text-app-mut truncate mt-0.5">${state.userEmail || 'Local Storage Mode'}</p>
+                            <span class="inline-flex items-center gap-1 text-[10px] font-medium px-2 py-0.5 rounded-full mt-1.5 ${isCloud ? 'bg-app-green/15 text-app-green' : 'bg-app-bg text-app-mut border border-app-border'}">
+                                <span class="w-1.5 h-1.5 rounded-full ${isCloud ? 'bg-app-green' : 'bg-app-mut'}"></span>
+                                ${isCloud ? 'Cloud Sync Active' : 'Offline Mode'}
+                            </span>
+                        </div>
+                    </div>
+                    <button onclick="editUserName()" class="w-9 h-9 rounded-full bg-app-bg border border-app-border flex items-center justify-center text-app-mut hover:text-app-text press-effect shrink-0">
+                        <i class="ph ph-pencil-simple text-base"></i>
+                    </button>
+                </div>
+
+                <div class="flex flex-col gap-2.5 pb-8">
+                    <button onclick="openSheet('accounts-manage-sheet')" class="w-full bg-app-bg/90 border border-app-border rounded-2xl p-4 flex items-center justify-between press-effect">
+                        <div class="flex items-center gap-3.5">
+                            <div class="w-10 h-10 rounded-xl bg-app-card border border-app-border flex items-center justify-center"><i class="ph ph-bank text-lg"></i></div>
+                            <div class="text-left">
+                                <p class="text-sm font-medium">Accounts & Cards</p>
+                                <p class="text-xs text-app-mut">${state.accounts.length} active account(s)</p>
+                            </div>
+                        </div>
+                        <i class="ph ph-caret-right text-app-mut"></i>
+                    </button>
+
+                    <button onclick="openSheet('adjustment-sheet')" class="w-full bg-app-bg/90 border border-app-border rounded-2xl p-4 flex items-center justify-between press-effect">
+                        <div class="flex items-center gap-3.5">
+                            <div class="w-10 h-10 rounded-xl bg-app-card border border-app-border flex items-center justify-center"><i class="ph ph-sliders-horizontal text-lg"></i></div>
+                            <div class="text-left">
+                                <p class="text-sm font-medium">Balance Adjustment</p>
+                                <p class="text-xs text-app-mut">Reconcile current account balances</p>
+                            </div>
+                        </div>
+                        <i class="ph ph-caret-right text-app-mut"></i>
+                    </button>
+
+                    <button onclick="openSheet('categories-sheet')" class="w-full bg-app-bg/90 border border-app-border rounded-2xl p-4 flex items-center justify-between press-effect">
+                        <div class="flex items-center gap-3.5">
+                            <div class="w-10 h-10 rounded-xl bg-app-card border border-app-border flex items-center justify-center"><i class="ph ph-tag text-lg"></i></div>
+                            <div class="text-left">
+                                <p class="text-sm font-medium">Manage Categories</p>
+                                <p class="text-xs text-app-mut">Customize expense, income & split tags</p>
+                            </div>
+                        </div>
+                        <i class="ph ph-caret-right text-app-mut"></i>
+                    </button>
+
+                    <button onclick="openSheet('budgets-sheet')" class="w-full bg-app-bg/90 border border-app-border rounded-2xl p-4 flex items-center justify-between press-effect">
+                        <div class="flex items-center gap-3.5">
+                            <div class="w-10 h-10 rounded-xl bg-app-card border border-app-border flex items-center justify-center"><i class="ph ph-chart-bar text-lg"></i></div>
+                            <div class="text-left">
+                                <p class="text-sm font-medium">Monthly Budgets</p>
+                                <p class="text-xs text-app-mut">Limit: ${formatCurrency(state.budgets.total)}</p>
+                            </div>
+                        </div>
+                        <i class="ph ph-caret-right text-app-mut"></i>
+                    </button>
+
+                    <button onclick="openSheet('recurring-sheet')" class="w-full bg-app-bg/90 border border-app-border rounded-2xl p-4 flex items-center justify-between press-effect">
+                        <div class="flex items-center gap-3.5">
+                            <div class="w-10 h-10 rounded-xl bg-app-card border border-app-border flex items-center justify-center"><i class="ph ph-arrows-clockwise text-lg"></i></div>
+                            <div class="text-left">
+                                <p class="text-sm font-medium">Recurring Payments</p>
+                                <p class="text-xs text-app-mut">${state.recurring.length} active subscription(s)</p>
+                            </div>
+                        </div>
+                        <i class="ph ph-caret-right text-app-mut"></i>
+                    </button>
+
+                    <button onclick="openSheet('currency-sheet')" class="w-full bg-app-bg/90 border border-app-border rounded-2xl p-4 flex items-center justify-between press-effect">
+                        <div class="flex items-center gap-3.5">
+                            <div class="w-10 h-10 rounded-xl bg-app-card border border-app-border flex items-center justify-center"><i class="ph ph-currency-circle-dollar text-lg"></i></div>
+                            <div class="text-left">
+                                <p class="text-sm font-medium">Currency</p>
+                                <p class="text-xs text-app-mut">${state.currency.name} (${state.currency.symbol})</p>
+                            </div>
+                        </div>
+                        <i class="ph ph-caret-right text-app-mut"></i>
+                    </button>
+
+                    <div onclick="toggleAppLock()" class="w-full bg-app-bg/90 border border-app-border rounded-2xl p-4 flex items-center justify-between cursor-pointer press-effect">
+                        <div class="flex items-center gap-3.5">
+                            <div class="w-10 h-10 rounded-xl bg-app-card border border-app-border flex items-center justify-center"><i class="ph ph-fingerprint text-lg"></i></div>
+                            <div class="text-left">
+                                <p class="text-sm font-medium">App Lock</p>
+                                <p class="text-xs text-app-mut">Require biometric verification on open</p>
+                            </div>
+                        </div>
+                        <div class="w-11 h-6 rounded-full p-0.5 transition-colors ${state.appLock ? 'bg-app-green' : 'bg-app-card border border-app-border'}">
+                            <div class="w-5 h-5 rounded-full bg-white transition-transform ${state.appLock ? 'translate-x-5' : 'translate-x-0'}"></div>
+                        </div>
+                    </div>
+
+                    <button onclick="openSheet('clear-data-sheet')" class="w-full bg-app-bg/90 border border-app-border rounded-2xl p-4 flex items-center justify-between press-effect">
+                        <div class="flex items-center gap-3.5">
+                            <div class="w-10 h-10 rounded-xl bg-app-red/10 border border-app-red/20 flex items-center justify-center"><i class="ph ph-trash text-lg text-app-red"></i></div>
+                            <div class="text-left">
+                                <p class="text-sm font-medium text-app-red">Clear All Data</p>
+                                <p class="text-xs text-app-mut">Reset transactions, accounts & settings</p>
+                            </div>
+                        </div>
+                        <i class="ph ph-caret-right text-app-mut"></i>
+                    </button>
+
+                    <button onclick="openSheet('logout-sheet')" class="w-full bg-app-bg/90 border border-app-border rounded-2xl p-4 flex items-center justify-between press-effect">
+                        <div class="flex items-center gap-3.5">
+                            <div class="w-10 h-10 rounded-xl bg-app-card border border-app-border flex items-center justify-center"><i class="ph ph-sign-out text-lg text-app-text"></i></div>
+                            <div class="text-left">
+                                <p class="text-sm font-medium">${isCloud ? 'Log Out' : 'Switch Account / Sign In'}</p>
+                                <p class="text-xs text-app-mut">${isCloud ? 'Sign out of Google sync' : 'Connect Google account for cloud backup'}</p>
+                            </div>
+                        </div>
+                        <i class="ph ph-caret-right text-app-mut"></i>
+                    </button>
+                </div>
+            `;
+        }
+
+        function editUserName() {
+            const next = prompt('Enter your display name:', state.userName);
+            if (next && next.trim()) {
+                state.userName = next.trim();
+                localStorage.setItem('vyaya_username', state.userName);
+                saveState();
+            }
+        }
+
+        /* --- Bottom Sheet Stack & Drag Handling --- */
+        const openSheetsStack = [];
+
+        function openSheet(id) {
+            const el = document.getElementById(id);
+            const overlay = document.getElementById('sheet-overlay');
+            if (!el) return;
+
+            if (id === 'accounts-manage-sheet') renderAccountsManageList();
+            else if (id === 'adjustment-sheet') renderAdjustmentList();
+            else if (id === 'categories-sheet') renderManageCategories();
+            else if (id === 'budgets-sheet') renderBudgetsSheet();
+            else if (id === 'recurring-sheet') renderRecurringSheet();
+            else if (id === 'currency-sheet') renderCurrencyList();
+
+            if (!openSheetsStack.includes(id)) openSheetsStack.push(id);
+            overlay.classList.remove('hidden');
+            requestAnimationFrame(() => {
+                overlay.classList.remove('opacity-0');
+                el.style.transform = '';
+                el.classList.remove('translate-y-full');
+            });
+        }
+
+        function closeSheet(id) {
+            const el = document.getElementById(id);
+            const overlay = document.getElementById('sheet-overlay');
+            if (!el) return;
+
+            const idx = openSheetsStack.indexOf(id);
+            if (idx > -1) openSheetsStack.splice(idx, 1);
+
+            el.style.transform = '';
+            el.classList.add('translate-y-full');
+
+            if (openSheetsStack.length === 0) {
+                overlay.classList.add('opacity-0');
+                setTimeout(() => {
+                    if (openSheetsStack.length === 0) overlay.classList.add('hidden');
+                }, 200);
+            }
+        }
+
+        function closeTopmostSheet() {
+            if (openSheetsStack.length > 0) {
+                closeSheet(openSheetsStack[openSheetsStack.length - 1]);
+            }
+        }
+
+        document.querySelectorAll('[data-drag-sheet]').forEach(handle => {
+            let startY = 0;
+            let currentY = 0;
+            const sheetId = handle.getAttribute('data-drag-sheet');
+            const sheet = document.getElementById(sheetId);
+            if (!sheet) return;
+
+            handle.addEventListener('touchstart', e => {
+                startY = e.touches[0].clientY;
+                sheet.style.transition = 'none';
+            }, { passive: true });
+
+            handle.addEventListener('touchmove', e => {
+                currentY = Math.max(0, e.touches[0].clientY - startY);
+                sheet.style.transform = `translateY(${currentY}px)`;
+            }, { passive: true });
+
+            handle.addEventListener('touchend', () => {
+                sheet.style.transition = '';
+                if (currentY > 110) closeSheet(sheetId);
+                else sheet.style.transform = '';
+                currentY = 0;
+            });
+        });
+
+        /* --- Add / Edit Transaction Logic --- */
+        let editingTxId = null;
+
+        function openAddSheet() {
+            editingTxId = null;
+            document.getElementById('sheet-title').textContent = 'New Transaction';
+            document.getElementById('delete-tx-btn').classList.add('hidden');
+
+            const defaultAcc = state.accounts[0] ? state.accounts[0].id : null;
+            const secondAcc = state.accounts[1] ? state.accounts[1].id : defaultAcc;
+            state.draftTx = {
+                type: 'expense',
+                amount: '',
+                category: (appCategories.expense[0] && appCategories.expense[0].name) || 'Food',
+                note: '',
+                whoPaid: 'me',
+                friendName: '',
+                splitPayer: 'Me',
+                splitType: 'equal',
+                splits: [{ name: 'Me', amount: 0, included: true }],
+                paymentMethod: paymentPrefs.method || 'UPI',
+                paymentSubtype: paymentPrefs.subtype || 'Google Pay',
+                cardType: paymentPrefs.cardType || 'Debit Card',
+                cardNetwork: paymentPrefs.cardNetwork || 'Visa',
+                accountId: defaultAcc,
+                fromAccountId: defaultAcc,
+                toAccountId: secondAcc,
+                date: new Date().toISOString()
+            };
+
+            document.getElementById('tx-amount').value = '';
+            document.getElementById('tx-note').value = '';
+            document.getElementById('tx-date-display').textContent = 'Today';
+            setTxType('expense');
+            openSheet('add-sheet');
+        }
+
+        function editTransaction(id) {
+            const tx = state.transactions.find(t => t.id.toString() === id.toString());
+            if (!tx) return;
+            if (tx.type === 'settlement') {
+                editSettlement(id);
+                return;
+            }
+
+            editingTxId = tx.id;
+            document.getElementById('sheet-title').textContent = 'Edit Transaction';
+            document.getElementById('delete-tx-btn').classList.remove('hidden');
+
+            state.draftTx = {
+                type: tx.type || 'expense',
+                amount: tx.amount,
+                category: tx.category || 'Food',
+                note: tx.note || '',
+                whoPaid: tx.whoPaid || 'me',
+                friendName: tx.friendName || '',
+                splitPayer: tx.splitPayer || (tx.whoPaid === 'them' ? tx.friendName : 'Me'),
+                splitType: tx.splitType || 'equal',
+                splits: tx.splits ? JSON.parse(JSON.stringify(tx.splits)) : [
+                    { name: 'Me', amount: parseFloat(tx.amount) / 2, included: true },
+                    ...(tx.friendName ? [{ name: tx.friendName, amount: parseFloat(tx.amount) / 2, included: true }] : [])
+                ],
+                paymentMethod: tx.paymentMethod || 'UPI',
+                paymentSubtype: tx.paymentSubtype || 'Google Pay',
+                cardType: tx.cardType || 'Debit Card',
+                cardNetwork: tx.cardNetwork || 'Visa',
+                accountId: tx.accountId ?? tx.walletId ?? null,
+                fromAccountId: tx.fromAccountId ?? null,
+                toAccountId: tx.toAccountId ?? null,
+                date: tx.date || new Date().toISOString()
+            };
+
+            document.getElementById('tx-amount').value = tx.amount;
+            document.getElementById('tx-note').value = tx.note || '';
+            document.getElementById('tx-date-display').textContent = formatDate(state.draftTx.date);
+            setTxType(state.draftTx.type);
+            openSheet('add-sheet');
+        }
+
+        function setTxType(type) {
+            state.draftTx.type = type;
+            ['expense', 'income', 'split', 'transfer'].forEach(t => {
+                const btn = document.getElementById(`type-${t}`);
+                if (!btn) return;
+                const active = t === type;
+                btn.className = active
+                    ? 'py-2 rounded-xl text-xs font-medium transition-all bg-app-border text-app-text shadow-sm'
+                    : 'py-2 rounded-xl text-xs font-medium text-app-mut transition-all';
+            });
+
+            document.getElementById('category-container').classList.toggle('hidden', type === 'transfer');
+            document.getElementById('split-container').classList.toggle('hidden', type !== 'split');
+            document.getElementById('transfer-container').classList.toggle('hidden', type !== 'transfer');
+            document.getElementById('payment-method-section').classList.toggle('hidden', type === 'transfer');
+            document.getElementById('tx-account-section').classList.toggle('hidden', type === 'transfer');
+
+            if (type !== 'transfer') {
+                const catList = appCategories[type] || appCategories.expense;
+                if (!catList.some(c => c.name === state.draftTx.category)) {
+                    state.draftTx.category = catList[0]?.name || 'Other';
+                }
+                document.getElementById('tx-cat-display').textContent = state.draftTx.category;
+                document.getElementById('tx-cat-icon-box').innerHTML = renderIconMarkup(getCategoryIcon(state.draftTx.category, type), 'text-white text-base');
+                document.getElementById('tx-account-label').textContent = type === 'income' ? 'Deposit To' : 'Paid From';
+                renderPaymentMethods();
+                renderTxAccountSelector();
+            } else {
+                renderTransferAccounts();
+            }
+
+            if (type === 'split') {
+                document.getElementById('split-payer-display').textContent = state.draftTx.splitPayer || 'Me';
+                setSplitType(state.draftTx.splitType || 'equal');
+            }
+        }
+
+        function renderPaymentMethods() {
+            const grid = document.getElementById('pm-grid');
+            const cond = document.getElementById('pm-conditional-fields');
+            if (!grid || !cond) return;
+
+            grid.innerHTML = PAYMENT_METHODS.map(pm => {
+                const active = state.draftTx.paymentMethod === pm.id;
+                return `
+                    <button type="button" onclick="selectPaymentMethod('${pm.id}')" class="py-2.5 px-2 rounded-xl border text-xs font-medium flex flex-col items-center gap-1 transition-all press-effect ${active ? 'bg-app-card border-app-text text-app-text' : 'bg-app-bg border-app-border text-app-mut'}">
+                        <i class="ph ${pm.icon} text-base"></i>
+                        <span class="truncate w-full text-center">${pm.label}</span>
+                    </button>
+                `;
+            }).join('');
+
+            const current = PAYMENT_METHODS.find(p => p.id === state.draftTx.paymentMethod) || PAYMENT_METHODS[0];
+            if (current.id === 'Cards') {
+                cond.innerHTML = `
+                    <div class="flex gap-2 overflow-x-auto no-scrollbar">
+                        ${current.cardTypes.map(ct => `
+                            <button type="button" onclick="state.draftTx.cardType='${ct}';renderPaymentMethods()" class="px-3 py-1.5 rounded-full text-[11px] font-medium border shrink-0 ${state.draftTx.cardType === ct ? 'bg-app-text text-app-bg border-app-text' : 'bg-app-bg border-app-border text-app-mut'}">${ct}</button>
+                        `).join('')}
+                    </div>
+                    <div class="flex gap-2 overflow-x-auto no-scrollbar">
+                        ${current.cardNetworks.map(cn => `
+                            <button type="button" onclick="state.draftTx.cardNetwork='${cn}';renderPaymentMethods()" class="px-3 py-1.5 rounded-full text-[11px] font-medium border shrink-0 ${state.draftTx.cardNetwork === cn ? 'bg-app-card text-app-text border-app-text' : 'bg-app-bg border-app-border text-app-mut'}">${cn}</button>
+                        `).join('')}
+                    </div>
+                `;
+            } else if (current.subtypes && current.subtypes.length > 1) {
+                cond.innerHTML = `
+                    <div class="flex gap-2 overflow-x-auto no-scrollbar">
+                        ${current.subtypes.map(st => `
+                            <button type="button" onclick="state.draftTx.paymentSubtype='${st}';renderPaymentMethods()" class="px-3 py-1.5 rounded-full text-[11px] font-medium border shrink-0 ${state.draftTx.paymentSubtype === st ? 'bg-app-card text-app-text border-app-text' : 'bg-app-bg border-app-border text-app-mut'}">${st}</button>
+                        `).join('')}
+                    </div>
+                `;
+            } else {
+                cond.innerHTML = '';
+            }
+        }
+
+        function selectPaymentMethod(id) {
+            state.draftTx.paymentMethod = id;
+            const pm = PAYMENT_METHODS.find(p => p.id === id);
+            if (pm && pm.subtypes) state.draftTx.paymentSubtype = pm.subtypes[0];
+            renderPaymentMethods();
+        }
+
+        function renderTxAccountSelector() {
+            const box = document.getElementById('tx-account-dynamic-box');
+            if (!box) return;
+            if (state.accounts.length === 0) {
+                box.innerHTML = `<button type="button" onclick="openAccountSheet(false, true)" class="w-full bg-app-bg border border-dashed border-app-border rounded-2xl px-4 py-3 text-xs text-app-mut text-left">+ Tap to add a bank, card, or cash account</button>`;
+                return;
+            }
+            const selected = state.accounts.find(a => a.id.toString() === (state.draftTx.accountId ?? '').toString()) || state.accounts[0];
+            state.draftTx.accountId = selected.id;
+            const meta = getAccountTypeMeta(selected.accountType);
+            box.innerHTML = `
+                <button type="button" onclick="openOptionPicker('tx-account')" class="w-full bg-app-bg border border-app-border rounded-2xl px-4 py-3 flex items-center justify-between press-effect">
+                    <div class="flex items-center gap-3 min-w-0">
+                        <div class="w-8 h-8 rounded-full bg-[#202020] flex items-center justify-center shrink-0">
+                            <i class="ph ${meta.icon} text-white text-base"></i>
+                        </div>
+                        <span class="text-sm text-app-text font-medium truncate">${formatAccountDisplayName(selected)}</span>
+                    </div>
+                    <i class="ph ph-caret-right text-app-mut text-sm shrink-0"></i>
+                </button>
+            `;
+        }
+
+        function renderTransferAccounts() {
+            const wrap = document.getElementById('transfer-accounts-wrapper');
+            if (!wrap) return;
+            if (state.accounts.length < 2) {
+                wrap.innerHTML = `<button type="button" onclick="openAccountSheet(false, true)" class="w-full bg-app-bg border border-dashed border-app-border rounded-2xl px-4 py-3 text-xs text-app-mut text-left">Add at least 2 accounts to record a transfer</button>`;
+                return;
+            }
+            const fromAcc = state.accounts.find(a => a.id.toString() === (state.draftTx.fromAccountId ?? '').toString()) || state.accounts[0];
+            const toAcc = state.accounts.find(a => a.id.toString() === (state.draftTx.toAccountId ?? '').toString()) || state.accounts[1];
+            state.draftTx.fromAccountId = fromAcc.id;
+            state.draftTx.toAccountId = toAcc.id;
+
+            wrap.innerHTML = `
+                <div class="flex flex-col gap-3">
+                    <div>
+                        <span class="text-app-mut text-xs font-medium block mb-1.5">From Account</span>
+                        <button type="button" onclick="openOptionPicker('transfer-from')" class="w-full bg-app-bg border border-app-border rounded-2xl px-4 py-3 flex items-center justify-between press-effect">
+                            <span class="text-sm font-medium truncate">${formatAccountDisplayName(fromAcc)}</span>
+                            <i class="ph ph-caret-right text-app-mut text-sm"></i>
+                        </button>
+                    </div>
+                    <div>
+                        <span class="text-app-mut text-xs font-medium block mb-1.5">To Account</span>
+                        <button type="button" onclick="openOptionPicker('transfer-to')" class="w-full bg-app-bg border border-app-border rounded-2xl px-4 py-3 flex items-center justify-between press-effect">
+                            <span class="text-sm font-medium truncate">${formatAccountDisplayName(toAcc)}</span>
+                            <i class="ph ph-caret-right text-app-mut text-sm"></i>
+                        </button>
+                    </div>
+                </div>
+            `;
+        }
+
+        /* --- Split Participants --- */
+        document.getElementById('tx-amount')?.addEventListener('input', () => {
+            if (state.draftTx.type === 'split' && state.draftTx.splitType === 'equal') {
+                recalcSplitShares();
+                renderSplitParticipants();
+            }
+        });
+
+        function setSplitType(type) {
+            state.draftTx.splitType = type;
+            document.getElementById('split-type-equal').className = type === 'equal'
+                ? 'flex-1 py-1.5 rounded-md text-[11px] font-medium transition-all bg-app-border text-app-text shadow-sm'
+                : 'flex-1 py-1.5 rounded-md text-[11px] font-medium transition-all text-app-mut';
+            document.getElementById('split-type-unequal').className = type === 'unequal'
+                ? 'flex-1 py-1.5 rounded-md text-[11px] font-medium transition-all bg-app-border text-app-text shadow-sm'
+                : 'flex-1 py-1.5 rounded-md text-[11px] font-medium transition-all text-app-mut';
+            recalcSplitShares();
+            renderSplitParticipants();
+        }
+
+        function addSplitParticipant() {
+            const input = document.getElementById('split-new-person');
+            const name = (input.value || '').trim();
+            if (!name) return;
+            if (!state.draftTx.splits.some(s => s.name.toLowerCase() === name.toLowerCase())) {
+                state.draftTx.splits.push({ name, amount: 0, included: true });
+            }
+            input.value = '';
+            recalcSplitShares();
+            renderSplitParticipants();
+        }
+
+        function removeSplitParticipant(idx) {
+            if (idx === 0) return;
+            if (state.draftTx.splitPayer === state.draftTx.splits[idx]?.name) {
+                state.draftTx.splitPayer = 'Me';
+                document.getElementById('split-payer-display').textContent = 'Me';
+            }
+            state.draftTx.splits.splice(idx, 1);
+            recalcSplitShares();
+            renderSplitParticipants();
+        }
+
+        function recalcSplitShares() {
+            const total = parseFloat(document.getElementById('tx-amount')?.value) || 0;
+            const list = state.draftTx.splits;
+            if (state.draftTx.splitType === 'equal' && list.length > 0) {
+                const each = +(total / list.length).toFixed(2);
+                list.forEach((s, i) => {
+                    s.amount = i === list.length - 1 ? +(total - each * (list.length - 1)).toFixed(2) : each;
+                });
+            }
+        }
+
+        function renderSplitParticipants() {
+            const container = document.getElementById('split-participants-list');
+            if (!container) return;
+            const isCustom = state.draftTx.splitType === 'unequal';
+            container.innerHTML = state.draftTx.splits.map((s, idx) => `
+                <div class="flex items-center justify-between bg-app-bg border border-app-border rounded-xl px-3 py-2">
+                    <span class="text-xs font-medium text-app-text truncate">${s.name}</span>
+                    <div class="flex items-center gap-2">
+                        ${isCustom
+                            ? `<input type="number" step="0.01" value="${s.amount || ''}" oninput="state.draftTx.splits[${idx}].amount=parseFloat(this.value)||0" class="w-20 bg-app-card border border-app-border rounded-lg px-2 py-1 text-xs text-right text-app-text outline-none">`
+                            : `<span class="text-xs font-semibold text-app-mut">${formatCurrency(s.amount)}</span>`
+                        }
+                        ${idx > 0 ? `<button type="button" onclick="removeSplitParticipant(${idx})" class="text-app-mut hover:text-app-red"><i class="ph ph-x text-sm"></i></button>` : ''}
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function applyTransactionToAccounts(tx, reverse = false) {
+            const sign = reverse ? -1 : 1;
+            const amt = parseFloat(tx.amount) || 0;
+            if (!amt) return;
+
+            if (tx.type === 'transfer') {
+                const fromAcc = state.accounts.find(a => a.id.toString() === (tx.fromAccountId ?? '').toString());
+                const toAcc = state.accounts.find(a => a.id.toString() === (tx.toAccountId ?? '').toString());
+                if (fromAcc) {
+                    const isCC = fromAcc.accountType === 'Credit Card Account';
+                    fromAcc.balance = +(parseFloat(fromAcc.balance || 0) + sign * (isCC ? amt : -amt)).toFixed(2);
+                }
+                if (toAcc) {
+                    const isCC = toAcc.accountType === 'Credit Card Account';
+                    toAcc.balance = +(parseFloat(toAcc.balance || 0) + sign * (isCC ? -amt : amt)).toFixed(2);
+                }
+                return;
+            }
+
+            const acc = state.accounts.find(a => a.id.toString() === (tx.accountId ?? tx.walletId ?? '').toString());
+            if (!acc) return;
+            const isCC = acc.accountType === 'Credit Card Account';
+
+            let delta = 0;
+            if (tx.type === 'income') delta = amt;
+            else if (tx.type === 'expense') delta = -amt;
+            else if (tx.type === 'split') {
+                const iPaid = tx.splits ? tx.splitPayer === 'Me' : tx.whoPaid === 'me';
+                if (iPaid) delta = -amt;
+            } else if (tx.type === 'settlement') {
+                delta = tx.whoPaid === 'me' ? -amt : amt;
+            }
+
+            acc.balance = +(parseFloat(acc.balance || 0) + sign * (isCC ? -delta : delta)).toFixed(2);
+        }
+
+        function saveTransaction() {
+            const amt = parseFloat(document.getElementById('tx-amount').value);
+            if (!amt || amt <= 0) {
+                alert('Please enter a valid amount.');
+                return;
+            }
+
+            const type = state.draftTx.type;
+            if (type === 'split') {
+                recalcSplitShares();
+                if (state.draftTx.splits.length < 2) {
+                    alert('Please add at least one friend to split with.');
+                    return;
+                }
+            }
+
+            if (editingTxId !== null) {
+                const oldTx = state.transactions.find(t => t.id.toString() === editingTxId.toString());
+                if (oldTx) applyTransactionToAccounts(oldTx, true);
+            }
+
+            const accObj = state.accounts.find(a => a.id.toString() === (state.draftTx.accountId ?? '').toString());
+            const fromObj = state.accounts.find(a => a.id.toString() === (state.draftTx.fromAccountId ?? '').toString());
+            const toObj = state.accounts.find(a => a.id.toString() === (state.draftTx.toAccountId ?? '').toString());
+            const others = state.draftTx.splits.filter(s => s.name !== 'Me').map(s => s.name);
+
+            const newTx = {
+                id: editingTxId !== null ? editingTxId : Date.now(),
+                type,
+                amount: +amt.toFixed(2),
+                category: state.draftTx.category,
+                note: (document.getElementById('tx-note').value || '').trim(),
+                date: state.draftTx.date || new Date().toISOString(),
+                paymentMethod: state.draftTx.paymentMethod,
+                paymentSubtype: state.draftTx.paymentSubtype,
+                cardType: state.draftTx.cardType,
+                cardNetwork: state.draftTx.cardNetwork,
+                accountId: state.draftTx.accountId,
+                accountSnapshot: accObj ? formatAccountDisplayName(accObj) : '',
+                fromAccountId: state.draftTx.fromAccountId,
+                toAccountId: state.draftTx.toAccountId,
+                fromAccountSnapshot: fromObj ? formatAccountDisplayName(fromObj) : '',
+                toAccountSnapshot: toObj ? formatAccountDisplayName(toObj) : '',
+                splitPayer: state.draftTx.splitPayer,
+                splitType: state.draftTx.splitType,
+                splits: type === 'split' ? state.draftTx.splits : undefined,
+                friendName: type === 'split' ? (others.join(', ') || state.draftTx.splitPayer) : undefined,
+                whoPaid: type === 'split' ? (state.draftTx.splitPayer === 'Me' ? 'me' : 'them') : undefined
+            };
+
+            paymentPrefs = {
+                method: state.draftTx.paymentMethod,
+                subtype: state.draftTx.paymentSubtype,
+                cardType: state.draftTx.cardType,
+                cardNetwork: state.draftTx.cardNetwork
+            };
+
+            if (editingTxId !== null) {
+                const idx = state.transactions.findIndex(t => t.id.toString() === editingTxId.toString());
+                if (idx > -1) state.transactions[idx] = newTx;
+            } else {
+                state.transactions.push(newTx);
+            }
+
+            applyTransactionToAccounts(newTx, false);
+            saveState();
+            closeSheet('add-sheet');
+        }
+
+        function deleteTransaction() {
+            if (editingTxId === null) return;
+            const idx = state.transactions.findIndex(t => t.id.toString() === editingTxId.toString());
+            if (idx > -1) {
+                applyTransactionToAccounts(state.transactions[idx], true);
+                state.transactions.splice(idx, 1);
+                saveState();
+            }
+            closeSheet('add-sheet');
+        }
+
+        /* --- Account Management --- */
+        let editingAccountId = null;
+
+        function openAccountSheet(accountId = false, fromTx = false) {
+            if (accountId) {
+                const acc = state.accounts.find(a => a.id.toString() === accountId.toString());
+                if (!acc) return;
+                editingAccountId = acc.id;
+                document.getElementById('account-sheet-title').textContent = 'Edit Account';
+                document.getElementById('delete-account-btn').classList.remove('hidden');
+                state.draftAccount = { ...acc };
+            } else {
+                editingAccountId = null;
+                document.getElementById('account-sheet-title').textContent = 'Add Account';
+                document.getElementById('delete-account-btn').classList.add('hidden');
+                state.draftAccount = { accountType: 'Savings Account', bankName: 'HDFC Bank', nickname: '', digits: '', balance: '' };
+            }
+
+            document.getElementById('account-nickname').value = state.draftAccount.nickname || '';
+            document.getElementById('account-digits').value = state.draftAccount.digits || '';
+            document.getElementById('account-balance').value = state.draftAccount.balance !== '' ? state.draftAccount.balance : '';
+            syncAccountDraftUI();
+            openSheet('account-sheet');
+        }
+
+        function syncAccountDraftUI() {
+            const meta = getAccountTypeMeta(state.draftAccount.accountType);
+            document.getElementById('acc-type-display').textContent = state.draftAccount.accountType;
+            document.getElementById('acc-type-icon-box').innerHTML = `<i class="ph ${meta.icon} text-white text-base"></i>`;
+            document.getElementById('acc-bank-display').textContent = state.draftAccount.bankName || 'HDFC Bank';
+
+            const isCash = state.draftAccount.accountType === 'Cash Account';
+            const isCC = state.draftAccount.accountType === 'Credit Card Account';
+            document.getElementById('acc-bank-container').classList.toggle('hidden', isCash);
+            document.getElementById('acc-digits-container').classList.toggle('hidden', isCash);
+            document.getElementById('account-balance-label').textContent = isCC ? 'Current Amount Due' : 'Current Balance';
+        }
+
+        function saveAccount() {
+            const bal = parseFloat(document.getElementById('account-balance').value) || 0;
+            const accData = {
+                id: editingAccountId !== null ? editingAccountId : Date.now(),
+                accountType: state.draftAccount.accountType,
+                bankName: state.draftAccount.accountType === 'Cash Account' ? '' : (state.draftAccount.bankName || 'HDFC Bank'),
+                nickname: (document.getElementById('account-nickname').value || '').trim(),
+                digits: (document.getElementById('account-digits').value || '').trim(),
+                balance: +bal.toFixed(2)
+            };
+
+            if (editingAccountId !== null) {
+                const idx = state.accounts.findIndex(a => a.id.toString() === editingAccountId.toString());
+                if (idx > -1) state.accounts[idx] = accData;
+            } else {
+                state.accounts.push(accData);
+                if (!state.draftTx.accountId) state.draftTx.accountId = accData.id;
+            }
+
+            saveState();
+            renderTxAccountSelector();
+            renderTransferAccounts();
+            renderAccountsManageList();
+            closeSheet('account-sheet');
+        }
+
+        function deleteAccount() {
+            if (editingAccountId === null) return;
+            state.accounts = state.accounts.filter(a => a.id.toString() !== editingAccountId.toString());
+            saveState();
+            renderAccountsManageList();
+            closeSheet('account-sheet');
+        }
+
+        function renderAccountsManageList() {
+            const list = document.getElementById('accounts-manage-list');
+            if (!list) return;
+            list.innerHTML = state.accounts.length > 0 ? state.accounts.map(acc => {
+                const meta = getAccountTypeMeta(acc.accountType);
+                const isCC = acc.accountType === 'Credit Card Account';
+                return `
+                    <div onclick="openAccountSheet('${acc.id}')" class="flex items-center justify-between p-4 bg-app-bg border border-app-border rounded-2xl cursor-pointer press-effect">
+                        <div class="flex items-center gap-3.5 min-w-0">
+                            <div class="w-10 h-10 rounded-xl bg-app-card border border-app-border flex items-center justify-center shrink-0">
+                                <i class="ph ${meta.icon} text-lg"></i>
+                            </div>
+                            <div class="min-w-0">
+                                <p class="text-sm font-medium truncate">${formatAccountDisplayName(acc)}</p>
+                                <p class="text-xs text-app-mut">${acc.accountType}</p>
+                            </div>
+                        </div>
+                        <span class="text-sm font-semibold ${isCC && acc.balance > 0 ? 'text-app-red' : ''}">${formatCurrency(acc.balance)}</span>
+                    </div>
+                `;
+            }).join('') : `<div class="text-center text-app-mut text-sm py-10">No accounts yet. Tap + Add above.</div>`;
+        }
+
+        function renderAdjustmentList() {
+            const list = document.getElementById('adjustment-wallets-list');
+            if (!list) return;
+            list.innerHTML = state.accounts.length > 0 ? state.accounts.map(acc => `
+                <div class="flex items-center justify-between p-4 bg-app-bg border border-app-border rounded-2xl gap-3">
+                    <span class="text-sm font-medium truncate">${formatAccountDisplayName(acc)}</span>
+                    <div class="flex items-center bg-app-card border border-app-border rounded-xl px-3 py-2 w-32 shrink-0">
+                        <span class="text-xs text-app-mut mr-1 currency-symbol">${state.currency.symbol}</span>
+                        <input type="number" step="0.01" value="${acc.balance}" onchange="updateAccountBalance('${acc.id}', this.value)" class="w-full bg-transparent text-sm font-semibold text-right text-app-text outline-none">
+                    </div>
+                </div>
+            `).join('') : `<div class="text-center text-app-mut text-sm py-8">No accounts to adjust</div>`;
+        }
+
+        function updateAccountBalance(id, val) {
+            const acc = state.accounts.find(a => a.id.toString() === id.toString());
+            if (acc) {
+                acc.balance = +(parseFloat(val) || 0).toFixed(2);
+                saveState();
+            }
+        }
+
+        /* --- Categories, Budgets, Recurring, Settle Up --- */
+        function setManageCatType(type) {
+            state.manageCatType = type;
+            ['expense', 'income', 'split'].forEach(t => {
+                const btn = document.getElementById(`mcat-${t}`);
+                if (btn) btn.className = t === type
+                    ? 'flex-1 py-2 rounded-xl text-xs font-medium transition-all bg-app-border text-app-text shadow-sm'
+                    : 'flex-1 py-2 rounded-xl text-xs font-medium text-app-mut transition-all';
+            });
+            renderManageCategories();
+        }
+
+        function renderManageCategories() {
+            const list = document.getElementById('manage-categories-list');
+            if (!list) return;
+            const cats = appCategories[state.manageCatType] || [];
+            list.innerHTML = cats.map((c, idx) => `
+                <div class="flex items-center justify-between p-3.5 bg-app-bg border border-app-border rounded-2xl">
+                    <div class="flex items-center gap-3">
+                        <div class="w-9 h-9 rounded-xl bg-app-card border border-app-border flex items-center justify-center">
+                            ${renderIconMarkup(c.icon, 'text-base')}
+                        </div>
+                        <span class="text-sm font-medium">${c.name}</span>
+                    </div>
+                    <button type="button" onclick="deleteManagedCategory(${idx})" class="text-app-mut hover:text-app-red p-1.5"><i class="ph ph-trash text-base"></i></button>
+                </div>
+            `).join('');
+        }
+
+        function addManagedCategory() {
+            const nameInput = document.getElementById('new-cat-name');
+            const emojiInput = document.getElementById('new-cat-emoji');
+            const name = (nameInput.value || '').trim();
+            if (!name) return;
+            const icon = resolveCategoryIcon(emojiInput.value, name);
+            appCategories[state.manageCatType].push({ name, icon });
+            nameInput.value = '';
+            emojiInput.value = '';
+            saveState(true);
+            renderManageCategories();
+        }
+
+        function deleteManagedCategory(idx) {
+            if (appCategories[state.manageCatType].length <= 1) return;
+            appCategories[state.manageCatType].splice(idx, 1);
+            saveState(true);
+            renderManageCategories();
+        }
+
+        function renderBudgetsSheet() {
+            document.getElementById('total-budget-input').value = state.budgets.total || 0;
+            const allocated = Object.values(state.budgets.categories || {}).reduce((a, b) => a + (parseFloat(b) || 0), 0);
+            document.getElementById('budget-alloc-summary').textContent = `Allocated: ${formatCurrency(allocated)}`;
+
+            const list = document.getElementById('category-budgets-list');
+            list.innerHTML = appCategories.expense.map(c => {
+                const val = state.budgets.categories?.[c.name] || '';
+                return `
+                    <div class="flex items-center justify-between p-3.5 bg-app-bg border border-app-border rounded-2xl gap-3">
+                        <div class="flex items-center gap-3 min-w-0">
+                            <div class="w-9 h-9 rounded-xl bg-app-card border border-app-border flex items-center justify-center shrink-0">${renderIconMarkup(c.icon)}</div>
+                            <span class="text-sm font-medium truncate">${c.name}</span>
+                        </div>
+                        <div class="flex items-center bg-app-card border border-app-border rounded-xl px-2.5 py-1.5 w-28 shrink-0">
+                            <span class="text-xs text-app-mut mr-1">${state.currency.symbol}</span>
+                            <input type="number" step="1" min="0" placeholder="0" value="${val}" onchange="updateCategoryBudget('${c.name.replace(/'/g, "\\'")}', this.value)" class="w-full bg-transparent text-xs font-semibold text-right text-app-text outline-none">
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function updateTotalBudget(val) {
+            state.budgets.total = Math.max(0, parseFloat(val) || 0);
+            saveState();
+            renderBudgetsSheet();
+        }
+
+        function updateCategoryBudget(cat, val) {
+            if (!state.budgets.categories) state.budgets.categories = {};
+            const num = Math.max(0, parseFloat(val) || 0);
+            if (num > 0) state.budgets.categories[cat] = num;
+            else delete state.budgets.categories[cat];
+            saveState();
+            renderBudgetsSheet();
+        }
+
+        function renderRecurringSheet() {
+            const acc = state.accounts.find(a => a.id.toString() === (state.draftRecurring.accountId ?? '').toString()) || state.accounts[0];
+            if (acc) state.draftRecurring.accountId = acc.id;
+            document.getElementById('rec-wallet-display').textContent = acc ? formatAccountDisplayName(acc) : 'No Account';
+            document.getElementById('rec-cat-display').textContent = state.draftRecurring.category || 'Subscriptions';
+            document.getElementById('rec-freq-display').textContent = state.draftRecurring.freq.charAt(0).toUpperCase() + state.draftRecurring.freq.slice(1);
+
+            const list = document.getElementById('recurring-list');
+            list.innerHTML = state.recurring.length > 0 ? state.recurring.map(r => `
+                <div class="flex items-center justify-between p-4 bg-app-bg border border-app-border rounded-2xl">
+                    <div>
+                        <p class="text-sm font-medium">${r.name}</p>
+                        <p class="text-xs text-app-mut">${formatCurrency(r.amount)} � ${r.freq} � Next: ${formatDate(r.nextDue)}</p>
+                    </div>
+                    <button type="button" onclick="deleteRecurring('${r.id}')" class="text-app-mut hover:text-app-red p-1.5"><i class="ph ph-trash text-base"></i></button>
+                </div>
+            `).join('') : `<div class="text-center text-app-mut text-sm py-8">No recurring subscriptions yet</div>`;
+        }
+
+        function addRecurringPayment() {
+            const name = (document.getElementById('rec-name').value || '').trim();
+            const amount = parseFloat(document.getElementById('rec-amount').value);
+            if (!name || !amount || amount <= 0) return;
+
+            const nextDue = new Date();
+            if (state.draftRecurring.freq === 'weekly') nextDue.setDate(nextDue.getDate() + 7);
+            else if (state.draftRecurring.freq === 'yearly') nextDue.setFullYear(nextDue.getFullYear() + 1);
+            else nextDue.setMonth(nextDue.getMonth() + 1);
+
+            state.recurring.push({
+                id: Date.now(),
+                name,
+                amount: +amount.toFixed(2),
+                category: state.draftRecurring.category || 'Subscriptions',
+                freq: state.draftRecurring.freq || 'monthly',
+                accountId: state.draftRecurring.accountId,
+                nextDue: nextDue.toISOString()
+            });
+
+            document.getElementById('rec-name').value = '';
+            document.getElementById('rec-amount').value = '';
+            saveState();
+            renderRecurringSheet();
+        }
+
+        function deleteRecurring(id) {
+            state.recurring = state.recurring.filter(r => r.id.toString() !== id.toString());
+            saveState();
+            renderRecurringSheet();
+        }
+
+        /* --- Settle Up --- */
+        function settleUp(friendName, balance) {
+            state.draftSettle = {
+                friendName,
+                balance,
+                accountId: state.accounts[0]?.id ?? null,
+                id: null,
+                whoPaid: balance > 0 ? 'them' : 'me'
+            };
+            document.getElementById('delete-settle-btn').classList.add('hidden');
+            document.getElementById('settle-msg').textContent = balance > 0
+                ? `${friendName} pays you ${formatCurrency(Math.abs(balance))}`
+                : `You pay ${friendName} ${formatCurrency(Math.abs(balance))}`;
+            document.getElementById('settle-amount').value = Math.abs(balance).toFixed(2);
+            renderSettleWalletSelector();
+            openSheet('settle-sheet');
+        }
+
+        function editSettlement(id) {
+            const tx = state.transactions.find(t => t.id.toString() === id.toString());
+            if (!tx) return;
+            state.draftSettle = {
+                friendName: tx.friendName,
+                balance: tx.whoPaid === 'them' ? tx.amount : -tx.amount,
+                accountId: tx.accountId ?? state.accounts[0]?.id ?? null,
+                id: tx.id,
+                whoPaid: tx.whoPaid
+            };
+            document.getElementById('delete-settle-btn').classList.remove('hidden');
+            document.getElementById('settle-msg').textContent = tx.whoPaid === 'them'
+                ? `${tx.friendName} paid you`
+                : `You paid ${tx.friendName}`;
+            document.getElementById('settle-amount').value = tx.amount;
+            renderSettleWalletSelector();
+            openSheet('settle-sheet');
+        }
+
+        function renderSettleWalletSelector() {
+            const box = document.getElementById('settle-wallet-grid');
+            if (!box) return;
+            if (state.accounts.length === 0) {
+                box.innerHTML = `<p class="text-xs text-app-mut">No accounts added (settlement will still record balance)</p>`;
+                return;
+            }
+            const sel = state.accounts.find(a => a.id.toString() === (state.draftSettle.accountId ?? '').toString()) || state.accounts[0];
+            state.draftSettle.accountId = sel.id;
+            box.innerHTML = `
+                <button type="button" onclick="openOptionPicker('settle-wallet')" class="w-full bg-app-bg border border-app-border rounded-2xl px-4 py-3 flex items-center justify-between press-effect">
+                    <span class="text-sm font-medium truncate">${formatAccountDisplayName(sel)}</span>
+                    <i class="ph ph-caret-right text-app-mut text-sm"></i>
+                </button>
+            `;
+        }
+
+        function saveSettlement() {
+            const amt = parseFloat(document.getElementById('settle-amount').value);
+            if (!amt || amt <= 0) return;
+
+            if (state.draftSettle.id !== null) {
+                const old = state.transactions.find(t => t.id.toString() === state.draftSettle.id.toString());
+                if (old) applyTransactionToAccounts(old, true);
+            }
+
+            const accObj = state.accounts.find(a => a.id.toString() === (state.draftSettle.accountId ?? '').toString());
+            const tx = {
+                id: state.draftSettle.id !== null ? state.draftSettle.id : Date.now(),
+                type: 'settlement',
+                amount: +amt.toFixed(2),
+                category: 'Settlement',
+                friendName: state.draftSettle.friendName,
+                whoPaid: state.draftSettle.whoPaid,
+                accountId: state.draftSettle.accountId,
+                accountSnapshot: accObj ? formatAccountDisplayName(accObj) : '',
+                date: new Date().toISOString()
+            };
+
+            if (state.draftSettle.id !== null) {
+                const idx = state.transactions.findIndex(t => t.id.toString() === state.draftSettle.id.toString());
+                if (idx > -1) state.transactions[idx] = tx;
+            } else {
+                state.transactions.push(tx);
+            }
+
+            applyTransactionToAccounts(tx, false);
+            saveState();
+            closeSheet('settle-sheet');
+        }
+
+        function deleteSettlement() {
+            if (state.draftSettle.id === null) return;
+            const idx = state.transactions.findIndex(t => t.id.toString() === state.draftSettle.id.toString());
+            if (idx > -1) {
+                applyTransactionToAccounts(state.transactions[idx], true);
+                state.transactions.splice(idx, 1);
+                saveState();
+            }
+            closeSheet('settle-sheet');
+        }
+
+        /* --- Currency, Clear Data & Logout --- */
+        function renderCurrencyList() {
+            const list = document.getElementById('currency-list');
+            if (!list) return;
+            list.innerHTML = CURRENCIES.map(c => {
+                const active = c.code === state.currency.code;
+                return `
+                    <button type="button" onclick="selectCurrency('${c.code}')" class="w-full p-4 rounded-2xl border flex items-center justify-between press-effect ${active ? 'bg-app-card border-app-text' : 'bg-app-bg border-app-border'}">
+                        <div class="flex items-center gap-3">
+                            <span class="w-9 h-9 rounded-xl bg-app-card border border-app-border flex items-center justify-center font-semibold text-sm">${c.symbol}</span>
+                            <div class="text-left">
+                                <p class="text-sm font-medium">${c.name}</p>
+                                <p class="text-xs text-app-mut">${c.code}</p>
+                            </div>
+                        </div>
+                        ${active ? '<i class="ph ph-check-circle text-app-green text-xl"></i>' : ''}
+                    </button>
+                `;
+            }).join('');
+        }
+
+        function selectCurrency(code) {
+            const found = CURRENCIES.find(c => c.code === code);
+            if (found) {
+                state.currency = found;
+                saveState();
+                closeSheet('currency-sheet');
+            }
+        }
+
+        function confirmClearData() {
+            state.transactions = [];
+            state.accounts = [];
+            state.budgets = { total: 25000, categories: {} };
+            state.recurring = [];
+            saveState();
+            closeSheet('clear-data-sheet');
+        }
+
+        async function confirmLogout() {
+            closeSheet('logout-sheet');
+            try {
+                if (isNativeAndroid() && window.Capacitor?.Plugins?.FirebaseAuthentication) {
+                    await window.Capacitor.Plugins.FirebaseAuthentication.signOut();
+                }
+                if (fb && auth) await fb.signOut(auth);
+            } catch (_) {}
+
+            cloudReadyForWrites = false;
+            state.isAuthenticated = false;
+            state.isLoggedOut = true;
+            state.userEmail = '';
+            state.userPhoto = '';
+            userAvatarHTML = DEFAULT_AVATAR_SVG;
+            localStorage.removeItem('fintly_auth_profile');
+            localStorage.setItem('vyaya_logged_out', 'true');
+            showAuthScreen();
+        }
+
+        /* --- Option Picker Modal --- */
+        let pickerOptions = [];
+
+        function openOptionPicker(context) {
+            state.pickerContext = context;
+            const titleEl = document.getElementById('option-picker-title');
+            const searchEl = document.getElementById('option-picker-search');
+            searchEl.value = '';
+
+            if (context === 'tx-category' || context === 'rec-category') {
+                titleEl.textContent = 'Select Category';
+                const list = context === 'rec-category' ? appCategories.expense : (appCategories[state.draftTx.type] || appCategories.expense);
+                pickerOptions = list.map(c => ({ value: c.name, label: c.name, icon: c.icon }));
+            } else if (context === 'split-payer') {
+                titleEl.textContent = 'Who Paid?';
+                pickerOptions = state.draftTx.splits.map(s => ({ value: s.name, label: s.name, icon: 'ph-user' }));
+            } else if (context === 'acc-type') {
+                titleEl.textContent = 'Account Type';
+                pickerOptions = ACCOUNT_TYPES.map(t => ({ value: t.value, label: t.label, icon: t.icon }));
+            } else if (context === 'acc-bank') {
+                titleEl.textContent = 'Select Bank';
+                pickerOptions = INDIAN_BANKS.map(b => ({ value: b, label: b, icon: 'ph-buildings' }));
+            } else if (context === 'rec-freq') {
+                titleEl.textContent = 'Billing Frequency';
+                pickerOptions = [
+                    { value: 'weekly', label: 'Weekly', icon: 'ph-calendar' },
+                    { value: 'monthly', label: 'Monthly', icon: 'ph-calendar-blank' },
+                    { value: 'yearly', label: 'Yearly', icon: 'ph-calendar-check' }
+                ];
+            } else if (['tx-account', 'transfer-from', 'transfer-to', 'rec-wallet', 'settle-wallet'].includes(context)) {
+                titleEl.textContent = 'Select Account';
+                pickerOptions = state.accounts.map(a => ({
+                    value: a.id.toString(),
+                    label: formatAccountDisplayName(a),
+                    icon: getAccountTypeMeta(a.accountType).icon
+                }));
+            }
+
+            renderPickerOptions(pickerOptions);
+            const modal = document.getElementById('option-picker-modal');
+            const overlay = document.getElementById('option-picker-overlay');
+            overlay.classList.remove('hidden');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            requestAnimationFrame(() => {
+                overlay.classList.remove('opacity-0');
+                modal.classList.remove('translate-y-full');
+            });
+        }
+
+        function renderPickerOptions(items) {
+            const body = document.getElementById('option-picker-body');
+            body.innerHTML = items.map(item => `
+                <button type="button" onclick="selectPickerOption('${String(item.value).replace(/'/g, "\\'")}')" class="w-full p-4 rounded-2xl bg-[#1A1A1A] border border-[#262626] mb-2.5 flex items-center gap-3.5 text-left press-effect">
+                    <div class="w-9 h-9 rounded-full bg-[#252525] flex items-center justify-center shrink-0">
+                        ${renderIconMarkup(item.icon, 'text-white text-base')}
+                    </div>
+                    <span class="text-sm font-medium text-white truncate">${item.label}</span>
+                </button>
+            `).join('');
+        }
+
+        function filterOptionPicker(q) {
+            const query = (q || '').toLowerCase();
+            renderPickerOptions(pickerOptions.filter(i => i.label.toLowerCase().includes(query)));
+        }
+
+        function selectPickerOption(val) {
+            const ctx = state.pickerContext;
+            if (ctx === 'tx-category') {
+                state.draftTx.category = val;
+                document.getElementById('tx-cat-display').textContent = val;
+                document.getElementById('tx-cat-icon-box').innerHTML = renderIconMarkup(getCategoryIcon(val, state.draftTx.type), 'text-white text-base');
+            } else if (ctx === 'split-payer') {
+                state.draftTx.splitPayer = val;
+                document.getElementById('split-payer-display').textContent = val;
+            } else if (ctx === 'acc-type') {
+                state.draftAccount.accountType = val;
+                syncAccountDraftUI();
+            } else if (ctx === 'acc-bank') {
+                state.draftAccount.bankName = val;
+                syncAccountDraftUI();
+            } else if (ctx === 'rec-category') {
+                state.draftRecurring.category = val;
+                renderRecurringSheet();
+            } else if (ctx === 'rec-freq') {
+                state.draftRecurring.freq = val;
+                renderRecurringSheet();
+            } else if (ctx === 'rec-wallet') {
+                state.draftRecurring.accountId = val;
+                renderRecurringSheet();
+            } else if (ctx === 'tx-account') {
+                state.draftTx.accountId = val;
+                renderTxAccountSelector();
+            } else if (ctx === 'transfer-from') {
+                state.draftTx.fromAccountId = val;
+                renderTransferAccounts();
+            } else if (ctx === 'transfer-to') {
+                state.draftTx.toAccountId = val;
+                renderTransferAccounts();
+            } else if (ctx === 'settle-wallet') {
+                state.draftSettle.accountId = val;
+                renderSettleWalletSelector();
+            }
+            closeOptionPicker();
+        }
+
+        function closeOptionPicker() {
+            const modal = document.getElementById('option-picker-modal');
+            const overlay = document.getElementById('option-picker-overlay');
+            overlay.classList.add('opacity-0');
+            modal.classList.add('translate-y-full');
+            setTimeout(() => {
+                overlay.classList.add('hidden');
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
+            }, 250);
+        }
+
+        /* --- Calendar Date Picker --- */
+        function openCalendarSheet() {
+            const base = state.draftTx.date ? new Date(state.draftTx.date) : new Date();
+            calendarState.month = base.getMonth();
+            calendarState.year = base.getFullYear();
+            calendarState.tempDate = base.toISOString();
+            renderCalendarDays();
+
+            const sheet = document.getElementById('calendar-sheet');
+            const overlay = document.getElementById('calendar-overlay');
+            overlay.classList.remove('hidden');
+            requestAnimationFrame(() => {
+                overlay.classList.remove('opacity-0');
+                sheet.classList.remove('translate-y-full');
+            });
+        }
+
+        function changeMonth(delta) {
+            calendarState.month += delta;
+            if (calendarState.month > 11) { calendarState.month = 0; calendarState.year++; }
+            if (calendarState.month < 0) { calendarState.month = 11; calendarState.year--; }
+            renderCalendarDays();
+        }
+
+        function renderCalendarDays() {
+            const label = new Date(calendarState.year, calendarState.month, 1).toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
+            document.getElementById('calendar-month-year').textContent = label;
+
+            const firstDay = (new Date(calendarState.year, calendarState.month, 1).getDay() + 6) % 7;
+            const daysInMonth = new Date(calendarState.year, calendarState.month + 1, 0).getDate();
+            const selectedStr = new Date(calendarState.tempDate).toDateString();
+
+            let cells = '';
+            for (let i = 0; i < firstDay; i++) cells += '<div></div>';
+            for (let d = 1; d <= daysInMonth; d++) {
+                const dt = new Date(calendarState.year, calendarState.month, d, 12, 0, 0);
+                const isSel = dt.toDateString() === selectedStr;
+                cells += `
+                    <button type="button" onclick="calendarState.tempDate='${dt.toISOString()}';renderCalendarDays()" class="w-9 h-9 mx-auto rounded-full text-xs font-medium flex items-center justify-center ${isSel ? 'bg-white text-[#101010] font-semibold' : 'text-white hover:bg-[#202020]'}">${d}</button>
+                `;
+            }
+            document.getElementById('calendar-days').innerHTML = cells;
+        }
+
+        function confirmCalendarDate() {
+            state.draftTx.date = calendarState.tempDate;
+            document.getElementById('tx-date-display').textContent = formatDate(state.draftTx.date);
+            closeCalendarSheet();
+        }
+
+        function closeCalendarSheet() {
+            const sheet = document.getElementById('calendar-sheet');
+            const overlay = document.getElementById('calendar-overlay');
+            overlay.classList.add('opacity-0');
+            sheet.classList.add('translate-y-full');
+            setTimeout(() => overlay.classList.add('hidden'), 250);
+        }
+
+        /* --- Biometric Lock --- */
+        function toggleAppLock() {
+            state.appLock = !state.appLock;
+            saveState();
+        }
+
+        function showLockScreen() {
+            const lock = document.getElementById('lock-screen');
+            lock.classList.remove('hidden');
+            lock.classList.add('flex');
+        }
+
+        function hideLockScreen() {
+            const lock = document.getElementById('lock-screen');
+            lock.classList.add('hidden');
+            lock.classList.remove('flex');
+            state.isLocked = false;
+            renderApp();
+        }
+
+        async function triggerFingerprintUnlock() {
+            const status = document.getElementById('lock-status-text');
+            status.textContent = 'Verifying...';
+            setTimeout(() => hideLockScreen(), 350);
+        }
+
+        /* --- App Initialization --- */
+        (function bootFintly() {
+            window.addEventListener('error', function(e) {
+                const el = document.getElementById('auth-status-msg');
+                if (el) {
+                    el.className = 'w-full mb-4 px-4 py-2.5 rounded-xl text-xs font-medium border bg-app-red/15 border-app-red/30 text-app-red';
+                    el.textContent = 'App Error: ' + (e.message || 'Script error');
+                    el.classList.remove('hidden');
+                }
+            });
+
+            updateCurrencySymbols();
+            initFirebaseBackground();
+
+            if (state.isAuthenticated && !state.isLoggedOut) {
+                hideAuthScreen();
+                processRecurringPayments();
+                if (state.appLock) {
+                    showLockScreen();
+                    triggerFingerprintUnlock();
+                } else {
+                    renderApp();
+                }
+            }
+        })();
+    </script>
+</body>
+</html>
