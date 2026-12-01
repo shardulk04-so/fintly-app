@@ -2,5 +2,12 @@
   "appId": "com.shardul.fintly",
   "appName": "Fintly",
   "webDir": "dist",
-  "bundledWebRuntime": false
+  "bundledWebRuntime": false,
+  "plugins": {
+    "GoogleAuth": {
+      "scopes": ["profile", "email"],
+      "serverClientId": "770749227500-bcuelbshtnapo4ndmm7tnnhmvbpjuqhm.apps.googleusercontent.com",
+      "forceCodeForRefreshToken": true
+    }
+  }
 }
