@@ -557,6 +557,7 @@
             { code: 'AED', symbol: 'د.إ', name: 'UAE Dirham' }
         ];
 
+        /* Extremely safe standard Phosphor icons only, no complex variants */
         const CATEGORY_ICONS = [
             'ph-tag', 'ph-fork-knife', 'ph-car', 'ph-shopping-bag', 'ph-shopping-cart',
             'ph-lightning', 'ph-film-strip', 'ph-arrows-clockwise', 'ph-heartbeat',
@@ -568,7 +569,7 @@
             'ph-book', 'ph-bicycle', 'ph-barbell', 'ph-music-note', 'ph-camera',
             'ph-train', 'ph-bus', 'ph-gas-pump', 'ph-money', 'ph-credit-card',
             'ph-bank', 'ph-chart-bar', 'ph-gift', 'ph-smiley', 'ph-baby',
-            'ph-first-aid', 'ph-pill', 'ph-tooth', 'ph-scissors', 'ph-drop',
+            'ph-first-aid-kit', 'ph-pill', 'ph-tooth', 'ph-scissors', 'ph-drop',
             'ph-fire', 'ph-plug', 'ph-wifi-high', 'ph-phone', 'ph-wrench',
             'ph-desktop', 'ph-device-mobile', 'ph-watch', 'ph-headphones',
             'ph-basket', 'ph-storefront', 'ph-package', 'ph-truck', 'ph-boat',
@@ -576,14 +577,14 @@
             'ph-plant', 'ph-flower', 'ph-dog', 'ph-cat', 'ph-bird',
             'ph-fish', 'ph-bug', 'ph-basketball', 'ph-tennis-ball', 'ph-volleyball',
             'ph-football', 'ph-baseball', 'ph-trophy', 'ph-medal', 'ph-ticket',
-            'ph-popcorn', 'ph-microphone', 'ph-speaker-hifi', 'ph-radio', 'ph-goggles',
-            'ph-mask-happy', 'ph-balloon', 'ph-cake', 'ph-beer-bottle', 'ph-beer-glass',
-            'ph-martini', 'ph-brandy', 'ph-cooking-pot', 'ph-bowl-food', 'ph-ice-cream',
-            'ph-orange-slice', 'ph-apple-podcasts', 'ph-carrot', 'ph-bed', 'ph-armchair',
+            'ph-popcorn', 'ph-microphone', 'ph-speaker-hifi', 'ph-radio', 'ph-sunglasses',
+            'ph-smiley-blank', 'ph-balloon', 'ph-cake', 'ph-beer-bottle', 'ph-beer-glass',
+            'ph-martini', 'ph-brandy', 'ph-cooking-pot', 'ph-bowl', 'ph-ice-cream',
+            'ph-orange-slice', 'ph-podcast', 'ph-carrot', 'ph-bed', 'ph-armchair',
             'ph-bathtub', 'ph-shower', 'ph-toilet', 'ph-thermometer', 'ph-snowflake',
             'ph-sun', 'ph-moon', 'ph-cloud-rain', 'ph-umbrella',
             'ph-key', 'ph-lock', 'ph-wallet', 'ph-coins', 'ph-vault',
-            'ph-piggy-bank', 'ph-calculator', 'ph-currency-btc', 'ph-newspaper', 'ph-envelope',
+            'ph-piggy-bank', 'ph-calculator', 'ph-currency-circle-dollar', 'ph-newspaper', 'ph-envelope',
             'ph-paper-plane-tilt', 'ph-printer', 'ph-clipboard', 'ph-folder', 'ph-push-pin',
             'ph-flag', 'ph-map', 'ph-compass', 'ph-binoculars', 'ph-books'
         ];
@@ -2597,28 +2598,66 @@
             }
 
             try {
-                // For preview purposes, we simulate a successful login since we are not in the Capacitor environment.
-                setTimeout(() => {
+                initFirebaseSDK();
+
+                if (isNativeAndroid() && window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.FirebaseAuthentication) {
+                    const fbPlugin = window.Capacitor.Plugins.FirebaseAuthentication;
+                    const result = await fbPlugin.signInWithGoogle();
+                    const idToken = result && result.credential && result.credential.idToken;
+                    const accessToken = result && result.credential && result.credential.accessToken;
+                    const nativeUser = result && result.user;
+
+                    let firebaseUser = null;
+                    if ((idToken || accessToken) && window.firebase && firebaseAuth) {
+                        const credential = window.firebase.auth.GoogleAuthProvider.credential(idToken || null, accessToken || null);
+                        const userCred = await firebaseAuth.signInWithCredential(credential);
+                        firebaseUser = userCred && userCred.user;
+                    }
+
+                    const activeUser = firebaseUser || nativeUser;
+                    if (!activeUser) throw new Error('No Google account returned.');
+
                     state.isAuthenticated = true;
                     state.isLoggedOut = false;
-                    state.userName = 'Shardul';
-                    state.userEmail = 'shardul@example.com';
-                    state.userPhoto = 'https://ui-avatars.com/api/?name=Shardul&background=0D8ABC&color=fff';
-                    userAvatarHTML = '<img src="' + state.userPhoto + '" alt="Avatar" class="w-full h-full object-cover">';
+                    state.userName = activeUser.displayName || state.userName || 'Shardul';
+                    state.userEmail = activeUser.email || '';
+                    state.userPhoto = activeUser.photoUrl || activeUser.photoURL || '';
+                    if (state.userPhoto) {
+                        userAvatarHTML = '<img src="' + state.userPhoto + '" alt="Avatar" class="w-full h-full object-cover">';
+                    }
                     localStorage.removeItem('vyaya_logged_out');
-                    localStorage.setItem('vyaya_username', state.userName);
                     localStorage.setItem('fintly_auth_profile', JSON.stringify({
                         name: state.userName,
                         email: state.userEmail,
                         photo: state.userPhoto
                     }));
+
                     hideAuthScreen();
+                    persistLocalOnly();
                     renderApp();
-                    if (btn) {
-                        btn.disabled = false;
-                        btn.innerHTML = origHTML;
+
+                    if (firebaseUser) {
+                        await pullCloudData(firebaseUser.uid);
+                        cloudReadyForWrites = true;
+                        saveState();
                     }
-                }, 800);
+                } else if (window.firebase && firebaseAuth) {
+                    const provider = new window.firebase.auth.GoogleAuthProvider();
+                    const userCred = await firebaseAuth.signInWithPopup(provider);
+                    const user = userCred.user;
+                    state.isAuthenticated = true;
+                    state.isLoggedOut = false;
+                    state.userName = user.displayName || state.userName;
+                    state.userEmail = user.email || '';
+                    state.userPhoto = user.photoURL || '';
+                    localStorage.removeItem('vyaya_logged_out');
+                    hideAuthScreen();
+                    await pullCloudData(user.uid);
+                    cloudReadyForWrites = true;
+                    saveState();
+                } else {
+                    throw new Error('Firebase SDK is still loading. Check your internet connection and tap again.');
+                }
             } catch (err) {
                 console.error('Google Sign-In failed:', err);
                 if (statusEl) {
