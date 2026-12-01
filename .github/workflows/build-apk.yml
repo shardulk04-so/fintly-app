@@ -33,6 +33,13 @@ jobs:
           npx cap add android
           npx cap sync android
           python3 - << 'EOF'
+          vars_path = "android/variables.gradle"
+          with open(vars_path, "r") as f:
+              vars_gradle = f.read()
+          vars_gradle = vars_gradle.replace("minSdkVersion = 22", "minSdkVersion = 23")
+          with open(vars_path, "w") as f:
+              f.write(vars_gradle)
+
           gradle_path = "android/app/build.gradle"
           with open(gradle_path, "r") as f:
               gradle = f.read()
