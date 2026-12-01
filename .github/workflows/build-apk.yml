@@ -33,6 +33,17 @@ jobs:
           npx cap add android
           npx cap sync android
           python3 - << 'EOF'
+          gradle_path = "android/app/build.gradle"
+          with open(gradle_path, "r") as f:
+              gradle = f.read()
+          gradle = gradle.replace(
+              "dependencies {\n",
+              'dependencies {\n    implementation platform("com.google.firebase:firebase-bom:33.1.2")\n    implementation "com.google.firebase:firebase-common"\n',
+              1
+          )
+          with open(gradle_path, "w") as f:
+              f.write(gradle)
+
           strings_path = "android/app/src/main/res/values/strings.xml"
           with open(strings_path, "r") as f:
               xml = f.read()
