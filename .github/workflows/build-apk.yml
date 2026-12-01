@@ -17,11 +17,20 @@ jobs:
         with:
           node-version: '20'
 
-      - name: Install Web Dependencies
-        run: npm install
+      - name: Install Dependencies
+        run: |
+          npm install
+          npm install -g @capacitor/cli
 
       - name: Build Web App
-        run: npm run build
+        run: |
+          mkdir -p dist
+          cp index.html dist/
+
+      - name: Initialize and Sync Capacitor
+        run: |
+          npx cap add android
+          npx cap sync android
 
       - name: Setup Java
         uses: actions/setup-java@v4
