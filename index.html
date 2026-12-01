@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <title>Fintly - Minimalist Expense Tracker</title>
     
     <!-- Google Fonts: Inter -->
@@ -19,33 +19,46 @@
     
     <!-- Tailwind Design Tokens -->
     <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    fontFamily: {
-                        sans: ['Inter', 'sans-serif'],
-                    },
-                    colors: {
-                        app: {
-                            bg: '#0B0B0D',
-                            sec: '#151518',
-                            card: '#1D1D22',
-                            border: '#2A2A30',
-                            text: '#F5F5F5',
-                            mut: '#92929A',
-                            green: '#A3D977',
-                            red: '#FF7272'
+        if (window.tailwind) {
+            tailwind.config = {
+                theme: {
+                    extend: {
+                        fontFamily: {
+                            sans: ['Inter', 'sans-serif'],
+                        },
+                        colors: {
+                            app: {
+                                bg: '#0B0B0D',
+                                sec: '#151518',
+                                card: '#1D1D22',
+                                border: '#2A2A30',
+                                text: '#F5F5F5',
+                                mut: '#92929A',
+                                green: '#A3D977',
+                                red: '#FF7272'
+                            }
                         }
                     }
                 }
-            }
+            };
         }
     </script>
 
     <style>
-        body {
-            background-color: #000000;
+        * {
+            box-sizing: border-box;
             -webkit-tap-highlight-color: transparent;
+        }
+
+        html, body {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            margin: 0;
+            padding: 0;
+            overflow: hidden;
+            background-color: #000000;
         }
         
         .no-scrollbar::-webkit-scrollbar {
@@ -97,29 +110,29 @@
         }
     </style>
 </head>
-<body class="flex items-center justify-center min-h-screen text-app-text font-sans selection:bg-app-card selection:text-app-text">
+<body class="flex items-center justify-center text-app-text font-sans selection:bg-app-card selection:text-app-text">
 
     <!-- Mobile App Shell -->
-    <div id="app-shell" class="relative w-full h-[100dvh] sm:h-[844px] max-w-[390px] smoke-surface sm:rounded-[40px] sm:border sm:border-app-border overflow-hidden shadow-2xl flex flex-col">
+    <div id="app-shell" class="relative w-full h-full sm:h-[844px] sm:max-w-[390px] smoke-surface sm:rounded-[40px] sm:border sm:border-app-border overflow-hidden shadow-2xl flex flex-col">
         
         <!-- Header -->
-        <header id="app-header" class="px-6 pt-12 pb-4 flex justify-between items-center z-10 bg-app-bg/90 border-b border-app-border/40">
+        <header id="app-header" class="px-6 pb-4 flex justify-between items-center z-10 bg-app-bg/90 border-b border-app-border/40" style="padding-top: calc(env(safe-area-inset-top) + 18px);">
             <!-- Injected via JS -->
         </header>
 
         <!-- Main Scrollable Content -->
-        <main id="main-content" class="flex-1 overflow-y-auto px-6 pb-28 no-scrollbar relative z-0">
+        <main id="main-content" class="flex-1 overflow-y-auto px-6 pb-32 no-scrollbar relative z-0">
             <!-- Injected via JS -->
         </main>
 
         <!-- Bottom Navigation -->
-        <nav class="absolute bottom-0 w-full h-[88px] bg-app-sec/95 border-t border-app-border z-30 px-6 pb-4 flex justify-between items-center">
+        <nav class="absolute bottom-0 w-full bg-app-sec/95 border-t border-app-border z-30 px-6 pt-2 flex justify-between items-center" style="padding-bottom: calc(env(safe-area-inset-bottom) + 14px); min-height: 76px;">
             <button onclick="switchTab('home')" class="nav-btn flex flex-col items-center justify-center w-16 gap-1 text-app-text transition-colors" data-tab="home">
-                <i class="ph ph-house text-[28px] nav-icon ph-fill"></i>
+                <i class="ph ph-house text-[26px] nav-icon ph-fill"></i>
                 <span class="text-[10px] font-medium tracking-wide">Home</span>
             </button>
             <button onclick="switchTab('split')" class="nav-btn flex flex-col items-center justify-center w-16 gap-1 text-app-mut transition-colors" data-tab="split">
-                <i class="ph ph-users text-[28px] nav-icon"></i>
+                <i class="ph ph-users text-[26px] nav-icon"></i>
                 <span class="text-[10px] font-medium tracking-wide">Split</span>
             </button>
             
@@ -131,11 +144,11 @@
             </div>
 
             <button onclick="switchTab('analytics')" class="nav-btn flex flex-col items-center justify-center w-16 gap-1 text-app-mut transition-colors" data-tab="analytics">
-                <i class="ph ph-chart-pie-slice text-[28px] nav-icon"></i>
+                <i class="ph ph-chart-pie-slice text-[26px] nav-icon"></i>
                 <span class="text-[10px] font-medium tracking-wide">Analytics</span>
             </button>
             <button onclick="switchTab('profile')" class="nav-btn flex flex-col items-center justify-center w-16 gap-1 text-app-mut transition-colors" data-tab="profile">
-                <i class="ph ph-user text-[28px] nav-icon"></i>
+                <i class="ph ph-user text-[26px] nav-icon"></i>
                 <span class="text-[10px] font-medium tracking-wide">Profile</span>
             </button>
         </nav>
@@ -149,7 +162,7 @@
                 <div class="w-12 h-1.5 bg-app-border rounded-full pointer-events-none"></div>
             </div>
 
-            <div class="px-6 pb-6 pt-1 flex-1 overflow-y-auto no-scrollbar flex flex-col">
+            <div class="px-6 pb-8 pt-1 flex-1 overflow-y-auto no-scrollbar flex flex-col">
                 <div class="flex justify-between items-center mb-5">
                     <h2 id="sheet-title" class="text-xl font-semibold">New Transaction</h2>
                     <button id="delete-tx-btn" onclick="deleteTransaction()" type="button" class="hidden text-app-red p-2 hover:bg-app-red/10 rounded-full transition-colors">
@@ -170,7 +183,7 @@
                     <span class="text-app-mut text-sm font-medium mb-1.5">Enter Amount</span>
                     <div class="flex items-center text-4xl font-semibold tracking-tight">
                         <span class="text-app-mut mr-1 currency-symbol">₹</span>
-                        <input type="number" id="tx-amount" placeholder="0.00" class="bg-transparent border-none outline-none w-[180px] text-center text-app-text placeholder-app-mut/30 p-0 focus:ring-0" step="0.01" autocomplete="off">
+                        <input type="number" id="tx-amount" placeholder="0.00" inputmode="decimal" class="bg-transparent border-none outline-none w-[180px] text-center text-app-text placeholder-app-mut/30 p-0 focus:ring-0" step="0.01" autocomplete="off">
                     </div>
                 </div>
 
@@ -215,9 +228,7 @@
                         <button type="button" onclick="addSplitParticipant()" class="px-4 py-2.5 bg-app-card border border-app-border rounded-xl text-xs font-semibold press-effect shrink-0">Add</button>
                     </div>
 
-                    <div id="split-participants-list" class="flex flex-col gap-2 mb-1">
-                        <!-- Rendered via JS -->
-                    </div>
+                    <div id="split-participants-list" class="flex flex-col gap-2 mb-1"></div>
                 </div>
 
                 <!-- Self-Transfer Section (Shown only on Transfer) -->
@@ -226,22 +237,13 @@
                         <i class="ph ph-info text-app-mut text-base shrink-0"></i>
                         <p class="text-[11px] text-app-mut leading-snug">Self-transfers & credit card bill repayments update balances without counting as expenses.</p>
                     </div>
-
-                    <div id="transfer-accounts-wrapper">
-                        <!-- Dynamically rendered From / To Account selectors -->
-                    </div>
+                    <div id="transfer-accounts-wrapper"></div>
                 </div>
 
                 <!-- Payment Method & Conditional Sub-Fields -->
                 <div id="payment-method-section" class="mb-5">
                     <span id="payment-method-label" class="text-app-mut text-sm font-medium block mb-2">Payment Method</span>
-                    
-                    <!-- Inline 3x2 Grid Selection -->
-                    <div id="pm-grid" class="grid grid-cols-3 gap-2 mb-3.5">
-                        <!-- Populated dynamically via JS -->
-                    </div>
-
-                    <!-- Conditional Sub-Fields Container -->
+                    <div id="pm-grid" class="grid grid-cols-3 gap-2 mb-3.5"></div>
                     <div id="pm-conditional-fields" class="flex flex-col gap-3.5"></div>
                 </div>
 
@@ -290,7 +292,7 @@
                 <div class="w-12 h-1.5 bg-app-border rounded-full pointer-events-none"></div>
             </div>
 
-            <div class="px-6 pb-6 pt-1 flex-1 overflow-y-auto no-scrollbar flex flex-col">
+            <div class="px-6 pb-8 pt-1 flex-1 overflow-y-auto no-scrollbar flex flex-col">
                 <div class="flex justify-between items-center mb-6">
                     <h2 id="account-sheet-title" class="text-xl font-semibold">Add Account</h2>
                     <button id="delete-account-btn" onclick="deleteAccount()" type="button" class="hidden text-app-red p-2 hover:bg-app-red/10 rounded-full transition-colors">
@@ -343,7 +345,7 @@
                     <span id="account-balance-label" class="text-app-mut text-xs font-medium uppercase tracking-wider mb-1.5">Current Balance</span>
                     <div class="flex items-center text-3xl font-semibold tracking-tight">
                         <span class="text-app-mut mr-1 currency-symbol">₹</span>
-                        <input type="number" id="account-balance" placeholder="0.00" class="bg-transparent border-none outline-none w-[170px] text-center text-app-text placeholder-app-mut/30 p-0 focus:ring-0" step="0.01" autocomplete="off">
+                        <input type="number" id="account-balance" inputmode="decimal" placeholder="0.00" class="bg-transparent border-none outline-none w-[170px] text-center text-app-text placeholder-app-mut/30 p-0 focus:ring-0" step="0.01" autocomplete="off">
                     </div>
                 </div>
 
@@ -358,7 +360,7 @@
             <div data-drag-sheet="accounts-manage-sheet" class="w-full flex justify-center pt-4 pb-4 touch-none cursor-grab">
                 <div class="w-12 h-1.5 bg-app-border rounded-full pointer-events-none"></div>
             </div>
-            <div class="px-6 pb-6 pt-1 flex-1 overflow-y-auto no-scrollbar flex flex-col">
+            <div class="px-6 pb-8 pt-1 flex-1 overflow-y-auto no-scrollbar flex flex-col">
                 <div class="flex items-center justify-between mb-5">
                     <div>
                         <h2 class="text-xl font-semibold">Account Management</h2>
@@ -368,7 +370,6 @@
                         <i class="ph ph-plus font-bold"></i> Add
                     </button>
                 </div>
-
                 <div id="accounts-manage-list" class="flex flex-col gap-3 mb-auto"></div>
             </div>
         </div>
@@ -378,7 +379,7 @@
             <div data-drag-sheet="adjustment-sheet" class="w-full flex justify-center pt-4 pb-5 touch-none cursor-grab">
                 <div class="w-12 h-1.5 bg-app-border rounded-full pointer-events-none"></div>
             </div>
-            <div class="px-6 pb-6 pt-1 flex-1 overflow-y-auto no-scrollbar flex flex-col">
+            <div class="px-6 pb-8 pt-1 flex-1 overflow-y-auto no-scrollbar flex flex-col">
                 <div class="mb-6">
                     <h2 class="text-xl font-semibold">Adjustment</h2>
                     <p class="text-xs text-app-mut mt-1">Update current balance across all accounts</p>
@@ -395,7 +396,7 @@
             <div data-drag-sheet="categories-sheet" class="w-full flex justify-center pt-4 pb-5 touch-none cursor-grab">
                 <div class="w-12 h-1.5 bg-app-border rounded-full pointer-events-none"></div>
             </div>
-            <div class="px-6 pb-6 pt-1 flex-1 overflow-y-auto no-scrollbar flex flex-col">
+            <div class="px-6 pb-8 pt-1 flex-1 overflow-y-auto no-scrollbar flex flex-col">
                 <div class="mb-5">
                     <h2 class="text-xl font-semibold">Manage Categories</h2>
                     <p class="text-xs text-app-mut mt-1">Enter an emoji to auto-convert to theme icon</p>
@@ -422,7 +423,7 @@
             <div data-drag-sheet="budgets-sheet" class="w-full flex justify-center pt-4 pb-5 touch-none cursor-grab">
                 <div class="w-12 h-1.5 bg-app-border rounded-full pointer-events-none"></div>
             </div>
-            <div class="px-6 pb-6 pt-1 flex-1 overflow-y-auto no-scrollbar flex flex-col">
+            <div class="px-6 pb-8 pt-1 flex-1 overflow-y-auto no-scrollbar flex flex-col">
                 <div class="mb-5">
                     <h2 class="text-xl font-semibold">Budgets</h2>
                     <p class="text-xs text-app-mut mt-1">Category budgets stay within your total budget</p>
@@ -435,7 +436,7 @@
                     </div>
                     <div class="flex items-center text-2xl font-semibold">
                         <span class="text-app-mut mr-1 currency-symbol">₹</span>
-                        <input type="number" id="total-budget-input" onchange="updateTotalBudget(this.value)" class="bg-transparent border-none outline-none w-full text-app-text p-0 focus:ring-0" step="1" min="0">
+                        <input type="number" id="total-budget-input" inputmode="decimal" onchange="updateTotalBudget(this.value)" class="bg-transparent border-none outline-none w-full text-app-text p-0 focus:ring-0" step="1" min="0">
                     </div>
                 </div>
 
@@ -449,7 +450,7 @@
             <div data-drag-sheet="recurring-sheet" class="w-full flex justify-center pt-4 pb-5 touch-none cursor-grab">
                 <div class="w-12 h-1.5 bg-app-border rounded-full pointer-events-none"></div>
             </div>
-            <div class="px-6 pb-6 pt-1 flex-1 overflow-y-auto no-scrollbar flex flex-col">
+            <div class="px-6 pb-8 pt-1 flex-1 overflow-y-auto no-scrollbar flex flex-col">
                 <div class="mb-5">
                     <h2 class="text-xl font-semibold">Recurring Payments</h2>
                     <p class="text-xs text-app-mut mt-1">Auto-logs subscriptions on renewal date</p>
@@ -460,7 +461,7 @@
                         <input type="text" id="rec-name" placeholder="e.g. Netflix Premium" class="min-w-0 flex-1 bg-app-card border border-app-border rounded-xl px-3 py-2.5 text-sm text-app-text outline-none focus:border-app-mut">
                         <div class="flex items-center bg-app-card border border-app-border rounded-xl px-2.5 w-28 shrink-0">
                             <span class="text-app-mut text-xs mr-1 currency-symbol">₹</span>
-                            <input type="number" id="rec-amount" placeholder="0.00" class="w-full bg-transparent text-sm text-app-text outline-none" step="0.01">
+                            <input type="number" id="rec-amount" inputmode="decimal" placeholder="0.00" class="w-full bg-transparent text-sm text-app-text outline-none" step="0.01">
                         </div>
                     </div>
 
@@ -502,7 +503,7 @@
             <div data-drag-sheet="settle-sheet" class="w-full flex justify-center pt-4 pb-5 touch-none cursor-grab">
                 <div class="w-12 h-1.5 bg-app-border rounded-full pointer-events-none"></div>
             </div>
-            <div class="px-6 pb-6 pt-1 flex-1 overflow-y-auto no-scrollbar flex flex-col">
+            <div class="px-6 pb-8 pt-1 flex-1 overflow-y-auto no-scrollbar flex flex-col">
                 <div class="flex justify-between items-center mb-6">
                     <h2 class="text-xl font-semibold">Settle Up</h2>
                     <button id="delete-settle-btn" onclick="deleteSettlement()" type="button" class="hidden text-app-red p-2 hover:bg-app-red/10 rounded-full transition-colors">
@@ -524,7 +525,7 @@
                     <span class="text-app-mut text-sm font-medium mb-2">Amount</span>
                     <div class="flex items-center text-4xl font-semibold tracking-tight">
                         <span class="text-app-mut mr-1 currency-symbol">₹</span>
-                        <input type="number" id="settle-amount" class="bg-transparent border-none outline-none w-[180px] text-center text-app-text placeholder-app-mut/30 p-0 focus:ring-0" step="0.01" autocomplete="off">
+                        <input type="number" id="settle-amount" inputmode="decimal" class="bg-transparent border-none outline-none w-[180px] text-center text-app-text placeholder-app-mut/30 p-0 focus:ring-0" step="0.01" autocomplete="off">
                     </div>
                 </div>
 
@@ -544,7 +545,7 @@
             <div data-drag-sheet="currency-sheet" class="w-full flex justify-center pt-4 pb-5 touch-none cursor-grab">
                 <div class="w-12 h-1.5 bg-app-border rounded-full pointer-events-none"></div>
             </div>
-            <div class="px-6 pb-6 pt-1 flex-1 overflow-y-auto no-scrollbar flex flex-col">
+            <div class="px-6 pb-8 pt-1 flex-1 overflow-y-auto no-scrollbar flex flex-col">
                 <div class="mb-5">
                     <h2 class="text-xl font-semibold">Change Currency</h2>
                     <p class="text-xs text-app-mut mt-1">Updates display symbol across all accounts & analytics</p>
@@ -558,13 +559,13 @@
             <div data-drag-sheet="clear-data-sheet" class="w-full flex justify-center pt-4 pb-5 touch-none cursor-grab">
                 <div class="w-12 h-1.5 bg-app-border rounded-full pointer-events-none"></div>
             </div>
-            <div class="px-6 pb-6 pt-1 flex-1 flex flex-col">
+            <div class="px-6 pb-8 pt-1 flex-1 flex flex-col">
                 <div class="w-12 h-12 rounded-2xl bg-app-red/10 border border-app-red/30 flex items-center justify-center mb-4">
                     <i class="ph ph-warning-circle text-2xl text-app-red"></i>
                 </div>
                 <h2 class="text-xl font-semibold mb-2">Clear All Data?</h2>
                 <p class="text-xs text-app-mut leading-relaxed mb-auto">
-                    This will permanently erase all your transactions, wallets, split balances, budgets, and recurring subscriptions from this device.
+                    This will permanently erase all your transactions, accounts, split balances, budgets, and recurring subscriptions.
                 </p>
                 <div class="flex gap-3 mt-6">
                     <button type="button" onclick="closeSheet('clear-data-sheet')" class="flex-1 py-3.5 rounded-2xl bg-app-card border border-app-border text-sm font-medium text-app-text press-effect">Cancel</button>
@@ -578,13 +579,13 @@
             <div data-drag-sheet="logout-sheet" class="w-full flex justify-center pt-4 pb-5 touch-none cursor-grab">
                 <div class="w-12 h-1.5 bg-app-border rounded-full pointer-events-none"></div>
             </div>
-            <div class="px-6 pb-6 pt-1 flex-1 flex flex-col">
+            <div class="px-6 pb-8 pt-1 flex-1 flex flex-col">
                 <div class="w-12 h-12 rounded-2xl bg-app-card border border-app-border flex items-center justify-center mb-4">
                     <i class="ph ph-sign-out text-2xl text-app-red"></i>
                 </div>
                 <h2 class="text-xl font-semibold mb-2">Log Out of Fintly?</h2>
                 <p class="text-xs text-app-mut leading-relaxed mb-auto">
-                    Your local records remain saved on this device until you sign back in.
+                    Your cloud data stays backed up under your Google account when you sign back in.
                 </p>
                 <div class="flex gap-3 mt-6">
                     <button type="button" onclick="closeSheet('logout-sheet')" class="flex-1 py-3.5 rounded-2xl bg-app-card border border-app-border text-sm font-medium text-app-text press-effect">Cancel</button>
@@ -593,10 +594,10 @@
             </div>
         </div>
 
-        <!-- Premium #101010 Category / Option Picker Modal ("What was it for?") -->
+        <!-- Premium #101010 Category / Option Picker Modal -->
         <div id="option-picker-overlay" onclick="closeOptionPicker()" class="absolute inset-0 bg-black/80 z-[65] hidden opacity-0 transition-opacity duration-200"></div>
         <div id="option-picker-modal" class="absolute inset-0 bg-[#101010] z-[70] hidden flex-col transform translate-y-full transition-transform duration-300 ease-[cubic-bezier(0.16,1,0.3,1)]">
-            <div class="px-6 pt-12 pb-4 flex items-center justify-between shrink-0">
+            <div class="px-6 pb-4 flex items-center justify-between shrink-0" style="padding-top: calc(env(safe-area-inset-top) + 20px);">
                 <h2 id="option-picker-title" class="text-[22px] font-semibold text-white tracking-tight">What was it for?</h2>
                 <button type="button" onclick="closeOptionPicker()" class="w-9 h-9 rounded-full bg-[#202020] flex items-center justify-center text-white press-effect" aria-label="Close">
                     <i class="ph ph-x text-lg"></i>
@@ -610,15 +611,13 @@
                 </div>
             </div>
 
-            <div id="option-picker-body" class="flex-1 overflow-y-auto px-6 pb-8 no-scrollbar">
-                <!-- Populated dynamically via JS -->
-            </div>
+            <div id="option-picker-body" class="flex-1 overflow-y-auto px-6 pb-8 no-scrollbar"></div>
         </div>
 
         <!-- Premium #101010 Monthly Calendar Date Picker Modal -->
         <div id="calendar-overlay" onclick="closeCalendarSheet()" class="absolute inset-0 bg-black/80 z-[65] hidden opacity-0 transition-opacity duration-200"></div>
         <div id="calendar-sheet" class="absolute bottom-0 w-full bg-[#101010] border-t border-[#252525] rounded-t-[32px] z-[70] transform translate-y-full transition-transform duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] flex flex-col">
-            <div class="px-6 pt-7 pb-5 flex-1 flex flex-col">
+            <div class="px-6 pt-7 pb-6 flex-1 flex flex-col" style="padding-bottom: calc(env(safe-area-inset-bottom) + 24px);">
                 <div class="flex items-center justify-between mb-6">
                     <h2 class="text-xl font-semibold text-white tracking-tight">Select date</h2>
                     <button type="button" onclick="closeCalendarSheet()" class="w-9 h-9 rounded-full bg-[#202020] flex items-center justify-center text-white press-effect" aria-label="Close">
@@ -627,7 +626,7 @@
                 </div>
                 
                 <div class="flex justify-between items-center mb-6">
-                    <span id="calendar-month-year" class="text-base font-semibold text-white tracking-wide">November 2026</span>
+                    <span id="calendar-month-year" class="text-base font-semibold text-white tracking-wide">December 2026</span>
                     <div class="flex items-center gap-2">
                         <button onclick="changeMonth(-1)" type="button" class="w-9 h-9 rounded-full bg-[#202020] flex items-center justify-center text-white press-effect" aria-label="Previous Month">
                             <i class="ph ph-caret-left text-base"></i>
@@ -668,12 +667,20 @@
                 <i class="ph ph-wallet text-3xl text-app-text"></i>
             </div>
             <h1 class="text-2xl font-semibold tracking-tight mb-2">Fintly</h1>
-            <p class="text-xs text-app-mut mb-10">Minimalist Expense & Split Tracker</p>
+            <p class="text-xs text-app-mut mb-8">Minimalist Expense & Split Tracker</p>
+
+            <!-- Live Auth Status Message -->
+            <div id="auth-status-msg" class="hidden w-full mb-4 px-4 py-2.5 rounded-xl text-xs font-medium border"></div>
             
-            <button type="button" onclick="window.vyayaCloud.login()" class="w-full bg-white text-black font-semibold py-3.5 rounded-2xl shadow-lg flex items-center justify-center gap-3 press-effect">
+            <button type="button" id="google-auth-btn" onclick="handleGoogleSignIn()" class="w-full bg-white text-black font-semibold py-3.5 rounded-2xl shadow-lg flex items-center justify-center gap-3 press-effect">
                 <svg class="w-5 h-5" viewBox="0 0 24 24"><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/><path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/></svg>
-                Continue with Google
+                <span>Continue with Google</span>
             </button>
+
+            <button type="button" onclick="continueLocalMode()" class="w-full mt-3 bg-app-card border border-app-border text-app-text/80 font-medium text-xs py-3 rounded-2xl press-effect hover:border-app-mut/50 transition-colors">
+                Continue Offline (Local Storage)
+            </button>
+
             <p class="text-[10px] text-app-mut mt-6">Your data stays synced and secure.</p>
         </div>
 
@@ -703,86 +710,50 @@
 
     </div>
 
-    <!-- Firebase SDK Setup -->
-    <script type="module">
-        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-        import { getAuth, signInWithCustomToken, GoogleAuthProvider, signInWithPopup, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-        import { getFirestore, doc, getDoc, setDoc } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
-
-        const appId = typeof __app_id !== 'undefined' ? __app_id : 'fintly-app';
-        let app, db, auth;
-        
-        try {
-            const firebaseConfig = typeof __firebase_config !== 'undefined' ? JSON.parse(__firebase_config) : null;
-            if (firebaseConfig) {
-                app = initializeApp(firebaseConfig);
-                db = getFirestore(app);
-                auth = getAuth(app);
-            }
-        } catch (e) {
-            console.warn("Firebase config missing or invalid in this environment.");
-        }
-
-        window.vyayaCloud = {
-            user: null,
-            login: async () => {
-                if (!auth) {
-                    if (window.onCloudAuthStateChanged) window.onCloudAuthStateChanged({ displayName: 'Alex Doe (Local)', uid: 'local-mock' });
-                    return;
-                }
-                const provider = new GoogleAuthProvider();
-                try {
-                    await signInWithPopup(auth, provider);
-                } catch (e) {
-                    console.error("Login failed", e);
-                }
-            },
-            logout: async () => {
-                if (!auth) {
-                    if (window.onCloudAuthStateChanged) window.onCloudAuthStateChanged(null);
-                    return;
-                }
-                await signOut(auth);
-            },
-            syncData: async (data) => {
-                if (!auth || !auth.currentUser || !db) return;
-                try {
-                    const docRef = doc(db, 'artifacts', appId, 'users', auth.currentUser.uid, 'appData', 'vyayaState');
-                    await setDoc(docRef, data, { merge: true });
-                } catch (e) {
-                    console.error("Cloud Sync failed", e);
-                }
-            },
-            fetchData: async () => {
-                if (!auth || !auth.currentUser || !db) return null;
-                try {
-                    const docRef = doc(db, 'artifacts', appId, 'users', auth.currentUser.uid, 'appData', 'vyayaState');
-                    const snap = await getDoc(docRef);
-                    if (snap.exists()) return snap.data();
-                } catch (e) {
-                    console.error("Cloud Fetch failed", e);
-                }
-                return null;
-            }
-        };
-
-        if (auth) {
-            onAuthStateChanged(auth, async (user) => {
-                window.vyayaCloud.user = user;
-                if (window.onCloudAuthStateChanged) window.onCloudAuthStateChanged(user);
-            });
-
-            if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
-                signInWithCustomToken(auth, __initial_auth_token).catch(console.error);
-            }
-        } else {
-            setTimeout(() => {
-                if (window.onCloudAuthStateChanged) window.onCloudAuthStateChanged(null);
-            }, 300);
-        }
-    </script>
-
+    <!-- Non-Blocking Application + Lazy Cloud Engine -->
     <script>
+        /* --- Firebase Config (Your fintly-67e64 project) --- */
+        const APP_ID = typeof __app_id !== 'undefined' ? __app_id : 'fintly-67e64';
+        const FIREBASE_CONFIG = typeof __firebase_config !== 'undefined'
+            ? JSON.parse(__firebase_config)
+            : {
+                apiKey: "AIzaSyAxpk9F18opZ2gjD_BpECiajIE_R-VcZgw",
+                authDomain: "fintly-67e64.firebaseapp.com",
+                databaseURL: "https://fintly-67e64-default-rtdb.asia-southeast1.firebasedatabase.app",
+                projectId: "fintly-67e64",
+                storageBucket: "fintly-67e64.firebasestorage.app",
+                messagingSenderId: "770749227500",
+                appId: "1:770749227500:web:42ccf541cf6ca6c42520c9"
+            };
+        const GOOGLE_WEB_CLIENT_ID = "770749227500-bcuelbshtnapo4ndmm7tnnhmvbpjuqhm.apps.googleusercontent.com";
+
+        let fb = null;
+        let auth = null;
+        let db = null;
+        let cloudReadyForWrites = false;
+        let lastBackPress = 0;
+
+        function isNativeAndroid() {
+            return typeof window.Capacitor !== 'undefined' && window.Capacitor.isNativePlatform();
+        }
+
+        function setAuthStatus(msg, tone = 'info') {
+            const el = document.getElementById('auth-status-msg');
+            if (!el) return;
+            if (!msg) {
+                el.classList.add('hidden');
+                return;
+            }
+            const styles = {
+                info: 'bg-white/5 border-app-border text-app-text',
+                success: 'bg-app-green/15 border-app-green/30 text-app-green',
+                error: 'bg-app-red/15 border-app-red/30 text-app-red'
+            };
+            el.className = `w-full mb-4 px-4 py-2.5 rounded-xl text-xs font-medium border ${styles[tone] || styles.info}`;
+            el.textContent = msg;
+            el.classList.remove('hidden');
+        }
+
         /* --- Currencies Catalog --- */
         const CURRENCIES = [
             { code: 'INR', symbol: '₹', name: 'Indian Rupee', locale: 'en-IN' },
@@ -796,45 +767,13 @@
             { code: 'SGD', symbol: 'S$', name: 'Singapore Dollar', locale: 'en-SG' }
         ];
 
-        /* --- Payment Methods & Financial Account Catalogs --- */
         const PAYMENT_METHODS = [
-            {
-                id: 'UPI',
-                label: 'UPI',
-                icon: 'ph-qr-code',
-                subtypes: ['Google Pay', 'PhonePe', 'Paytm UPI', 'BHIM', 'Other UPI apps']
-            },
-            {
-                id: 'Cash',
-                label: 'Cash',
-                icon: 'ph-money',
-                subtypes: ['Physical cash payments']
-            },
-            {
-                id: 'Cards',
-                label: 'Cards',
-                icon: 'ph-credit-card',
-                cardTypes: ['Debit Card', 'Credit Card', 'Prepaid Card'],
-                cardNetworks: ['Visa', 'Mastercard', 'RuPay', 'American Express', 'Diners Club']
-            },
-            {
-                id: 'Bank Transfer',
-                label: 'Bank Transfer',
-                icon: 'ph-bank',
-                subtypes: ['NEFT', 'RTGS', 'IMPS', 'Other Bank Transfers']
-            },
-            {
-                id: 'Wallet',
-                label: 'Wallet',
-                icon: 'ph-wallet',
-                subtypes: ['Amazon Pay', 'Mobikwik', 'Freecharge', 'Other Wallets']
-            },
-            {
-                id: 'Others',
-                label: 'Others',
-                icon: 'ph-dots-three-circle',
-                subtypes: ['EMI', 'BNPL', 'Cheque', 'Gift Card']
-            }
+            { id: 'UPI', label: 'UPI', icon: 'ph-qr-code', subtypes: ['Google Pay', 'PhonePe', 'Paytm UPI', 'BHIM', 'Other UPI apps'] },
+            { id: 'Cash', label: 'Cash', icon: 'ph-money', subtypes: ['Physical cash payments'] },
+            { id: 'Cards', label: 'Cards', icon: 'ph-credit-card', cardTypes: ['Debit Card', 'Credit Card', 'Prepaid Card'], cardNetworks: ['Visa', 'Mastercard', 'RuPay', 'American Express', 'Diners Club'] },
+            { id: 'Bank Transfer', label: 'Bank Transfer', icon: 'ph-bank', subtypes: ['NEFT', 'RTGS', 'IMPS', 'Other Bank Transfers'] },
+            { id: 'Wallet', label: 'Wallet', icon: 'ph-wallet', subtypes: ['Amazon Pay', 'Mobikwik', 'Freecharge', 'Other Wallets'] },
+            { id: 'Others', label: 'Others', icon: 'ph-dots-three-circle', subtypes: ['EMI', 'BNPL', 'Cheque', 'Gift Card'] }
         ];
 
         const ACCOUNT_TYPES = [
@@ -850,16 +789,8 @@
         ];
 
         const INDIAN_BANKS = [
-            'SBI',
-            'HDFC Bank',
-            'ICICI Bank',
-            'Axis Bank',
-            'Kotak Mahindra Bank',
-            'Bank of Baroda',
-            'Punjab National Bank',
-            'Canara Bank',
-            'Union Bank',
-            'Other Banks'
+            'SBI', 'HDFC Bank', 'ICICI Bank', 'Axis Bank', 'Kotak Mahindra Bank',
+            'Bank of Baroda', 'Punjab National Bank', 'Canara Bank', 'Union Bank', 'Other Banks'
         ];
 
         function getAccountTypeMeta(accountType) {
@@ -881,32 +812,11 @@
         function loadMigratedAccounts() {
             const storedNew = localStorage.getItem('vyaya_accounts');
             if (storedNew !== null) {
-                try {
-                    return JSON.parse(storedNew) || [];
-                } catch (e) {
-                    return [];
-                }
-            }
-            const storedLegacy = localStorage.getItem('vyaya_wallets');
-            if (storedLegacy !== null) {
-                try {
-                    const legacyList = JSON.parse(storedLegacy) || [];
-                    return legacyList.map(w => ({
-                        id: w.id,
-                        accountType: w.type === 'Cash' ? 'Cash Account' : 'Savings Account',
-                        bankName: w.type === 'Cash' ? '' : 'Other Banks',
-                        nickname: w.name || '',
-                        balance: parseFloat(w.balance) || 0,
-                        digits: w.digits || ''
-                    }));
-                } catch (e) {
-                    return [];
-                }
+                try { return JSON.parse(storedNew) || []; } catch (e) { return []; }
             }
             return [];
         }
 
-        /* --- Emoji to Phosphor Line-Icon Auto-Converter --- */
         const EMOJI_TO_ICON = {
             '🍔': 'ph-hamburger', '🍕': 'ph-pizza', '🍜': 'ph-bowl-food', '🍣': 'ph-fork-knife',
             '🍽️': 'ph-fork-knife', '🍴': 'ph-fork-knife', '☕': 'ph-coffee', '🍺': 'ph-beer-stein',
@@ -955,9 +865,6 @@
             return `<i class="ph ${iconStr || 'ph-receipt'} ${extraClasses}"></i>`;
         }
 
-        /* --- Initial State & Storage --- */
-        const defaultData = [];
-
         const defaultCategories = {
             expense: [
                 { name: 'Food', icon: 'ph-hamburger' },
@@ -988,9 +895,16 @@
 
         let paymentPrefs = JSON.parse(localStorage.getItem('vyaya_payment_prefs')) || {};
 
+        const savedProfile = (() => {
+            try { return JSON.parse(localStorage.getItem('fintly_auth_profile') || 'null'); } catch (_) { return null; }
+        })();
+
         const state = {
-            userName: localStorage.getItem('vyaya_username') || 'Alex Doe',
-            transactions: JSON.parse(localStorage.getItem('vyaya_txs')) ?? JSON.parse(JSON.stringify(defaultData)),
+            userName: (savedProfile && savedProfile.displayName) || localStorage.getItem('vyaya_username') || 'Fintly User',
+            userPhoto: (savedProfile && savedProfile.photoURL) || '',
+            userEmail: (savedProfile && savedProfile.email) || '',
+            isAuthenticated: Boolean(savedProfile && savedProfile.isAuthenticated),
+            transactions: JSON.parse(localStorage.getItem('vyaya_txs')) ?? [],
             accounts: loadMigratedAccounts(),
             currency: JSON.parse(localStorage.getItem('vyaya_currency')) || CURRENCIES[0],
             budgets: JSON.parse(localStorage.getItem('vyaya_budgets')) || { total: 25000, categories: {} },
@@ -1004,31 +918,12 @@
             currentFilter: 'all',
             manageCatType: 'expense',
             draftTx: {
-                type: 'expense',
-                amount: '',
-                category: 'Food',
-                note: '',
-                whoPaid: 'me',
-                friendName: '',
-                splitPayer: 'Me',
-                splitType: 'equal',
-                splits: [{ name: 'Me', amount: 0, included: true }],
-                paymentMethod: 'UPI',
-                paymentSubtype: 'Google Pay',
-                cardType: 'Debit Card',
-                cardNetwork: 'Visa',
-                accountId: null,
-                fromAccountId: null,
-                toAccountId: null,
-                date: null
+                type: 'expense', amount: '', category: 'Food', note: '', whoPaid: 'me', friendName: '',
+                splitPayer: 'Me', splitType: 'equal', splits: [{ name: 'Me', amount: 0, included: true }],
+                paymentMethod: 'UPI', paymentSubtype: 'Google Pay', cardType: 'Debit Card', cardNetwork: 'Visa',
+                accountId: null, fromAccountId: null, toAccountId: null, date: null
             },
-            draftAccount: {
-                accountType: 'Savings Account',
-                bankName: 'HDFC Bank',
-                nickname: '',
-                digits: '',
-                balance: ''
-            },
+            draftAccount: { accountType: 'Savings Account', bankName: 'HDFC Bank', nickname: '', digits: '', balance: '' },
             draftSettle: { friendName: '', balance: 0, accountId: null, id: null, whoPaid: '' },
             draftRecurring: { category: 'Subscriptions', freq: 'monthly', accountId: null },
             pickerContext: 'tx-category'
@@ -1039,6 +934,230 @@
             year: new Date().getFullYear(),
             tempDate: new Date().toISOString()
         };
+
+        const DEFAULT_AVATAR_SVG = `<svg viewBox="0 0 40 40" class="w-full h-full" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="20" cy="15" r="6.5" stroke="#F5F5F5" stroke-width="1.8"/><path d="M8.5 34.5C10.2 28.5 14.6 25.5 20 25.5C25.4 25.5 29.8 28.5 31.5 34.5" stroke="#F5F5F5" stroke-width="1.8" stroke-linecap="round"/></svg>`;
+        let userAvatarHTML = state.userPhoto ? `<img src="${state.userPhoto}" alt="Avatar" class="w-full h-full object-cover">` : DEFAULT_AVATAR_SVG;
+
+        /* --- Lazy Non-Blocking Firebase Initialization --- */
+        async function initFirebaseBackground() {
+            try {
+                const [appMod, authMod, fsMod] = await Promise.all([
+                    import("https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js"),
+                    import("https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js"),
+                    import("https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js")
+                ]);
+                fb = { ...appMod, ...authMod, ...fsMod };
+                const fbApp = fb.initializeApp(FIREBASE_CONFIG);
+                auth = fb.getAuth(fbApp);
+                fb.setPersistence(auth, fb.browserLocalPersistence).catch(() => {});
+                db = fb.getFirestore(fbApp);
+
+                fb.onAuthStateChanged(auth, async (user) => {
+                    if (user) {
+                        await onUserSignedIn(user);
+                    }
+                });
+
+                if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                    fb.signInWithCustomToken(auth, __initial_auth_token).catch(() => {});
+                }
+            } catch (err) {
+                console.warn("Firebase background SDK unavailable (offline):", err?.message);
+            }
+        }
+
+        async function fetchCloudState(uid) {
+            if (!fb || !db || !uid) return null;
+            try {
+                const docRef = fb.doc(db, 'artifacts', APP_ID, 'users', uid, 'appData', 'vyayaState');
+                const snap = await fb.getDoc(docRef);
+                if (snap.exists()) return snap.data();
+            } catch (err) {
+                console.warn("Cloud fetch skipped:", err?.message);
+            }
+            return null;
+        }
+
+        async function pushCloudState() {
+            if (!cloudReadyForWrites || !fb || !db || !auth || !auth.currentUser) return;
+            try {
+                const docRef = fb.doc(db, 'artifacts', APP_ID, 'users', auth.currentUser.uid, 'appData', 'vyayaState');
+                await fb.setDoc(docRef, {
+                    transactions: state.transactions,
+                    accounts: state.accounts,
+                    categories: appCategories,
+                    currency: state.currency,
+                    budgets: state.budgets,
+                    recurring: state.recurring,
+                    syncedContacts: state.syncedContacts,
+                    updatedAt: Date.now()
+                }, { merge: true });
+            } catch (err) {
+                console.warn("Cloud sync skipped:", err?.message);
+            }
+        }
+
+        async function onUserSignedIn(user) {
+            state.userName = user.displayName || state.userName || 'Fintly User';
+            state.userEmail = user.email || state.userEmail || '';
+            state.userPhoto = user.photoURL || state.userPhoto || '';
+            state.isAuthenticated = true;
+            state.isLoggedOut = false;
+
+            userAvatarHTML = state.userPhoto
+                ? `<img src="${state.userPhoto}" alt="Avatar" class="w-full h-full object-cover">`
+                : DEFAULT_AVATAR_SVG;
+
+            localStorage.setItem('vyaya_username', state.userName);
+            localStorage.setItem('vyaya_logged_out', 'false');
+            localStorage.setItem('fintly_auth_profile', JSON.stringify({
+                isAuthenticated: true,
+                displayName: state.userName,
+                email: state.userEmail,
+                photoURL: state.userPhoto,
+                uid: user.uid || ''
+            }));
+
+            // Restore-First: Always read cloud data before enabling writes
+            if (user.uid) {
+                const cloudData = await fetchCloudState(user.uid);
+                if (cloudData) {
+                    if (Array.isArray(cloudData.transactions)) state.transactions = cloudData.transactions;
+                    if (Array.isArray(cloudData.accounts)) state.accounts = cloudData.accounts;
+                    if (cloudData.categories) appCategories = cloudData.categories;
+                    if (cloudData.budgets) state.budgets = cloudData.budgets;
+                    if (Array.isArray(cloudData.recurring)) state.recurring = cloudData.recurring;
+                    if (cloudData.currency) state.currency = cloudData.currency;
+                    if (Array.isArray(cloudData.syncedContacts)) state.syncedContacts = cloudData.syncedContacts;
+                }
+                cloudReadyForWrites = true;
+                persistData();
+            }
+
+            hideAuthScreen();
+            updateCurrencySymbols();
+            processRecurringPayments();
+
+            if (state.appLock) {
+                showLockScreen();
+                triggerFingerprintUnlock();
+            } else {
+                renderApp();
+            }
+        }
+
+        function hideAuthScreen() {
+            const authScreen = document.getElementById('firebase-auth-screen');
+            if (!authScreen) return;
+            authScreen.classList.add('opacity-0');
+            setTimeout(() => {
+                authScreen.classList.add('hidden');
+                authScreen.classList.remove('flex');
+            }, 250);
+        }
+
+        function showAuthScreen() {
+            const authScreen = document.getElementById('firebase-auth-screen');
+            if (!authScreen) return;
+            setAuthStatus('', 'info');
+            authScreen.classList.remove('hidden');
+            authScreen.classList.add('flex');
+            requestAnimationFrame(() => authScreen.classList.remove('opacity-0'));
+        }
+
+        function continueLocalMode() {
+            state.isAuthenticated = true;
+            state.isLoggedOut = false;
+            localStorage.setItem('vyaya_logged_out', 'false');
+            localStorage.setItem('fintly_auth_profile', JSON.stringify({
+                isAuthenticated: true,
+                displayName: state.userName || 'Fintly User',
+                email: state.userEmail || '',
+                photoURL: state.userPhoto || '',
+                uid: ''
+            }));
+            hideAuthScreen();
+            updateCurrencySymbols();
+            processRecurringPayments();
+            renderApp();
+        }
+
+        async function handleGoogleSignIn() {
+            const btn = document.getElementById('google-auth-btn');
+            const origHTML = btn.innerHTML;
+            btn.disabled = true;
+            btn.innerHTML = `<i class="ph ph-spinner animate-spin text-lg"></i><span>Connecting to Google...</span>`;
+            setAuthStatus('Opening Google account picker...', 'info');
+
+            const withTimeout = (p, ms = 15000) => Promise.race([
+                p,
+                new Promise((_, reject) => setTimeout(() => reject(new Error('Google Sign-In timed out. Check SHA-1 fingerprint or use Offline mode below.')), ms))
+            ]);
+
+            try {
+                // 1. Native Android Capacitor Flow
+                if (isNativeAndroid()) {
+                    const fbPlugin = window.Capacitor?.Plugins?.FirebaseAuthentication;
+                    if (!fbPlugin) {
+                        throw new Error('Native Google Sign-In plugin missing in APK. Use Offline mode below.');
+                    }
+
+                    const result = await withTimeout(
+                        fbPlugin.signInWithGoogle({ serverClientId: GOOGLE_WEB_CLIENT_ID })
+                    );
+                    const gUser = result?.user || {};
+                    const idToken = result?.credential?.idToken;
+
+                    if (!gUser.uid && !gUser.email && !idToken) {
+                        throw new Error('Sign-in was cancelled.');
+                    }
+
+                    if (idToken && fb && auth) {
+                        try {
+                            const cred = fb.GoogleAuthProvider.credential(idToken);
+                            const uCred = await withTimeout(fb.signInWithCredential(auth, cred), 10000);
+                            await onUserSignedIn(uCred.user);
+                            return;
+                        } catch (_) {
+                            // Fall back to native user object if web credential bridge fails
+                        }
+                    }
+
+                    await onUserSignedIn({
+                        uid: gUser.uid || '',
+                        displayName: gUser.displayName || 'Fintly User',
+                        email: gUser.email || '',
+                        photoURL: gUser.photoUrl || gUser.photoURL || ''
+                    });
+                    return;
+                }
+
+                // 2. Desktop / Mobile Web Browser Flow
+                if (!fb || !auth) {
+                    setAuthStatus('Loading cloud auth...', 'info');
+                    await withTimeout(initFirebaseBackground(), 8000);
+                }
+
+                if (fb && auth) {
+                    const provider = new fb.GoogleAuthProvider();
+                    const res = await withTimeout(fb.signInWithPopup(auth, provider), 25000);
+                    await onUserSignedIn(res.user);
+                    return;
+                }
+
+                throw new Error('Unable to reach Google Sign-In. Tap "Continue Offline" below.');
+            } catch (err) {
+                const rawMsg = err?.message || err?.code || 'Sign-in failed.';
+                if (rawMsg.includes('unauthorized-domain') || rawMsg.includes('popup-blocked') || rawMsg.includes('operation-not-supported')) {
+                    setAuthStatus('Google popup is blocked in this preview window. Tap "Continue Offline" below to test the app, or install the Android APK for Google Sign-In.', 'error');
+                } else {
+                    setAuthStatus(rawMsg, 'error');
+                }
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = origHTML;
+            }
+        }
 
         /* --- Cached Currency Formatter --- */
         const formatterCache = new Map();
@@ -1057,9 +1176,7 @@
                         minimumFractionDigits: isZeroDecimal ? 0 : 2,
                         maximumFractionDigits: isZeroDecimal ? 0 : 2
                     });
-                } catch (e) {
-                    fmt = null;
-                }
+                } catch (e) { fmt = null; }
                 formatterCache.set(cacheKey, fmt);
             }
             if (fmt) return fmt.format(val);
@@ -1084,19 +1201,7 @@
             localStorage.setItem('vyaya_contacts', JSON.stringify(state.syncedContacts));
             localStorage.setItem('vyaya_app_lock', state.appLock ? 'true' : 'false');
             localStorage.setItem('vyaya_logged_out', state.isLoggedOut ? 'true' : 'false');
-            
-            // Sync to Firebase Cloud if authenticated
-            if (window.vyayaCloud) {
-                window.vyayaCloud.syncData({
-                    transactions: state.transactions,
-                    accounts: state.accounts,
-                    categories: appCategories,
-                    currency: state.currency,
-                    budgets: state.budgets,
-                    recurring: state.recurring,
-                    syncedContacts: state.syncedContacts
-                });
-            }
+            pushCloudState();
         }
 
         function saveState(skipRender = false) {
@@ -1164,28 +1269,24 @@
             if (changed) persistData();
         }
 
-        /* --- Updated Accounting Logic for Multi-Party Splits --- */
+        /* --- Accurate Accounting Engine --- */
         function calculateTotals() {
             let income = 0;
             let expense = 0;
             for (let i = 0; i < state.transactions.length; i++) {
                 const tx = state.transactions[i];
                 const amt = parseFloat(tx.amount) || 0;
-                if (tx.type === 'transfer') {
-                    continue;
-                } else if (tx.type === 'income') {
+                if (tx.type === 'transfer') continue;
+                if (tx.type === 'income') {
                     income += amt;
                 } else if (tx.type === 'expense') {
                     expense += amt;
                 } else if (tx.type === 'split') {
-                    if (tx.splits) {
-                        if (tx.splitPayer === 'Me') expense += amt;
-                    } else {
-                        if (tx.whoPaid === 'me') expense += amt;
-                    }
+                    const iPaid = tx.splits ? tx.splitPayer === 'Me' : tx.whoPaid === 'me';
+                    if (iPaid) expense += amt;
                 } else if (tx.type === 'settlement') {
                     if (tx.whoPaid === 'me') expense += amt;
-                    else if (tx.whoPaid === 'them') income += amt;
+                    else expense -= amt;
                 }
             }
             
@@ -1198,7 +1299,7 @@
                 else liquidAssets += bal;
             }
             const balance = state.accounts.length > 0 ? (liquidAssets - creditCardDue) : (income - expense);
-            return { income, expense, balance, liquidAssets, creditCardDue };
+            return { income, expense: Math.max(0, expense), balance, liquidAssets, creditCardDue };
         }
 
         function calculateMonthlyExpense() {
@@ -1209,18 +1310,14 @@
             for (let i = 0; i < state.transactions.length; i++) {
                 const tx = state.transactions[i];
                 if (tx.type === 'transfer' || tx.type === 'income' || tx.type === 'settlement') continue;
-                
                 const d = new Date(tx.date);
                 if (d.getMonth() === m && d.getFullYear() === y) {
                     const amt = parseFloat(tx.amount) || 0;
                     if (tx.type === 'expense') {
                         monthlySpent += amt;
                     } else if (tx.type === 'split') {
-                        if (tx.splits) {
-                            if (tx.splitPayer === 'Me') monthlySpent += amt;
-                        } else {
-                            if (tx.whoPaid === 'me') monthlySpent += amt;
-                        }
+                        const myShare = tx.splits ? (tx.splits.find(s => s.name === 'Me')?.amount || 0) : (amt / 2);
+                        monthlySpent += myShare;
                     }
                 }
             }
@@ -1253,8 +1350,8 @@
                     } else if (tx.friendName) {
                         const name = tx.friendName.trim();
                         if (!balances[name]) balances[name] = 0;
-                        if (tx.whoPaid === 'me') balances[name] += parseFloat(tx.amount);
-                        else balances[name] -= parseFloat(tx.amount);
+                        if (tx.whoPaid === 'me') balances[name] += (parseFloat(tx.amount) / 2);
+                        else balances[name] -= (parseFloat(tx.amount) / 2);
                     }
                 }
             }
@@ -1294,9 +1391,6 @@
             else if (state.currentTab === 'profile') renderProfile();
         }
 
-        /* --- Dynamic User Avatar --- */
-        let userAvatarHTML = `<svg viewBox="0 0 40 40" class="w-full h-full" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="20" cy="15" r="6.5" stroke="#F5F5F5" stroke-width="1.8"/><path d="M8.5 34.5C10.2 28.5 14.6 25.5 20 25.5C25.4 25.5 29.8 28.5 31.5 34.5" stroke="#F5F5F5" stroke-width="1.8" stroke-linecap="round"/></svg>`;
-
         /* --- View 1: Home --- */
         function renderHome() {
             const totals = calculateTotals();
@@ -1335,7 +1429,6 @@
                 if (tx.type === 'transfer') {
                     icon = 'ph-arrows-left-right';
                     amtColor = 'text-app-mut';
-                    sign = '';
                 } else if (tx.type === 'income') {
                     amtColor = 'text-app-green';
                     sign = '+';
@@ -1539,131 +1632,4 @@
                 } else {
                     amtColor = tx.whoPaid === 'me' ? 'text-app-red' : 'text-app-green';
                     sign = tx.whoPaid === 'me' ? '-' : '+';
-                }
-
-                const icon = getCategoryIcon(tx.category, tx.type);
-                const titleText = tx.type === 'settlement' ? 'Settlement' : (tx.category || '');
-                return `
-                    <div onclick="editTransaction('${tx.id}')" class="flex items-center justify-between p-4 bg-app-bg/90 border border-app-border rounded-2xl mb-3 hover:bg-app-card transition-colors cursor-pointer">
-                        <div class="flex items-center gap-4 min-w-0">
-                            <div class="w-10 h-10 rounded-full bg-app-card border border-app-border flex items-center justify-center shrink-0">
-                                ${renderIconMarkup(icon, 'text-lg ' + amtColor)}
-                            </div>
-                            <div class="min-w-0">
-                                <h4 class="font-medium text-sm text-app-text truncate">${tx.friendName}</h4>
-                                <p class="text-xs text-app-mut mt-0.5 truncate">${titleText} ${titleText ? '•' : ''} ${tx.note || formatDate(tx.date)}</p>
-                            </div>
-                        </div>
-                        <div class="text-right shrink-0 ml-2">
-                            <span class="font-semibold text-sm ${amtColor}">${sign}${formatCurrency(tx.amount)}</span>
-                        </div>
-                    </div>
-                `;
-            }).join('') : `<div class="text-center text-app-mut text-sm py-4">No history</div>`;
-
-            mainContent.innerHTML = `
-                <div class="mt-3 mb-8">
-                    <div class="flex justify-between items-center mb-4 px-1">
-                        <h3 class="text-sm font-medium text-app-mut">Net Balances</h3>
-                        <button id="sync-contacts-btn" onclick="syncDeviceContacts()" class="text-[11px] font-medium text-app-mut hover:text-app-text transition-colors flex items-center gap-1 press-effect">
-                            <i class="ph ph-address-book"></i> Sync Contacts
-                        </button>
-                    </div>
-                    ${balancesHTML}
-                </div>
-                <div class="mb-4">
-                    <h3 class="text-sm font-medium text-app-mut mb-4 px-1">Split History</h3>
-                    ${txHTML}
-                </div>
-            `;
-        }
-
-        async function syncDeviceContacts() {
-            const btn = document.getElementById('sync-contacts-btn');
-            if (!('contacts' in navigator && 'ContactsManager' in window)) {
-                if (btn) {
-                    const orig = btn.innerHTML;
-                    btn.innerHTML = '<i class="ph ph-warning-circle text-app-red"></i> Not Supported';
-                    setTimeout(() => { if(btn) btn.innerHTML = orig; }, 3000);
-                }
-                return;
-            }
-            try {
-                const contacts = await navigator.contacts.select(['name'], { multiple: true });
-                if (contacts && contacts.length > 0) {
-                    const newNames = contacts.map(c => c.name ? c.name[0] : '').filter(Boolean);
-                    state.syncedContacts = Array.from(new Set([...state.syncedContacts, ...newNames]));
-                    saveState();
-                    if (btn) {
-                        const orig = btn.innerHTML;
-                        btn.innerHTML = '<i class="ph ph-check text-app-green"></i> Synced!';
-                        setTimeout(() => { if(btn) btn.innerHTML = orig; }, 3000);
-                    }
-                }
-            } catch (err) {
-                console.error(err);
-                if (btn) {
-                    const orig = btn.innerHTML;
-                    btn.innerHTML = '<i class="ph ph-x text-app-red"></i> Failed';
-                    setTimeout(() => { if(btn) btn.innerHTML = orig; }, 3000);
-                }
-            }
-        }
-
-        /* --- View 3: Analytics --- */
-        function renderAnalytics() {
-            header.innerHTML = `<h1 class="text-xl font-semibold">Analytics</h1>`;
-            
-            const totals = calculateTotals();
-            const monthlySpent = calculateMonthlyExpense();
-            const totalBudget = parseFloat(state.budgets.total) || 0;
-            const budgetPct = totalBudget > 0 ? Math.min((monthlySpent / totalBudget) * 100, 100) : 0;
-            const isOverBudget = totalBudget > 0 && monthlySpent > totalBudget;
-
-            const catTotals = {};
-            for (let i = 0; i < state.transactions.length; i++) {
-                const tx = state.transactions[i];
-                const amt = parseFloat(tx.amount) || 0;
-                if (tx.type === 'transfer' || tx.type === 'income') continue;
-                
-                if (tx.type === 'expense') {
-                    catTotals[tx.category] = (catTotals[tx.category] || 0) + amt;
-                } else if (tx.type === 'split') {
-                    let myShare = tx.splits ? (tx.splits.find(s => s.name === 'Me')?.amount || 0) : (amt / 2);
-                    const otherShare = amt - myShare;
-                    const iPaid = tx.splits ? tx.splitPayer === 'Me' : tx.whoPaid === 'me';
-                    
-                    if (myShare > 0) catTotals[tx.category || 'Split Expense'] = (catTotals[tx.category || 'Split Expense'] || 0) + myShare;
-                    
-                    if (iPaid) {
-                        if (otherShare > 0) catTotals['Settlement'] = (catTotals['Settlement'] || 0) + otherShare;
-                    } else {
-                        if (myShare > 0) catTotals['Settlement'] = (catTotals['Settlement'] || 0) - myShare;
-                    }
-                } else if (tx.type === 'settlement') {
-                    if (tx.whoPaid === 'me') {
-                        catTotals['Settlement'] = (catTotals['Settlement'] || 0) + amt;
-                    } else {
-                        catTotals['Settlement'] = (catTotals['Settlement'] || 0) - amt;
-                    }
-                }
-            }
-            
-            const sortedCats = Object.keys(catTotals)
-                .map(cat => ({ name: cat, amount: catTotals[cat] }))
-                .filter(c => c.amount > 0)
-                .sort((a, b) => b.amount - a.amount);
-                
-            const maxAmount = sortedCats.length > 0 ? sortedCats[0].amount : 1;
-
-            const catHTML = sortedCats.length > 0 ? sortedCats.map(cat => {
-                const percent = ((cat.amount / maxAmount) * 100).toFixed(0);
-                const truePercent = totals.expense > 0 ? ((cat.amount / totals.expense) * 100).toFixed(0) : 0;
-                const icon = getCategoryIcon(cat.name, 'expense');
-                const catCap = parseFloat(state.budgets.categories?.[cat.name]) || 0;
-                
-                return `
-                    <div class="mb-5 last:mb-0">
-                        <div class="flex justify-between items-end mb-2">
-                            <div class="flex items-center gap-2 min-w-0">
-                                ${renderIconMarkup(icon, 'text-app-mut tex
+   
