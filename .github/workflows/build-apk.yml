@@ -32,7 +32,21 @@ jobs:
           rm -rf android
           npx cap add android
           npx cap sync android
-          sed -i 's|</resources>|    <string name="default_web_client_id">770749227500-bcuelbshtnapo4ndmm7tnnhmvbpjuqhm.apps.googleusercontent.com</string>\n</resources>|' android/app/src/main/res/values/strings.xml
+          python3 -c '
+          path = "android/app/src/main/res/values/strings.xml"
+          with open(path, "r") as f:
+              xml = f.read()
+          extra = """    <string name="google_app_id" translatable="false">1:770749227500:web:42ccf541cf6ca6c42520c9</string>
+              <string name="google_api_key" translatable="false">AIzaSyAxpk9F18opZ2gjD_BpECiajIE_R-VcZgw</string>
+              <string name="firebase_database_url" translatable="false">https://fintly-67e64-default-rtdb.asia-southeast1.firebasedatabase.app</string>
+              <string name="gcm_defaultSenderId" translatable="false">770749227500</string>
+              <string name="google_storage_bucket" translatable="false">fintly-67e64.firebasestorage.app</string>
+              <string name="project_id" translatable="false">fintly-67e64</string>
+              <string name="default_web_client_id" translatable="false">770749227500-bcuelbshtnapo4ndmm7tnnhmvbpjuqhm.apps.googleusercontent.com</string>
+          </resources>"""
+          with open(path, "w") as f:
+              f.write(xml.replace("</resources>", extra))
+          '
 
       - name: Setup Java
         uses: actions/setup-java@v4
@@ -45,7 +59,7 @@ jobs:
           cd android
           chmod +x gradlew
           ./gradlew assembleDebug signingReport
-          
+
       - name: Upload APK Artifact
         uses: actions/upload-artifact@v4
         with:
