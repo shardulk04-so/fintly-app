@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Fintly</string>
+    <string name="title_activity_main">Fintly</string>
+    <string name="package_name">com.shardul.fintly</string>
+    <string name="custom_url_scheme">com.shardul.fintly</string>
+</resources>

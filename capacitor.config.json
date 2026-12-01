@@ -1,0 +1,6 @@
+{
+  "appId": "com.shardul.fintly",
+  "appName": "Fintly",
+  "webDir": "dist",
+  "bundledWebRuntime": false
+}
