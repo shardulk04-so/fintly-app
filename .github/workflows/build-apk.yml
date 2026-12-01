@@ -113,6 +113,12 @@ jobs:
           distribution: 'zulu'
           java-version: '21'
 
+      - name: Cache Android Debug Keystore
+        uses: actions/cache@v4
+        with:
+          path: ~/.android/debug.keystore
+          key: fintly-debug-keystore-v1
+
       - name: Build Debug APK
         run: |
           cd android
