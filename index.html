@@ -315,7 +315,7 @@
                 <h2 class="text-lg font-semibold mb-4">Recurring Payments</h2>
                 <div class="bg-app-card smoke-card border border-app-border rounded-[24px] p-5 mb-6">
                     <h3 class="text-sm font-semibold mb-4">Add New Subscription</h3>
-                    <div class="flex flex-col gap-3 mband>
+                    <div class="flex flex-col gap-3">
                         <div class="w-full">
                             <span class="text-[11px] font-medium text-app-mut block mb-1.5 px-1">Name</span>
                             <input id="rec-name" type="text" placeholder="e.g. Netflix, Rent" class="w-full bg-app-bg border border-app-border rounded-xl px-4 py-3 text-sm text-app-text outline-none">
@@ -820,6 +820,7 @@
 
         function renderApp() {
             if (state.view === 'home') renderHome();
+            else if (state.view === 'transactions') renderTransactions();
             else if (state.view === 'split') renderSplit();
             else if (state.view === 'analytics') renderAnalytics();
             else if (state.view === 'profile') renderProfile();
@@ -1342,6 +1343,54 @@
         }
 
         /* ============================================================
+           HELPERS: Transaction sorting + shared card renderer
+           ============================================================ */
+        function txSortDesc(a, b) {
+            const dateDiff = new Date(b.date).getTime() - new Date(a.date).getTime();
+            if (dateDiff !== 0) return dateDiff;
+            return (Number(b.id) || 0) - (Number(a.id) || 0);
+        }
+
+        function renderTransactionCard(tx) {
+            let sign = '-', color = 'text-app-text';
+            let title = tx.note || tx.category || 'Transaction';
+            let sub;
+            if (tx.type === 'income' && tx.counterparty) sub = `From ${tx.counterparty} • ${tx.category || 'Income'}`;
+            else if (tx.type === 'expense' && tx.counterparty) sub = `To ${tx.counterparty} • ${tx.category || 'Expense'}`;
+            else sub = (tx.category || tx.type);
+            sub += ' • ' + formatDate(tx.date);
+            let clickFn = `editTransaction('${tx.id}')`;
+            if (tx.type === 'income') { sign = '+'; color = 'text-app-green'; }
+            else if (tx.type === 'split') {
+                sign = tx.splitPayer === 'Me' ? '+' : '-';
+                color = tx.splitPayer === 'Me' ? 'text-app-green' : 'text-app-red';
+                title = tx.note || ('Split: ' + (tx.friendName || 'Group'));
+            } else if (tx.type === 'transfer') {
+                sign = ''; title = 'Transfer';
+                sub = (tx.fromAccountSnapshot || 'Account') + ' → ' + (tx.toAccountSnapshot || 'Account');
+            } else if (tx.type === 'settlement') {
+                sign = tx.whoPaid === 'them' ? '+' : '-';
+                color = tx.whoPaid === 'them' ? 'text-app-green' : 'text-app-red';
+                title = (tx.isWriteOff ? 'Write-off • ' : 'Settlement • ') + (tx.friendName || '');
+                clickFn = tx.isWriteOff ? '' : `editTransaction('${tx.id}')`;
+            }
+            return `
+                <div ${clickFn ? `onclick="${clickFn}"` : ''} class="tx-row flex items-center justify-between p-4 bg-app-bg/90 border border-app-border rounded-2xl mb-2.5 ${clickFn ? 'hover:bg-app-card transition-colors cursor-pointer' : ''}">
+                    <div class="flex items-center gap-3.5 min-w-0">
+                        <div class="w-11 h-11 rounded-xl bg-app-card border border-app-border flex items-center justify-center shrink-0">
+                            ${renderIconMarkup(tx.isWriteOff ? 'ph-eraser' : getCategoryIcon(tx.category, tx.type), 'text-xl ' + color)}
+                        </div>
+                        <div class="min-w-0">
+                            <h4 class="font-medium text-sm text-app-text truncate">${title}</h4>
+                            <p class="text-xs text-app-mut mt-0.5 truncate">${sub}</p>
+                        </div>
+                    </div>
+                    <span class="font-semibold text-sm ${color} shrink-0 ml-2">${sign}${formatCurrency(tx.amount)}</span>
+                </div>
+            `;
+        }
+
+        /* ============================================================
            VIEW 1: HOME
            ============================================================ */
         function renderHome() {
@@ -1361,10 +1410,17 @@
                 netBalance += acc.accountType === 'Credit Card Account' ? -bal : bal;
             });
 
+            const _now = new Date();
+            const _todayStart = new Date(_now); _todayStart.setHours(0, 0, 0, 0);
+            const _thirtyAgo = new Date(_todayStart); _thirtyAgo.setDate(_todayStart.getDate() - 29);
+            const _todayEnd = new Date(_now); _todayEnd.setHours(23, 59, 59, 999);
+
             let totalIncome = 0, totalExpense = 0;
             state.transactions.forEach(tx => {
-                const amt = parseFloat(tx.amount) || 0;
+                const d = new Date(tx.date);
+                if (isNaN(d.getTime()) || d < _thirtyAgo || d > _todayEnd) return;
                 if (tx.isWriteOff) return;
+                const amt = parseFloat(tx.amount) || 0;
                 if (tx.type === 'income') totalIncome += amt;
                 else if (tx.type === 'expense') totalExpense += amt;
                 else if (tx.type === 'split') {
@@ -1391,74 +1447,103 @@
 
             const filteredTxs = state.transactions
                 .filter(tx => state.homeFilter === 'all' || tx.type === state.homeFilter)
-                .sort((a, b) => new Date(b.date) - new Date(a.date));
+                .sort(txSortDesc);
 
-            const txHTML = filteredTxs.length > 0 ? filteredTxs.map(tx => {
-                let sign = '-', color = 'text-app-text';
-                let title = tx.note || tx.category || 'Transaction';
-                let sub;
-                if (tx.type === 'income' && tx.counterparty) sub = `From ${tx.counterparty} • ${tx.category || 'Income'}`;
-                else if (tx.type === 'expense' && tx.counterparty) sub = `To ${tx.counterparty} • ${tx.category || 'Expense'}`;
-                else sub = (tx.category || tx.type);
-                sub += ' • ' + formatDate(tx.date);
-                let clickFn = `editTransaction('${tx.id}')`;
-                if (tx.type === 'income') { sign = '+'; color = 'text-app-green'; }
-                else if (tx.type === 'split') {
-                    sign = tx.splitPayer === 'Me' ? '+' : '-';
-                    color = tx.splitPayer === 'Me' ? 'text-app-green' : 'text-app-red';
-                    title = tx.note || ('Split: ' + (tx.friendName || 'Group'));
-                } else if (tx.type === 'transfer') {
-                    sign = ''; title = 'Transfer';
-                    sub = (tx.fromAccountSnapshot || 'Account') + ' → ' + (tx.toAccountSnapshot || 'Account');
-                } else if (tx.type === 'settlement') {
-                    sign = tx.whoPaid === 'them' ? '+' : '-';
-                    color = tx.whoPaid === 'them' ? 'text-app-green' : 'text-app-red';
-                    title = (tx.isWriteOff ? 'Write-off • ' : 'Settlement • ') + (tx.friendName || '');
-                    clickFn = tx.isWriteOff ? '' : `editTransaction('${tx.id}')`;
-                }
-                return `
-                    <div ${clickFn ? `onclick="${clickFn}"` : ''} class="tx-row flex items-center justify-between p-4 bg-app-bg/90 border border-app-border rounded-2xl mb-2.5 ${clickFn ? 'hover:bg-app-card transition-colors cursor-pointer' : ''}">
-                        <div class="flex items-center gap-3.5 min-w-0">
-                            <div class="w-11 h-11 rounded-xl bg-app-card border border-app-border flex items-center justify-center shrink-0">
-                                ${renderIconMarkup(tx.isWriteOff ? 'ph-eraser' : getCategoryIcon(tx.category, tx.type), 'text-xl ' + color)}
-                            </div>
-                            <div class="min-w-0">
-                                <h4 class="font-medium text-sm text-app-text truncate">${title}</h4>
-                                <p class="text-xs text-app-mut mt-0.5 truncate">${sub}</p>
-                            </div>
-                        </div>
-                        <span class="font-semibold text-sm ${color} shrink-0 ml-2">${sign}${formatCurrency(tx.amount)}</span>
-                    </div>
-                `;
-            }).join('') : `<div class="text-center text-app-mut text-sm py-12 bg-app-card/40 border border-app-border rounded-2xl">No transactions yet. Tap + below to log one.</div>`;
+            const totalCount = filteredTxs.length;
+            const visibleTxs = filteredTxs.slice(0, 15);
+            const hasMore = totalCount > 15;
+
+            const txHTML = visibleTxs.length > 0
+                ? visibleTxs.map(renderTransactionCard).join('')
+                : `<div class="text-center text-app-mut text-sm py-12 bg-app-card/40 border border-app-border rounded-2xl">No transactions yet. Tap + below to log one.</div>`;
 
             mainContent.innerHTML = `
                 <div class="bg-app-card smoke-card border border-app-border rounded-[28px] p-6 mt-2 mb-5">
                     <span class="text-xs font-medium text-app-mut uppercase tracking-wider">Net Balance</span>
                     <h2 class="text-3xl font-semibold tracking-tight mt-1 mb-4">${formatCurrency(netBalance)}</h2>
                     <div class="flex gap-2 overflow-x-auto no-scrollbar mb-4">${accountPills}</div>
-                    <div class="grid grid-cols-2 gap-3 pt-4 border-t border-app-border/60">
-                        <div class="flex items-center gap-2.5">
-                            <div class="w-8 h-8 rounded-full bg-app-green/15 flex items-center justify-center text-app-green"><i class="ph ph-arrow-down-left text-sm"></i></div>
-                            <div>
-                                <p class="text-[11px] text-app-mut">Income</p>
-                                <p class="text-sm font-semibold text-app-green">${formatCurrency(totalIncome)}</p>
+                    <div class="pt-4 border-t border-app-border/60">
+                        <p class="text-[10px] text-app-mut uppercase tracking-wider mb-2.5">Last 30 days</p>
+                        <div class="grid grid-cols-2 gap-3">
+                            <div class="flex items-center gap-2.5">
+                                <div class="w-8 h-8 rounded-full bg-app-green/15 flex items-center justify-center text-app-green"><i class="ph ph-arrow-down-left text-sm"></i></div>
+                                <div>
+                                    <p class="text-[11px] text-app-mut">Income</p>
+                                    <p class="text-sm font-semibold text-app-green">${formatCurrency(totalIncome)}</p>
+                                </div>
                             </div>
-                        </div>
-                        <div class="flex items-center gap-2.5">
-                            <div class="w-8 h-8 rounded-full bg-app-red/15 flex items-center justify-center text-app-red"><i class="ph ph-arrow-up-right text-sm"></i></div>
-                            <div>
-                                <p class="text-[11px] text-app-mut">Expenses</p>
-                                <p class="text-sm font-semibold text-app-text">${formatCurrency(totalExpense)}</p>
+                            <div class="flex items-center gap-2.5">
+                                <div class="w-8 h-8 rounded-full bg-app-red/15 flex items-center justify-center text-app-red"><i class="ph ph-arrow-up-right text-sm"></i></div>
+                                <div>
+                                    <p class="text-[11px] text-app-mut">Expenses</p>
+                                    <p class="text-sm font-semibold text-app-text">${formatCurrency(totalExpense)}</p>
+                                </div>
                             </div>
                         </div>
                     </div>
                 </div>
                 <div class="flex items-center justify-between mb-3">
                     <h3 class="text-xs font-medium text-app-mut uppercase tracking-wider px-1">Recent Activity</h3>
+                    ${hasMore ? `<button type="button" onclick="switchView('transactions')" class="text-[11px] font-semibold text-app-text px-2.5 py-1 rounded-full bg-app-card border border-app-border press-effect">See all ${totalCount} →</button>` : ''}
                 </div>
                 <div class="flex gap-2 overflow-x-auto no-scrollbar mb-4">${filterHTML}</div>
                 <div class="pb-4">${txHTML}</div>
+                ${hasMore ? `<button type="button" onclick="switchView('transactions')" class="w-full mt-2 mb-2 py-3 rounded-2xl bg-app-bg border border-dashed border-app-border text-xs font-medium text-app-mut flex items-center justify-center gap-2 press-effect"><i class="ph ph-list-dashes text-sm"></i><span>View all ${totalCount} transactions</span></button>` : ''}
+            `;
+        }
+
+        /* ============================================================
+           VIEW 1.5: ALL TRANSACTIONS (full page)
+           ============================================================ */
+        function renderTransactions() {
+            header.innerHTML = `
+                <div class="flex items-center gap-3">
+                    <button type="button" onclick="switchView('home')" class="w-9 h-9 rounded-full bg-app-card border border-app-border flex items-center justify-center press-effect">
+                        <i class="ph ph-arrow-left text-base"></i>
+                    </button>
+                    <h1 class="text-xl font-semibold">All Transactions</h1>
+                </div>
+                <span class="text-[11px] text-app-mut">${state.transactions.length} total</span>
+            `;
+
+            const filters = [{ id: 'all', label: 'All' }, { id: 'expense', label: 'Expense' }, { id: 'income', label: 'Income' }, { id: 'split', label: 'Split' }];
+            const filterHTML = filters.map(f => `
+                <button type="button" onclick="state.homeFilter='${f.id}';renderTransactions()" class="px-4 py-1.5 rounded-full text-xs font-medium border transition-colors press-effect ${state.homeFilter === f.id ? 'bg-app-text text-app-bg border-app-text' : 'bg-app-card border-app-border text-app-mut'}">${f.label}</button>
+            `).join('');
+
+            const allTxs = state.transactions
+                .filter(tx => state.homeFilter === 'all' || tx.type === state.homeFilter)
+                .sort(txSortDesc);
+
+            const grouped = {};
+            const order = [];
+            allTxs.forEach(tx => {
+                const d = new Date(tx.date);
+                const dayKey = isNaN(d.getTime()) ? 'Unknown' : d.toDateString();
+                const dayLabel = isNaN(d.getTime())
+                    ? 'Unknown date'
+                    : d.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' });
+                if (!grouped[dayKey]) { grouped[dayKey] = { label: dayLabel, txs: [] }; order.push(dayKey); }
+                grouped[dayKey].txs.push(tx);
+            });
+
+            const groupedHTML = order.length > 0 ? order.map(dayKey => {
+                const group = grouped[dayKey];
+                const dayTotal = group.txs.reduce((s, tx) => s + (tx.isWriteOff ? 0 : (parseFloat(tx.amount) || 0)), 0);
+                return `
+                    <div class="mb-5">
+                        <div class="flex items-center justify-between mb-2.5 px-1">
+                            <h3 class="text-[11px] font-medium text-app-mut uppercase tracking-wider">${group.label}</h3>
+                            <span class="text-[10px] text-app-mut">${group.txs.length} • ${formatCurrency(dayTotal)}</span>
+                        </div>
+                        ${group.txs.map(renderTransactionCard).join('')}
+                    </div>
+                `;
+            }).join('') : `<div class="text-center text-app-mut text-sm py-12 bg-app-card/40 border border-app-border rounded-2xl">No transactions match this filter.</div>`;
+
+            mainContent.innerHTML = `
+                <div class="flex gap-2 overflow-x-auto no-scrollbar mt-3 mb-4">${filterHTML}</div>
+                <div class="pb-6">${groupedHTML}</div>
             `;
         }
 
@@ -1547,7 +1632,7 @@
         }
 
         /* ============================================================
-           VIEW 3: ANALYTICS
+           VIEW 3: ANALYTICS (30-day window)
            ============================================================ */
         function renderAnalytics() {
             header.innerHTML = `
@@ -1556,28 +1641,32 @@
             `;
 
             const now = new Date();
+            const todayStart = new Date(now); todayStart.setHours(0, 0, 0, 0);
+            const thirtyDaysAgo = new Date(todayStart); thirtyDaysAgo.setDate(todayStart.getDate() - 29);
+            const todayEnd = new Date(now); todayEnd.setHours(23, 59, 59, 999);
+            const rangeLabel = thirtyDaysAgo.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })
+                             + ' – ' + now.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
             const m = now.getMonth(), y = now.getFullYear();
-            const monthName = now.toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
-            const daysElapsed = now.getDate();
-            const daysInMonth = new Date(y, m + 1, 0).getDate();
 
-            let monthlyExpense = 0, monthlyIncome = 0;
+            let thirtyDayExpense = 0, thirtyDayIncome = 0;
             let settledIn = 0, settledOut = 0, settlementCount = 0;
+            let txCount = 0;
             const catTotals = {};
 
             state.transactions.forEach(tx => {
                 const d = new Date(tx.date);
-                if (d.getMonth() !== m || d.getFullYear() !== y) return;
+                if (isNaN(d.getTime()) || d < thirtyDaysAgo || d > todayEnd) return;
+                if (!tx.isWriteOff) txCount++;
                 const amt = parseFloat(tx.amount) || 0;
-                if (tx.type === 'income') monthlyIncome += amt;
+                if (tx.type === 'income') thirtyDayIncome += amt;
                 else if (tx.type === 'expense') {
-                    monthlyExpense += amt;
+                    thirtyDayExpense += amt;
                     const cat = tx.category || 'Other';
                     catTotals[cat] = (catTotals[cat] || 0) + amt;
                 } else if (tx.type === 'split') {
                     const share = tx.splits ? (tx.splits.find(s => s.name === 'Me')?.amount || 0) : (amt / 2);
                     if (share > 0) {
-                        monthlyExpense += share;
+                        thirtyDayExpense += share;
                         const cat = tx.category || 'Other';
                         catTotals[cat] = (catTotals[cat] || 0) + share;
                     }
@@ -1589,8 +1678,10 @@
             });
 
             const totalBudget = parseFloat(state.budgets.total) || 0;
-            const pct = totalBudget > 0 ? Math.min(100, Math.round((monthlyExpense / totalBudget) * 100)) : 0;
-            const barColor = monthlyExpense > totalBudget ? 'bg-app-red' : (pct > 80 ? 'bg-amber-400' : 'bg-app-green');
+            const pct = totalBudget > 0 ? Math.min(100, Math.round((thirtyDayExpense / totalBudget) * 100)) : 0;
+            const barColor = thirtyDayExpense > totalBudget ? 'bg-app-red' : (pct > 80 ? 'bg-amber-400' : 'bg-app-green');
+            const avgDaily = thirtyDayExpense / 30;
+            const debtTotals = getDebtTotals();
 
             const trend = [];
             for (let i = 5; i >= 0; i--) {
@@ -1599,7 +1690,7 @@
                 let exp = 0;
                 state.transactions.forEach(tx => {
                     const td = new Date(tx.date);
-                    if (td.getMonth() !== mm || td.getFullYear() !== yy) return;
+                    if (isNaN(td.getTime()) || td.getMonth() !== mm || td.getFullYear() !== yy) return;
                     if (tx.type === 'expense') exp += parseFloat(tx.amount) || 0;
                     else if (tx.type === 'split') {
                         const share = tx.splits ? (tx.splits.find(s => s.name === 'Me')?.amount || 0) : (parseFloat(tx.amount) || 0) / 2;
@@ -1611,12 +1702,10 @@
             const maxTrend = Math.max(...trend.map(t => t.amount), 1);
             const lastMonth = trend[4] ? trend[4].amount : 0;
             const cmpPct = lastMonth > 0 ? Math.round(((trend[5].amount - lastMonth) / lastMonth) * 100) : 0;
-            const avgDaily = daysElapsed > 0 ? monthlyExpense / daysElapsed : 0;
-            const debtTotals = getDebtTotals();
 
             const sortedCats = Object.entries(catTotals).sort((a, b) => b[1] - a[1]);
             const catHTML = sortedCats.length > 0 ? sortedCats.map(([cat, spent]) => {
-                const sharePct = monthlyExpense > 0 ? Math.round((spent / monthlyExpense) * 100) : 0;
+                const sharePct = thirtyDayExpense > 0 ? Math.round((spent / thirtyDayExpense) * 100) : 0;
                 const catBudget = parseFloat(state.budgets.categories?.[cat]) || 0;
                 const budgetNote = catBudget > 0 ? ` / ${formatCurrency(catBudget)}` : '';
                 return `
@@ -1628,7 +1717,7 @@
                                 </div>
                                 <div>
                                     <p class="text-sm font-medium text-app-text">${cat}</p>
-                                    <p class="text-[11px] text-app-mut">${sharePct}% of monthly spend</p>
+                                    <p class="text-[11px] text-app-mut">${sharePct}% of 30d spend</p>
                                 </div>
                             </div>
                             <span class="text-sm font-semibold">${formatCurrency(spent)}<span class="text-xs text-app-mut font-normal">${budgetNote}</span></span>
@@ -1638,29 +1727,30 @@
                         </div>
                     </div>
                 `;
-            }).join('') : `<div class="text-center text-app-mut text-sm py-10 bg-app-bg/50 border border-app-border rounded-2xl">No expenses logged this month</div>`;
+            }).join('') : `<div class="text-center text-app-mut text-sm py-10 bg-app-bg/50 border border-app-border rounded-2xl">No expenses in the last 30 days</div>`;
 
             mainContent.innerHTML = `
                 <div class="bg-app-card smoke-card border border-app-border rounded-[28px] p-6 mt-3 mb-4">
                     <div class="flex justify-between items-center mb-1">
-                        <span class="text-xs font-medium text-app-mut uppercase tracking-wider">${monthName}</span>
-                        <span class="text-xs font-semibold ${monthlyExpense > totalBudget ? 'text-app-red' : 'text-app-green'}">${pct}% used</span>
+                        <span class="text-xs font-medium text-app-mut uppercase tracking-wider">Last 30 Days</span>
+                        <span class="text-xs font-semibold ${thirtyDayExpense > totalBudget ? 'text-app-red' : 'text-app-green'}">${pct}% of budget</span>
                     </div>
+                    <p class="text-[10px] text-app-mut mb-3">${rangeLabel}</p>
                     <div class="flex items-baseline gap-2 mb-4">
-                        <h2 class="text-2xl font-semibold">${formatCurrency(monthlyExpense)}</h2>
-                        <span class="text-xs text-app-mut">of ${formatCurrency(totalBudget)} budget</span>
+                        <h2 class="text-2xl font-semibold">${formatCurrency(thirtyDayExpense)}</h2>
+                        <span class="text-xs text-app-mut">spent</span>
                     </div>
                     <div class="w-full h-2 bg-app-bg rounded-full overflow-hidden mb-5">
                         <div class="h-full ${barColor} transition-all duration-300" style="width: ${pct}%"></div>
                     </div>
                     <div class="grid grid-cols-2 gap-3 pt-3 border-t border-app-border/60">
                         <div>
-                            <p class="text-[11px] text-app-mut">Month Income</p>
-                            <p class="text-sm font-semibold text-app-green mt-0.5">${formatCurrency(monthlyIncome)}</p>
+                            <p class="text-[11px] text-app-mut">Income (30d)</p>
+                            <p class="text-sm font-semibold text-app-green mt-0.5">${formatCurrency(thirtyDayIncome)}</p>
                         </div>
                         <div>
                             <p class="text-[11px] text-app-mut">Remaining Budget</p>
-                            <p class="text-sm font-semibold mt-0.5">${formatCurrency(Math.max(0, totalBudget - monthlyExpense))}</p>
+                            <p class="text-sm font-semibold mt-0.5">${formatCurrency(Math.max(0, totalBudget - thirtyDayExpense))}</p>
                         </div>
                     </div>
                 </div>
@@ -1675,17 +1765,17 @@
                     </div>
                     <div class="bg-app-card smoke-card border border-app-border rounded-2xl p-4">
                         <div class="flex items-center gap-1.5 mb-1">
-                            <i class="ph ph-hourglass text-xs text-app-mut"></i>
-                            <p class="text-[10px] text-app-mut uppercase tracking-wider">Days left</p>
+                            <i class="ph ph-receipt text-xs text-app-mut"></i>
+                            <p class="text-[10px] text-app-mut uppercase tracking-wider">Transactions</p>
                         </div>
-                        <p class="text-base font-semibold">${daysInMonth - daysElapsed}</p>
+                        <p class="text-base font-semibold">${txCount}</p>
                     </div>
                 </div>
 
                 <div class="bg-app-card smoke-card border border-app-border rounded-2xl p-5 mb-4">
                     <div class="flex items-center justify-between mb-3">
-                        <h3 class="text-xs font-medium text-app-mut uppercase tracking-wider">Settlements</h3>
-                        <span class="text-[10px] text-app-mut">${settlementCount} this month</span>
+                        <h3 class="text-xs font-medium text-app-mut uppercase tracking-wider">Settlements (30d)</h3>
+                        <span class="text-[10px] text-app-mut">${settlementCount} in window</span>
                     </div>
                     <div class="grid grid-cols-2 gap-3 mb-3">
                         <div>
@@ -1748,7 +1838,7 @@
                     </div>
                 </div>
 
-                <h3 class="text-xs font-medium text-app-mut uppercase tracking-wider mb-3 px-1">Category Breakdown</h3>
+                <h3 class="text-xs font-medium text-app-mut uppercase tracking-wider mb-3 px-1">Category Breakdown (30d)</h3>
                 <div class="pb-6">${catHTML}</div>
             `;
         }
@@ -1782,6 +1872,17 @@
                 </div>
 
                 <div class="flex flex-col gap-2.5 pb-8">
+                    <button type="button" onclick="switchView('transactions')" class="w-full bg-app-bg/90 border border-app-border rounded-2xl p-4 flex items-center justify-between press-effect">
+                        <div class="flex items-center gap-3.5">
+                            <div class="w-10 h-10 rounded-xl bg-app-card border border-app-border flex items-center justify-center"><i class="ph ph-list-dashes text-lg"></i></div>
+                            <div class="text-left">
+                                <p class="text-sm font-medium">All Transactions</p>
+                                <p class="text-xs text-app-mut">${state.transactions.length} recorded</p>
+                            </div>
+                        </div>
+                        <i class="ph ph-caret-right text-app-mut"></i>
+                    </button>
+
                     <button type="button" onclick="openSheet('accounts-manage-sheet')" class="w-full bg-app-bg/90 border border-app-border rounded-2xl p-4 flex items-center justify-between press-effect">
                         <div class="flex items-center gap-3.5">
                             <div class="w-10 h-10 rounded-xl bg-app-card border border-app-border flex items-center justify-center"><i class="ph ph-bank text-lg"></i></div>
@@ -3293,4 +3394,4 @@
         })();
     </script>
 </body>
-    </html> 
+    </html>
