@@ -49,6 +49,8 @@
     </style>
 </head>
 <body class="bg-app-bg text-app-text min-h-screen flex justify-center overflow-hidden">
+    <input type="file" id="import-file-input" accept=".json,.csv" onchange="handleImportFile(event)" class="hidden">
+    
     <div id="app-shell" class="relative w-full max-w-md h-[100dvh] bg-app-bg flex flex-col overflow-hidden">
 
         <!-- Auth Screen -->
@@ -657,7 +659,9 @@
                             if (state.userPhoto) {
                                 userAvatarHTML = '<img src="' + state.userPhoto + '" alt="Avatar" class="w-full h-full object-cover">';
                             }
+                            // Pull cloud data safely on auth state change (e.g. returning user)
                             await pullCloudData(user.uid);
+                            cloudReadyForWrites = true;
                             renderApp();
                         }
                     });
@@ -683,10 +687,10 @@
                         state.userName = data.userName;
                         localStorage.setItem('vyaya_username', state.userName);
                     }
-                    persistLocalOnly();
+                    persistLocalOnly(); // Sync pulled data to local storage
                 }
             } catch (e) { console.warn('Cloud pull warning:', e); }
-            cloudReadyForWrites = true;
+            // Let the caller decide when it's safe to write
         }
 
         async function pushCloudData() {
@@ -818,6 +822,183 @@
             else if (state.view === 'split') renderSplit();
             else if (state.view === 'analytics') renderAnalytics();
             else if (state.view === 'profile') renderProfile();
+        }
+
+        /* ============================================================
+           IMPORT / EXPORT (CSV tailored to exact user format)
+           ============================================================ */
+        function exportData() {
+            const data = {
+                transactions: state.transactions,
+                accounts: state.accounts,
+                budgets: state.budgets,
+                recurring: state.recurring,
+                debts: state.debts,
+                currency: state.currency,
+                appCategories: appCategories
+            };
+            const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `fintly-backup-${new Date().toISOString().split('T')[0]}.json`;
+            a.click();
+            URL.revokeObjectURL(url);
+            showToast('Backup downloaded!');
+        }
+
+        function triggerImport() {
+            document.getElementById('import-file-input').click();
+        }
+
+        function handleImportFile(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                const text = e.target.result;
+                if (file.name.endsWith('.json')) {
+                    processImportJSON(text);
+                } else if (file.name.endsWith('.csv')) {
+                    processImportCSV(text);
+                } else {
+                    showToast('Unsupported file. Please use .json or .csv');
+                }
+                event.target.value = '';
+            };
+            reader.readAsText(file);
+        }
+
+        function processImportJSON(text) {
+            try {
+                const data = JSON.parse(text);
+                if (!data.transactions && !data.accounts) throw new Error('Invalid file structure');
+                showCenterConfirm({
+                    title: 'Import Backup?',
+                    msg: 'This will REPLACE your current data with the backup file.',
+                    okText: 'Import',
+                    danger: true,
+                    onConfirm: () => {
+                        if (data.transactions) state.transactions = data.transactions;
+                        if (data.accounts) state.accounts = data.accounts;
+                        if (data.budgets) state.budgets = data.budgets;
+                        if (data.recurring) state.recurring = data.recurring;
+                        if (data.debts) state.debts = data.debts;
+                        if (data.currency) state.currency = data.currency;
+                        if (data.appCategories) appCategories = data.appCategories;
+                        saveState();
+                        showToast('Backup imported successfully!');
+                    }
+                });
+            } catch (err) {
+                showToast('Invalid JSON file: ' + err.message);
+            }
+        }
+
+        // Basic CSV parser that handles quoted fields
+        function parseCSVLine(line) {
+            const result = [];
+            let cur = '';
+            let inQuotes = false;
+            for (let i = 0; i < line.length; i++) {
+                const char = line[i];
+                if (char === '"') {
+                    inQuotes = !inQuotes;
+                } else if (char === ',' && !inQuotes) {
+                    result.push(cur);
+                    cur = '';
+                } else {
+                    cur += char;
+                }
+            }
+            result.push(cur);
+            return result;
+        }
+
+        function processImportCSV(text) {
+            const lines = text.split(/\r?\n/).filter(l => l.trim());
+            if (lines.length < 2) { showToast('CSV file is empty'); return; }
+            
+            const headers = parseCSVLine(lines[0]).map(h => h.trim().toLowerCase());
+            
+            // Find indices dynamically based on headers
+            const idxDate = headers.findIndex(h => h === 'date');
+            const idxType = headers.findIndex(h => h === 'type');
+            const idxDirection = headers.findIndex(h => h === 'direction');
+            const idxAmount = headers.findIndex(h => h === 'amount');
+            const idxCategory = headers.findIndex(h => h === 'category');
+            const idxDesc = headers.findIndex(h => h === 'description');
+            const idxAccount = headers.findIndex(h => h === 'account');
+            
+            if (idxDate === -1 || idxAmount === -1 || idxDesc === -1) {
+                showToast('CSV missing required columns (Date, Amount, Description)');
+                return;
+            }
+
+            const newTx = [];
+            const newAccounts = [...state.accounts];
+
+            for (let i = 1; i < lines.length; i++) {
+                const parts = parseCSVLine(lines[i]);
+                if (parts.length < Math.max(idxDate, idxAmount, idxDesc)) continue;
+
+                const rawDate = parts[idxDate] || '';
+                const rawType = parts[idxType] || '';
+                const rawDir = parts[idxDirection] || '';
+                const rawAmt = parts[idxAmount] || '';
+                const cat = parts[idxCategory] || 'Other';
+                const desc = parts[idxDesc] || '';
+                const accName = parts[idxAccount] || 'Imported Account';
+                
+                const amt = parseFloat(rawAmt);
+                if (isNaN(amt) || amt === 0) continue;
+
+                // Find or create account
+                let acc = newAccounts.find(a => (a.nickname || '').toLowerCase() === accName.toLowerCase() || (a.bankName || '').toLowerCase() === accName.toLowerCase());
+                if (!acc) {
+                    acc = { id: Date.now() + i, accountType: 'Savings Account', bankName: accName, nickname: accName, digits: '', balance: 0 };
+                    newAccounts.push(acc);
+                }
+
+                // Determine type based on Direction or Type
+                let type = 'expense';
+                if (rawDir.toLowerCase() === 'in' || rawType.toLowerCase() === 'income') type = 'income';
+                else if (rawType.toLowerCase().includes('adjustment') && rawDir.toLowerCase() === 'in') type = 'income';
+
+                const parsedDate = new Date(rawDate);
+                const isoDate = isNaN(parsedDate.getTime()) ? new Date().toISOString() : parsedDate.toISOString();
+
+                newTx.push({
+                    id: Date.now() + i + Math.random(),
+                    type: type,
+                    amount: amt,
+                    category: cat,
+                    note: desc,
+                    date: isoDate,
+                    accountId: acc.id,
+                    paymentMethod: 'Imported',
+                    accountSnapshot: accName,
+                    originalType: rawType
+                });
+            }
+
+            if (newTx.length === 0) { showToast('No valid transactions found in CSV'); return; }
+
+            showCenterConfirm({
+                title: 'Import CSV?',
+                msg: `Found ${newTx.length} transactions. This will REPLACE your current transactions and add new accounts if missing.`,
+                okText: 'Import',
+                danger: true,
+                onConfirm: () => {
+                    state.transactions = newTx;
+                    state.accounts = newAccounts;
+                    // Recalculate balances
+                    state.accounts.forEach(a => a.balance = 0);
+                    state.transactions.forEach(tx => applyTransactionToAccounts(tx, false));
+                    saveState();
+                    showToast(`Imported ${newTx.length} transactions!`);
+                }
+            });
         }
 
         /* ============================================================
@@ -1696,7 +1877,19 @@
                         </div>
                     </div>
 
-                    <button type="button" onclick="confirmClearData()" class="w-full bg-app-bg/90 border border-app-border rounded-2xl p-4 flex items-center justify-between press-effect">
+                    <!-- Data Management Group -->
+                    <div class="flex gap-2 mt-2">
+                        <button type="button" onclick="exportData()" class="flex-1 bg-app-bg/90 border border-app-border rounded-2xl p-3.5 flex items-center justify-center gap-2 press-effect">
+                            <i class="ph ph-download-simple text-lg text-app-mut"></i>
+                            <span class="text-xs font-medium">Backup</span>
+                        </button>
+                        <button type="button" onclick="triggerImport()" class="flex-1 bg-app-bg/90 border border-app-border rounded-2xl p-3.5 flex items-center justify-center gap-2 press-effect">
+                            <i class="ph ph-upload-simple text-lg text-app-mut"></i>
+                            <span class="text-xs font-medium">Import Data</span>
+                        </button>
+                    </div>
+
+                    <button type="button" onclick="confirmClearData()" class="w-full bg-app-bg/90 border border-app-border rounded-2xl p-4 flex items-center justify-between press-effect mt-2">
                         <div class="flex items-center gap-3.5">
                             <div class="w-10 h-10 rounded-xl bg-app-red/10 border border-app-red/20 flex items-center justify-center"><i class="ph ph-trash text-lg text-app-red"></i></div>
                             <div class="text-left">
@@ -2964,7 +3157,7 @@
         }
 
         /* ============================================================
-           GOOGLE SIGN-IN
+           GOOGLE SIGN-IN (Bulletproof Cloud Sync)
            ============================================================ */
         async function handleGoogleSignIn() {
             const btn = document.getElementById('google-signin-btn');
@@ -3000,11 +3193,14 @@
                     localStorage.setItem('fintly_auth_profile', JSON.stringify({ name: state.userName, email: state.userEmail, photo: state.userPhoto }));
                     hideAuthScreen();
                     persistLocalOnly();
-                    renderApp();
+                    
                     if (firebaseUser) {
                         await pullCloudData(firebaseUser.uid);
-                        cloudReadyForWrites = true;
-                        saveState();
+                        // Important: Only allow writes AFTER pulling the cloud data safely
+                        cloudReadyForWrites = true; 
+                        renderApp();
+                    } else {
+                        renderApp();
                     }
                 } else if (window.firebase && firebaseAuth) {
                     const provider = new window.firebase.auth.GoogleAuthProvider();
@@ -3017,9 +3213,10 @@
                     state.userPhoto = user.photoURL || '';
                     localStorage.removeItem('vyaya_logged_out');
                     hideAuthScreen();
+                    
                     await pullCloudData(user.uid);
                     cloudReadyForWrites = true;
-                    saveState();
+                    renderApp();
                 } else {
                     throw new Error('Firebase SDK is still loading. Check your internet connection and tap again.');
                 }
