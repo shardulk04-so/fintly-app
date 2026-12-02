@@ -140,6 +140,10 @@
                         <i class="ph ph-caret-right text-app-mut text-sm"></i>
                     </button>
                 </div>
+                <div id="counterparty-container" class="mb-4">
+                    <span id="counterparty-label" class="text-app-mut text-xs font-medium block mb-1.5">Paid To</span>
+                    <input id="tx-counterparty" type="text" placeholder="e.g. Amazon, Restaurant" class="w-full bg-app-bg border border-app-border rounded-2xl px-4 py-3 text-sm text-app-text outline-none">
+                </div>
                 <div id="split-container" class="hidden mb-4 bg-app-bg/70 border border-app-border rounded-2xl p-4">
                     <div class="flex items-center justify-between mb-3">
                         <span class="text-xs font-medium text-app-mut">Paid By</span>
@@ -311,7 +315,7 @@
                 <h2 class="text-lg font-semibold mb-4">Recurring Payments</h2>
                 <div class="bg-app-card smoke-card border border-app-border rounded-[24px] p-5 mb-6">
                     <h3 class="text-sm font-semibold mb-4">Add New Subscription</h3>
-                    <div class="flex flex-col gap-3 mb-4">
+                    <div class="flex flex-col gap-3 mband>
                         <div class="w-full">
                             <span class="text-[11px] font-medium text-app-mut block mb-1.5 px-1">Name</span>
                             <input id="rec-name" type="text" placeholder="e.g. Netflix, Rent" class="w-full bg-app-bg border border-app-border rounded-xl px-4 py-3 text-sm text-app-text outline-none">
@@ -479,8 +483,7 @@
                 <div class="grid grid-cols-7 text-center text-[10px] text-app-mut mb-2">
                     <span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span><span>Sun</span>
                 </div>
-                <div id="calendar-days" class="grid grid-cols-7 gap-y-1.5 mb-5"></div>
-                <button type="button" onclick="confirmCalendarDate()" class="w-full py-3.5 rounded-2xl bg-white text-[#101010] text-sm font-semibold press-effect">Select Date</button>
+                <div id="calendar-days" class="grid grid-cols-7 gap-y-1.5"></div>
             </div>
         </div>
 
@@ -659,7 +662,6 @@
                             if (state.userPhoto) {
                                 userAvatarHTML = '<img src="' + state.userPhoto + '" alt="Avatar" class="w-full h-full object-cover">';
                             }
-                            // Pull cloud data safely on auth state change (e.g. returning user)
                             await pullCloudData(user.uid);
                             cloudReadyForWrites = true;
                             renderApp();
@@ -687,10 +689,9 @@
                         state.userName = data.userName;
                         localStorage.setItem('vyaya_username', state.userName);
                     }
-                    persistLocalOnly(); // Sync pulled data to local storage
+                    persistLocalOnly();
                 }
             } catch (e) { console.warn('Cloud pull warning:', e); }
-            // Let the caller decide when it's safe to write
         }
 
         async function pushCloudData() {
@@ -825,7 +826,7 @@
         }
 
         /* ============================================================
-           IMPORT / EXPORT (CSV tailored to exact user format)
+           IMPORT / EXPORT
            ============================================================ */
         function exportData() {
             const data = {
@@ -895,7 +896,6 @@
             }
         }
 
-        // Basic CSV parser that handles quoted fields
         function parseCSVLine(line) {
             const result = [];
             let cur = '';
@@ -921,7 +921,6 @@
             
             const headers = parseCSVLine(lines[0]).map(h => h.trim().toLowerCase());
             
-            // Find indices dynamically based on headers
             const idxDate = headers.findIndex(h => h === 'date');
             const idxType = headers.findIndex(h => h === 'type');
             const idxDirection = headers.findIndex(h => h === 'direction');
@@ -953,14 +952,12 @@
                 const amt = parseFloat(rawAmt);
                 if (isNaN(amt) || amt === 0) continue;
 
-                // Find or create account
                 let acc = newAccounts.find(a => (a.nickname || '').toLowerCase() === accName.toLowerCase() || (a.bankName || '').toLowerCase() === accName.toLowerCase());
                 if (!acc) {
                     acc = { id: Date.now() + i, accountType: 'Savings Account', bankName: accName, nickname: accName, digits: '', balance: 0 };
                     newAccounts.push(acc);
                 }
 
-                // Determine type based on Direction or Type
                 let type = 'expense';
                 if (rawDir.toLowerCase() === 'in' || rawType.toLowerCase() === 'income') type = 'income';
                 else if (rawType.toLowerCase().includes('adjustment') && rawDir.toLowerCase() === 'in') type = 'income';
@@ -992,7 +989,6 @@
                 onConfirm: () => {
                     state.transactions = newTx;
                     state.accounts = newAccounts;
-                    // Recalculate balances
                     state.accounts.forEach(a => a.balance = 0);
                     state.transactions.forEach(tx => applyTransactionToAccounts(tx, false));
                     saveState();
@@ -1400,7 +1396,11 @@
             const txHTML = filteredTxs.length > 0 ? filteredTxs.map(tx => {
                 let sign = '-', color = 'text-app-text';
                 let title = tx.note || tx.category || 'Transaction';
-                let sub = (tx.category || tx.type) + ' • ' + formatDate(tx.date);
+                let sub;
+                if (tx.type === 'income' && tx.counterparty) sub = `From ${tx.counterparty} • ${tx.category || 'Income'}`;
+                else if (tx.type === 'expense' && tx.counterparty) sub = `To ${tx.counterparty} • ${tx.category || 'Expense'}`;
+                else sub = (tx.category || tx.type);
+                sub += ' • ' + formatDate(tx.date);
                 let clickFn = `editTransaction('${tx.id}')`;
                 if (tx.type === 'income') { sign = '+'; color = 'text-app-green'; }
                 else if (tx.type === 'split') {
@@ -1547,7 +1547,7 @@
         }
 
         /* ============================================================
-           VIEW 3: ANALYTICS (enhanced)
+           VIEW 3: ANALYTICS
            ============================================================ */
         function renderAnalytics() {
             header.innerHTML = `
@@ -1641,7 +1641,6 @@
             }).join('') : `<div class="text-center text-app-mut text-sm py-10 bg-app-bg/50 border border-app-border rounded-2xl">No expenses logged this month</div>`;
 
             mainContent.innerHTML = `
-                <!-- Budget card -->
                 <div class="bg-app-card smoke-card border border-app-border rounded-[28px] p-6 mt-3 mb-4">
                     <div class="flex justify-between items-center mb-1">
                         <span class="text-xs font-medium text-app-mut uppercase tracking-wider">${monthName}</span>
@@ -1666,7 +1665,6 @@
                     </div>
                 </div>
 
-                <!-- Quick stats: avg daily + days remaining -->
                 <div class="grid grid-cols-2 gap-3 mb-4">
                     <div class="bg-app-card smoke-card border border-app-border rounded-2xl p-4">
                         <div class="flex items-center gap-1.5 mb-1">
@@ -1684,7 +1682,6 @@
                     </div>
                 </div>
 
-                <!-- Settlements -->
                 <div class="bg-app-card smoke-card border border-app-border rounded-2xl p-5 mb-4">
                     <div class="flex items-center justify-between mb-3">
                         <h3 class="text-xs font-medium text-app-mut uppercase tracking-wider">Settlements</h3>
@@ -1708,7 +1705,6 @@
                     </div>
                 </div>
 
-                <!-- Debts summary -->
                 <div class="bg-app-card smoke-card border border-app-border rounded-2xl p-5 mb-4">
                     <div class="flex items-center justify-between mb-3">
                         <h3 class="text-xs font-medium text-app-mut uppercase tracking-wider">Debts</h3>
@@ -1732,7 +1728,6 @@
                     </div>
                 </div>
 
-                <!-- 6-Month Trend -->
                 <div class="bg-app-card smoke-card border border-app-border rounded-2xl p-5 mb-4">
                     <div class="flex items-center justify-between mb-3">
                         <h3 class="text-xs font-medium text-app-mut uppercase tracking-wider">6-Month Trend</h3>
@@ -1877,7 +1872,6 @@
                         </div>
                     </div>
 
-                    <!-- Data Management Group -->
                     <div class="flex gap-2 mt-2">
                         <button type="button" onclick="exportData()" class="flex-1 bg-app-bg/90 border border-app-border rounded-2xl p-3.5 flex items-center justify-center gap-2 press-effect">
                             <i class="ph ph-download-simple text-lg text-app-mut"></i>
@@ -1936,13 +1930,15 @@
             ensureBackSentinel();
 
             el.style.willChange = 'transform';
-            el.style.transform = 'translateY(0px)';
             el.style.transition = 'transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1)';
+            el.style.transform = 'translateY(100%)';
+            void el.offsetHeight;
+            el.style.transform = 'translateY(0px)';
+            el.classList.remove('translate-y-full');
 
             overlay.classList.remove('hidden');
             requestAnimationFrame(() => {
                 overlay.classList.remove('opacity-0');
-                el.classList.remove('translate-y-full');
             });
         }
 
@@ -1957,10 +1953,14 @@
             if (!el) return;
             const idx = openSheetsStack.indexOf(id);
             if (idx > -1) openSheetsStack.splice(idx, 1);
+
             el.style.willChange = 'transform';
-            el.style.transform = '';
+            el.style.transition = 'transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1)';
+            void el.offsetHeight;
+            el.style.transform = 'translateY(100%)';
             el.classList.add('translate-y-full');
             releaseLayer(el);
+
             if (openSheetsStack.length === 0) {
                 overlay.classList.add('opacity-0');
                 setTimeout(() => {
@@ -2051,6 +2051,7 @@
             state.draftTx = {
                 type: 'expense', amount: '',
                 category: (appCategories.expense[0] && appCategories.expense[0].name) || 'Food',
+                counterparty: '',
                 note: '', whoPaid: 'me', friendName: '',
                 splitPayer: 'Me', splitType: 'equal',
                 splits: [{ name: 'Me', amount: 0, included: true }],
@@ -2063,6 +2064,7 @@
             };
             document.getElementById('tx-amount').value = '';
             document.getElementById('tx-note').value = '';
+            document.getElementById('tx-counterparty').value = '';
             document.getElementById('tx-date-display').textContent = 'Today';
             setTxType('expense');
             openSheet('add-sheet');
@@ -2077,7 +2079,9 @@
             document.getElementById('delete-tx-btn').classList.remove('hidden');
             state.draftTx = {
                 type: tx.type || 'expense', amount: tx.amount,
-                category: tx.category || 'Food', note: tx.note || '',
+                category: tx.category || 'Food',
+                counterparty: tx.counterparty || '',
+                note: tx.note || '',
                 whoPaid: tx.whoPaid || 'me', friendName: tx.friendName || '',
                 splitPayer: tx.splitPayer || (tx.whoPaid === 'them' ? tx.friendName : 'Me'),
                 splitType: tx.splitType || 'equal',
@@ -2096,6 +2100,7 @@
             };
             document.getElementById('tx-amount').value = tx.amount;
             document.getElementById('tx-note').value = tx.note || '';
+            document.getElementById('tx-counterparty').value = tx.counterparty || '';
             document.getElementById('tx-date-display').textContent = formatDate(state.draftTx.date);
             setTxType(state.draftTx.type);
             openSheet('add-sheet');
@@ -2115,6 +2120,22 @@
             document.getElementById('transfer-container').classList.toggle('hidden', type !== 'transfer');
             document.getElementById('payment-method-section').classList.toggle('hidden', type === 'transfer');
             document.getElementById('tx-account-section').classList.toggle('hidden', type === 'transfer');
+
+            const cpContainer = document.getElementById('counterparty-container');
+            const cpLabel = document.getElementById('counterparty-label');
+            const cpInput = document.getElementById('tx-counterparty');
+            if (type === 'expense') {
+                cpContainer.classList.remove('hidden');
+                cpLabel.textContent = 'Paid To';
+                cpInput.placeholder = 'e.g. Amazon, Restaurant, Landlord';
+            } else if (type === 'income') {
+                cpContainer.classList.remove('hidden');
+                cpLabel.textContent = 'Received From';
+                cpInput.placeholder = 'e.g. Employer, Client, Friend';
+            } else {
+                cpContainer.classList.add('hidden');
+            }
+
             if (type !== 'transfer') {
                 const catList = appCategories[type] || appCategories.expense;
                 if (!catList.some(c => c.name === state.draftTx.category)) {
@@ -2364,6 +2385,7 @@
                 type,
                 amount: +amt.toFixed(2),
                 category: state.draftTx.category,
+                counterparty: (document.getElementById('tx-counterparty').value || '').trim(),
                 note: (document.getElementById('tx-note').value || '').trim(),
                 date: state.draftTx.date || new Date().toISOString(),
                 paymentMethod: state.draftTx.paymentMethod,
@@ -2935,15 +2957,17 @@
             const modal = document.getElementById('option-picker-modal');
             const overlay = document.getElementById('option-picker-overlay');
             modal.style.willChange = 'transform';
-            modal.style.transform = 'translateY(0px)';
             modal.style.transition = 'transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1)';
+            modal.style.transform = 'translateY(100%)';
+            void modal.offsetHeight;
+            modal.style.transform = 'translateY(0px)';
+            modal.classList.remove('translate-y-full');
             overlay.classList.remove('hidden');
             modal.classList.remove('hidden');
             modal.classList.add('flex');
             ensureBackSentinel();
             requestAnimationFrame(() => {
                 overlay.classList.remove('opacity-0');
-                modal.classList.remove('translate-y-full');
             });
         }
 
@@ -3021,13 +3045,17 @@
             const overlay = document.getElementById('option-picker-overlay');
             if (!modal || modal.classList.contains('hidden')) return;
             modal.style.willChange = 'transform';
-            overlay.classList.add('opacity-0');
+            modal.style.transition = 'transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1)';
+            void modal.offsetHeight;
+            modal.style.transform = 'translateY(100%)';
             modal.classList.add('translate-y-full');
+            overlay.classList.add('opacity-0');
             releaseLayer(modal);
             setTimeout(() => {
                 overlay.classList.add('hidden');
                 modal.classList.add('hidden');
                 modal.classList.remove('flex');
+                modal.style.transform = '';
                 maybeReleaseBackSentinel();
             }, 250);
         }
@@ -3044,13 +3072,15 @@
             const sheet = document.getElementById('calendar-sheet');
             const overlay = document.getElementById('calendar-overlay');
             sheet.style.willChange = 'transform';
-            sheet.style.transform = 'translateY(0px)';
             sheet.style.transition = 'transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1)';
+            sheet.style.transform = 'translateY(100%)';
+            void sheet.offsetHeight;
+            sheet.style.transform = 'translateY(0px)';
+            sheet.classList.remove('translate-y-full');
             overlay.classList.remove('hidden');
             ensureBackSentinel();
             requestAnimationFrame(() => {
                 overlay.classList.remove('opacity-0');
-                sheet.classList.remove('translate-y-full');
             });
         }
 
@@ -3072,24 +3102,29 @@
             for (let d = 1; d <= daysInMonth; d++) {
                 const dt = new Date(calendarState.year, calendarState.month, d, 12, 0, 0);
                 const isSel = dt.toDateString() === selectedStr;
-                cells += `<button type="button" onclick="calendarState.tempDate='${dt.toISOString()}';renderCalendarDays()" class="w-9 h-9 mx-auto rounded-full text-xs font-medium flex items-center justify-center ${isSel ? 'bg-white text-[#101010] font-semibold' : 'text-white hover:bg-[#202020]'}">${d}</button>`;
+                cells += `<button type="button" onclick="pickCalendarDate('${dt.toISOString()}')" class="w-9 h-9 mx-auto rounded-full text-xs font-medium flex items-center justify-center ${isSel ? 'bg-white text-[#101010] font-semibold' : 'text-white hover:bg-[#202020]'}">${d}</button>`;
             }
             document.getElementById('calendar-days').innerHTML = cells;
         }
 
-        function confirmCalendarDate() {
-            state.draftTx.date = calendarState.tempDate;
-            document.getElementById('tx-date-display').textContent = formatDate(state.draftTx.date);
+        function pickCalendarDate(iso) {
+            state.draftTx.date = iso;
+            calendarState.tempDate = iso;
+            const disp = document.getElementById('tx-date-display');
+            if (disp) disp.textContent = formatDate(iso);
             closeCalendarSheet();
         }
 
         function closeCalendarSheet() {
             const sheet = document.getElementById('calendar-sheet');
             const overlay = document.getElementById('calendar-overlay');
-            if (!sheet || sheet.classList.contains('translate-y-full')) return;
+            if (!sheet || !overlay || overlay.classList.contains('hidden')) return;
             sheet.style.willChange = 'transform';
-            overlay.classList.add('opacity-0');
+            sheet.style.transition = 'transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1)';
+            void sheet.offsetHeight;
+            sheet.style.transform = 'translateY(100%)';
             sheet.classList.add('translate-y-full');
+            overlay.classList.add('opacity-0');
             releaseLayer(sheet);
             setTimeout(() => {
                 overlay.classList.add('hidden');
@@ -3157,7 +3192,7 @@
         }
 
         /* ============================================================
-           GOOGLE SIGN-IN (Bulletproof Cloud Sync)
+           GOOGLE SIGN-IN
            ============================================================ */
         async function handleGoogleSignIn() {
             const btn = document.getElementById('google-signin-btn');
@@ -3196,7 +3231,6 @@
                     
                     if (firebaseUser) {
                         await pullCloudData(firebaseUser.uid);
-                        // Important: Only allow writes AFTER pulling the cloud data safely
                         cloudReadyForWrites = true; 
                         renderApp();
                     } else {
@@ -3259,4 +3293,4 @@
         })();
     </script>
 </body>
-</html>
+    </html> 
