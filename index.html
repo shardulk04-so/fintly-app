@@ -147,7 +147,7 @@
                 </div>
                 <div id="counterparty-container" class="mb-4">
                     <span id="counterparty-label" class="text-app-mut text-xs font-medium block mb-1.5">Paid To</span>
-                    <input id="tx-counterparty" type="text" placeholder="e.g. Amazon, Restaurant" class="w-full bg-app-bg border border-app-border rounded-2xl px-4 py-3 text-sm text-app-text outline-none">
+                    <input id="tx-counterparty" type="text" placeholder="e.g. Amazon, Swiggy, IRCTC" class="w-full bg-app-bg border border-app-border rounded-2xl px-4 py-3 text-sm text-app-text outline-none">
                 </div>
                 <div id="split-container" class="hidden mb-4 bg-app-bg/70 border border-app-border rounded-2xl p-4">
                     <div class="flex items-center justify-between mb-3">
@@ -554,7 +554,9 @@
             'ph-sparkle','ph-copy','ph-share-network','ph-download-simple','ph-x','ph-check-circle','ph-arrow-left',
             'ph-arrow-up-right','ph-arrow-down-left','ph-hourglass','ph-calendar-blank','ph-calendar','ph-calendar-check',
             'ph-pencil-simple','ph-sign-out','ph-trash','ph-fingerprint','ph-currency-circle-dollar','ph-sliders-horizontal',
-            'ph-upload-simple','ph-qr-code','ph-caret-left','ph-caret-right','ph-caret-down','ph-caret-up'
+            'ph-upload-simple','ph-qr-code','ph-caret-left','ph-caret-right','ph-caret-down','ph-caret-up',
+            'ph-stethoscope','ph-shield-check','ph-identification-card','ph-wifi-high','ph-chart-line-up','ph-cloud',
+            'ph-eye','ph-tooth','ph-glasses'
         ];
 
         const ACCOUNT_TYPES = [
@@ -614,86 +616,109 @@
             ]
         };
 
-        // ────────────────────────────────────────────────────────────
-        // SMART ICON & CATEGORY DETECTION
-        // Given a text (counterparty/note), matches keywords and picks
-        // a phosphor icon + best-guess category.
-        // ────────────────────────────────────────────────────────────
+        // ─────────────────────────────────────────────────────────
+        // SMART ICON + CATEGORY RULES (~200 keywords)
+        // Order matters — first match wins. Travel before Transportation
+        // before Health before Groceries before Shopping etc.
+        // ─────────────────────────────────────────────────────────
         const SMART_RULES = [
-            // Travel / Rail / Bus
-            { keywords: ['irctc','indian rail','railway','rail ticket','train ticket','redrail','vande bharat','rajdhani','shatabdi'], icon: 'ph-train', category: 'Transportation' },
-            { keywords: ['redbus','bus ticket','msrtc','ksrtc','apsrtc','volvo bus'], icon: 'ph-bus', category: 'Transportation' },
-            { keywords: ['uber','ola','rapido','namma yatri','auto ride','cab fare','taxi'], icon: 'ph-taxi', category: 'Transportation' },
-            { keywords: ['flight','air india','indigo','spicejet','vistara','akasa','airlines'], icon: 'ph-airplane', category: 'Travel' },
-            { keywords: ['petrol','diesel','fuel','indian oil','hp petrol','bharat petroleum','shell','cng'], icon: 'ph-gas-pump', category: 'Transportation' },
-            { keywords: ['scooter repair','bike repair','mechanic','servicing','puncture','car wash'], icon: 'ph-scooter', category: 'Transportation' },
-            { keywords: ['metro card','dmrc','bmrcl','metro recharge'], icon: 'ph-train', category: 'Transportation' },
+            // 1. TRAVEL — long distance / intercity
+            { keywords: ['irctc','indian rail','railway','rail ticket','train ticket','redrail','vande bharat','rajdhani','shatabdi','garib rath','duronto','tejas','indian railways'], icon: 'ph-train', category: 'Travel' },
+            { keywords: ['redbus','bus ticket','msrtc','ksrtc','apsrtc','volvo bus','sleeper bus','ac bus','upsrtc','tsrtc','gsrtc'], icon: 'ph-bus', category: 'Travel' },
+            { keywords: ['flight','air india','indigo airline','spicejet','vistara','akasa','airlines','go air','go first','emirates','qatar airways','lufthansa','plane ticket'], icon: 'ph-airplane', category: 'Travel' },
+            { keywords: ['makemytrip','goibibo','ixigo','yatra','cleartrip','easemytrip','via.com','trip.com','skyscanner'], icon: 'ph-airplane', category: 'Travel' },
+            { keywords: ['oyo','airbnb','booking.com','treebo','fab hotels','trivago','hotel booking','homestay','hostel stay'], icon: 'ph-bed', category: 'Travel' },
+            { keywords: ['passport','visa fee','embassy','immigration fee'], icon: 'ph-globe', category: 'Travel' },
+            { keywords: ['travel insurance','trip cancellation','trip insurance'], icon: 'ph-umbrella', category: 'Travel' },
 
-            // Groceries & dairy
-            { keywords: ['amul','dairy','milk','curd','paneer','butter','amul butter','mother dairy','heritage'], icon: 'ph-drop', category: 'Groceries' },
-            { keywords: ['zepto','blinkit','instamart','bigbasket','dmart','grofers','jiomart','reliance fresh','more supermarket','spencer'], icon: 'ph-shopping-cart', category: 'Groceries' },
-            { keywords: ['vegetables','sabzi','fruits','mandi','kirana','groceries','supermarket'], icon: 'ph-basket', category: 'Groceries' },
+            // 2. TRANSPORTATION — local / short
+            { keywords: ['uber','ola cab','rapido','namma yatri','auto ride','auto rickshaw','cab fare','taxi','ride','blusmart','indrive'], icon: 'ph-taxi', category: 'Transportation' },
+            { keywords: ['metro card','dmrc','bmrcl','metro recharge','ncmc','metro qr','metro ticket'], icon: 'ph-train', category: 'Transportation' },
+            { keywords: ['fastag','toll','toll plaza','parking','paid parking'], icon: 'ph-car', category: 'Transportation' },
+            { keywords: ['petrol','diesel','fuel','cng','indian oil','hp petrol','bharat petroleum','shell petrol','essar','nayara'], icon: 'ph-gas-pump', category: 'Transportation' },
+            { keywords: ['bike service','scooter repair','puncture','mechanic','garage','servicing','car wash','car service'], icon: 'ph-scooter', category: 'Transportation' },
+            { keywords: ['driving license','vehicle tax','rto fee'], icon: 'ph-identification-card', category: 'Transportation' },
 
-            // Shopping
-            { keywords: ['amazon','flipkart','myntra','meesho','ajio','nykaa','tata cliq','snapdeal','shopclues'], icon: 'ph-shopping-cart', category: 'Shopping' },
-            { keywords: ['zara','h&m','uniqlo','levis','puma','nike','adidas','decathlon','westside','pantaloons','max fashion'], icon: 'ph-t-shirt', category: 'Shopping' },
-            { keywords: ['ikea','pepperfry','urban ladder','furniture','mattress','home decor'], icon: 'ph-armchair', category: 'Shopping' },
-
-            // Food & restaurants
-            { keywords: ['swiggy','zomato','dominos','pizza hut','mcdonald','burger king','kfc','subway','eatsure','faasos'], icon: 'ph-fork-knife', category: 'Food' },
-            { keywords: ['starbucks','cafe coffee day','ccd','third wave','blue tokai','coffee','chai','tea shop'], icon: 'ph-coffee', category: 'Food' },
-            { keywords: ['restaurant','dhaba','hotel food','biryani','pizza','burger','noodles','lunch','dinner','breakfast'], icon: 'ph-fork-knife', category: 'Food' },
-            { keywords: ['bar','pub','beer','wine','liquor','whisky','cocktail'], icon: 'ph-wine', category: 'Entertainment' },
-
-            // Bills / utilities
-            { keywords: ['airtel','jio','vi ','vodafone','bsnl','recharge','prepaid','postpaid','mobile bill','sim'], icon: 'ph-device-mobile', category: 'Bills' },
-            { keywords: ['electricity','bescom','mseb','tneb','discom','power bill','tata power','adani electricity'], icon: 'ph-lightning', category: 'Bills' },
-            { keywords: ['water bill','municipal','gas bill','indane','hp gas','bharat gas','piped gas'], icon: 'ph-fire', category: 'Bills' },
-            { keywords: ['broadband','wifi','act fibernet','hathway','excitel','jiofiber','airtel xstream'], icon: 'ph-wifi-high', category: 'Bills' },
-            { keywords: ['dth','tata sky','dish tv','sun direct','tatasky'], icon: 'ph-television', category: 'Bills' },
-
-            // Subscriptions
-            { keywords: ['netflix','prime video','hotstar','disney','sonyliv','zee5','jiocinema','apple tv','aha'], icon: 'ph-television', category: 'Subscriptions' },
-            { keywords: ['spotify','gaana','wynk','jiosaavn','apple music','youtube premium','youtube music'], icon: 'ph-music-note', category: 'Subscriptions' },
-            { keywords: ['chatgpt','openai','claude','anthropic','gemini','notion','canva','figma','adobe','microsoft 365','google one'], icon: 'ph-sparkle', category: 'Subscriptions' },
-            { keywords: ['gym','cultfit','cult fit','fitness','yoga','zumba','crossfit'], icon: 'ph-barbell', category: 'Health' },
-
-            // Health
-            { keywords: ['hospital','clinic','doctor','dr ','dr.','apollo','fortis','max hospital','manipal','medanta','aiims','narayana'], icon: 'ph-first-aid', category: 'Health' },
-            { keywords: ['pharmacy','medical','medicine','tablet','chemist','apollo pharmacy','netmeds','pharmeasy','1mg'], icon: 'ph-pill', category: 'Health' },
-            { keywords: ['lab test','diagnostic','blood test','scan','x-ray','mri','pathology','thyrocare','dr lal'], icon: 'ph-heartbeat', category: 'Health' },
+            // 3. HEALTH
+            { keywords: ['hospital','emergency','urgent care','apollo hospital','fortis','max hospital','manipal','medanta','aiims','narayana','stethoscope'], icon: 'ph-stethoscope', category: 'Health' },
+            { keywords: ['doctor','dr ','dr.','physician','consultation','checkup'], icon: 'ph-heartbeat', category: 'Health' },
+            { keywords: ['pharmacy','medical','medicine','tablet','chemist','apollo pharmacy','netmeds','pharmeasy','1mg','medplus','wellness forever'], icon: 'ph-pill', category: 'Health' },
+            { keywords: ['lab test','diagnostic','blood test','scan','x-ray','mri','pathology','thyrocare','dr lal','metropolis'], icon: 'ph-heartbeat', category: 'Health' },
             { keywords: ['dentist','dental','tooth','orthodontist'], icon: 'ph-tooth', category: 'Health' },
-            { keywords: ['eye','optical','lenskart','spectacle','contact lens'], icon: 'ph-glasses', category: 'Health' },
+            { keywords: ['eye check','optical','lenskart','spectacle','contact lens'], icon: 'ph-glasses', category: 'Health' },
+            { keywords: ['gym','cultfit','cult fit','fitness','yoga','zumba','crossfit','gold gym','anytime fitness'], icon: 'ph-barbell', category: 'Health' },
 
-            // Insurance
-            { keywords: ['insurance','lic','policy','premium','term plan','health insurance','car insurance','bike insurance'], icon: 'ph-shield-check', category: 'Insurance' },
+            // 4. SUBSCRIPTIONS
+            { keywords: ['netflix','prime video','hotstar','disney+','sonyliv','zee5','jiocinema','apple tv','voot'], icon: 'ph-television', category: 'Subscriptions' },
+            { keywords: ['spotify','gaana','wynk','jiosaavn','apple music','youtube premium','youtube music','tidal'], icon: 'ph-music-note', category: 'Subscriptions' },
+            { keywords: ['chatgpt','openai','claude','anthropic','gemini advanced','copilot','microsoft copilot'], icon: 'ph-sparkle', category: 'Subscriptions' },
+            { keywords: ['notion','canva','figma','adobe','microsoft 365','google one','dropbox','icloud'], icon: 'ph-cloud', category: 'Subscriptions' },
 
-            // Education
-            { keywords: ['school fee','college fee','tuition','coaching','byju','unacademy','vedantu','physics wallah','coursera','udemy','upgrad'], icon: 'ph-graduation-cap', category: 'Education' },
-            { keywords: ['book','books','novel','stationery','exam fee'], icon: 'ph-book', category: 'Education' },
+            // 5. BILLS
+            { keywords: ['airtel','jio recharge','vi recharge','vodafone','bsnl','mobile recharge','prepaid','postpaid','mobile bill','sim card'], icon: 'ph-device-mobile', category: 'Bills' },
+            { keywords: ['electricity','bescom','mseb','tneb','discom','power bill','tata power','adani electricity','cesc','bspl'], icon: 'ph-lightning', category: 'Bills' },
+            { keywords: ['water bill','municipal','jal board','bwssb','water tax'], icon: 'ph-drop', category: 'Bills' },
+            { keywords: ['gas bill','indane','hp gas','bharat gas','piped gas','gas cylinder','lpg'], icon: 'ph-fire', category: 'Bills' },
+            { keywords: ['broadband','wifi bill','act fibernet','hathway','excitel','jiofiber','airtel xstream','you broadband'], icon: 'ph-wifi-high', category: 'Bills' },
+            { keywords: ['dth','tata sky','dish tv','sun direct','tatasky','videocon d2h'], icon: 'ph-television', category: 'Bills' },
 
-            // Rent
-            { keywords: ['rent','landlord','house rent','flat rent','pg rent','hostel fee','maintenance charges','society maintenance'], icon: 'ph-house-line', category: 'Rent' },
+            // 6. INSURANCE
+            { keywords: ['insurance','lic policy','policy premium','term plan','health insurance','car insurance','bike insurance','hdfc ergo','icici lombard','max bupa'], icon: 'ph-shield-check', category: 'Insurance' },
 
-            // Personal care
-            { keywords: ['salon','spa','haircut','beauty','parlour','parlor','barber','naturals','lakme','enrich','body craft'], icon: 'ph-scissors', category: 'Personal Care' },
+            // 7. GROCERIES
+            { keywords: ['amul','mother dairy','heritage dairy','dairy','milk','curd','paneer','butter','ghee','cheese','yogurt'], icon: 'ph-drop', category: 'Groceries' },
+            { keywords: ['zepto','blinkit','instamart','bigbasket','dmart','grofers','jiomart','reliance fresh','amazon fresh','amazon now','more supermarket','spencer','natures basket','dunzo'], icon: 'ph-shopping-cart', category: 'Groceries' },
+            { keywords: ['vegetables','sabzi','fruits','mandi','kirana','grocery','supermarket','local market'], icon: 'ph-basket', category: 'Groceries' },
+
+            // 8. FOOD
+            { keywords: ['swiggy','zomato','dominos','pizza hut','mcdonald','burger king','kfc','subway','eatsure','faasos','behrouz biryani','box8','freshmenu'], icon: 'ph-fork-knife', category: 'Food' },
+            { keywords: ['starbucks','ccd','cafe coffee day','third wave','blue tokai','coffee','chai point','tea shop'], icon: 'ph-coffee', category: 'Food' },
+            { keywords: ['restaurant','dhaba','hotel food','biryani','pizza','burger','noodles','lunch','dinner','breakfast','snacks','tiffin','thali','barbeque','bbq','dining'], icon: 'ph-fork-knife', category: 'Food' },
+
+            // 9. SHOPPING
+            { keywords: ['amazon','flipkart','myntra','meesho','ajio','nykaa fashion','tata cliq','snapdeal','shopclues','limeroad'], icon: 'ph-shopping-cart', category: 'Shopping' },
+            { keywords: ['zara','h&m','uniqlo','levis','puma','nike','adidas','decathlon','westside','pantaloons','max fashion','reliance trends','lifestyle store'], icon: 'ph-t-shirt', category: 'Shopping' },
+            { keywords: ['ikea','pepperfry','urban ladder','furniture','mattress','home decor','wakefit'], icon: 'ph-armchair', category: 'Shopping' },
+
+            // 10. EDUCATION
+            { keywords: ['school fee','college fee','tuition','coaching','byju','unacademy','vedantu','physics wallah','coursera','udemy','upgrad','khan academy'], icon: 'ph-graduation-cap', category: 'Education' },
+            { keywords: ['book','books','novel','stationery','exam fee','entrance fee'], icon: 'ph-book', category: 'Education' },
+
+            // 11. RENT
+            { keywords: ['rent payment','landlord','house rent','flat rent','pg rent','hostel fee','maintenance charges','society maintenance'], icon: 'ph-house-line', category: 'Rent' },
+
+            // 12. PERSONAL CARE
+            { keywords: ['salon','spa','haircut','beauty parlour','parlour','parlor','barber','naturals','lakme','enrich','body craft','urban company'], icon: 'ph-scissors', category: 'Personal Care' },
             { keywords: ['nykaa cosmetics','sephora','makeup','perfume','deodorant','skincare'], icon: 'ph-sparkle', category: 'Personal Care' },
 
-            // Entertainment
-            { keywords: ['bookmyshow','pvr','inox','cinema','movie','theatre','concert','ticketmaster','paytm insider','zee5'], icon: 'ph-ticket', category: 'Entertainment' },
-            { keywords: ['steam','playstation','xbox','nintendo','game','gaming','epic games','valorant','bgmi'], icon: 'ph-game-controller', category: 'Entertainment' },
+            // 13. ENTERTAINMENT
+            { keywords: ['bookmyshow','pvr','inox','cinema','movie ticket','theatre','concert','ticketmaster','paytm insider'], icon: 'ph-ticket', category: 'Entertainment' },
+            { keywords: ['steam game','playstation','xbox','nintendo','game pass','gaming','epic games','valorant','bgmi','psn'], icon: 'ph-game-controller', category: 'Entertainment' },
 
-            // Family
-            { keywords: ['gift','present','birthday','anniversary','wedding gift','family function','puja','festival'], icon: 'ph-gift', category: 'Family' },
+            // 14. FAMILY
+            { keywords: ['gift','present','birthday gift','anniversary','wedding gift','family function','puja','festival expense','diwali','holi'], icon: 'ph-gift', category: 'Family' },
 
-            // Income detection
-            { keywords: ['salary','payroll','monthly salary','employer','company paid','stipend'], icon: 'ph-briefcase', category: 'Salary' },
-            { keywords: ['freelance','client payment','invoice','consulting','gig'], icon: 'ph-laptop', category: 'Freelance' },
+            // 15. INCOME
+            { keywords: ['salary','payroll','monthly salary','employer','company paid','stipend','appraisal','hike'], icon: 'ph-briefcase', category: 'Salary' },
+            { keywords: ['freelance','client payment','invoice','consulting','gig','upwork','fiverr'], icon: 'ph-laptop', category: 'Freelance' },
             { keywords: ['refund','cashback','return','reversal'], icon: 'ph-arrow-u-up-left', category: 'Refund' },
-            { keywords: ['interest','savings interest','fd interest'], icon: 'ph-chart-line-up', category: 'Interest' },
-            { keywords: ['dividend','mutual fund','stock','investment gain','sip return'], icon: 'ph-chart-bar', category: 'Investment' },
-            { keywords: ['settlement','settled','split settled'], icon: 'ph-handshake', category: 'Settlement' }
+            { keywords: ['interest earned','savings interest','fd interest','rd interest','interest credit'], icon: 'ph-chart-line-up', category: 'Interest' },
+            { keywords: ['dividend','mutual fund','stock gain','investment gain','sip return','zerodha','groww','upstox'], icon: 'ph-chart-bar', category: 'Investment' },
+            { keywords: ['settlement received','split settled'], icon: 'ph-handshake', category: 'Settlement' },
+            { keywords: ['pocket money','allowance','monthly allowance'], icon: 'ph-hand-coins', category: 'Monthly Allowance' }
         ];
+
+        function findSmartRule(text) {
+            if (!text) return null;
+            const lower = text.toLowerCase().trim();
+            if (!lower) return null;
+            for (const rule of SMART_RULES) {
+                for (const kw of rule.keywords) {
+                    if (lower.includes(kw)) return rule;
+                }
+            }
+            return null;
+        }
 
         const DEFAULT_AVATAR_SVG = '<i class="ph ph-user text-xl text-app-text"></i>';
         let userAvatarHTML = DEFAULT_AVATAR_SVG;
@@ -760,7 +785,6 @@
 
             ['expense', 'income', 'split'].forEach(type => {
                 const existing = appCategories[type] || [];
-                // Rename legacy "Other" to type-specific "Other Expense/Income"
                 existing.forEach(c => {
                     if (c.name === 'Other') {
                         if (type === 'expense') c.name = 'Other Expense';
@@ -772,13 +796,11 @@
                 appCategories[type] = [...existing, ...toAdd];
             });
 
-            // Migrate transactions using "Other"
             state.transactions.forEach(tx => {
                 if (tx.category === 'Other' && tx.type === 'expense') tx.category = 'Other Expense';
                 else if (tx.category === 'Other' && tx.type === 'income') tx.category = 'Other Income';
             });
 
-            // Migrate budgets keyed by "Other"
             if (state.budgets && state.budgets.categories && state.budgets.categories['Other'] != null) {
                 state.budgets.categories['Other Expense'] = state.budgets.categories['Other'];
                 delete state.budgets.categories['Other'];
@@ -786,6 +808,26 @@
 
             localStorage.setItem('fintly_cat_version', String(MIGRATION_VERSION));
             persistLocalOnly();
+        }
+
+        // Retroactively add merchant icons to old transactions.
+        // NEVER touches categories — only fills in missing customIcon fields.
+        // Idempotent — safe to run every boot.
+        function migrateIcons() {
+            let changed = false;
+            state.transactions.forEach(tx => {
+                if (tx.isWriteOff) return;
+                if (tx.type === 'transfer' || tx.type === 'settlement') return;
+                if (tx.customIcon) return;
+                const text = ((tx.counterparty || '') + ' ' + (tx.note || '')).trim();
+                if (!text) return;
+                const match = findSmartRule(text);
+                if (match) {
+                    tx.customIcon = match.icon;
+                    changed = true;
+                }
+            });
+            if (changed) persistLocalOnly();
         }
 
         function initFirebaseSDK() {
@@ -832,6 +874,7 @@
                         localStorage.setItem('vyaya_username', state.userName);
                     }
                     migrateCategories();
+                    migrateIcons();
                     persistLocalOnly();
                 }
             } catch (e) { console.warn('Cloud pull warning:', e); }
@@ -977,7 +1020,7 @@
         }
 
         /* ============================================================
-           IMPORT / EXPORT (reliable on mobile)
+           IMPORT / EXPORT
            ============================================================ */
         function exportData() {
             const data = {
@@ -1117,6 +1160,7 @@
                         if (data.currency) state.currency = data.currency;
                         if (data.appCategories) appCategories = data.appCategories;
                         migrateCategories();
+                        migrateIcons();
                         saveState();
                         showToast('Backup imported successfully!');
                     }
@@ -1156,11 +1200,17 @@
             const idxDirection = headers.findIndex(h => h === 'direction');
             const idxAmount = headers.findIndex(h => h === 'amount');
             const idxCategory = headers.findIndex(h => h === 'category');
-            const idxDesc = headers.findIndex(h => h === 'description');
             const idxAccount = headers.findIndex(h => h === 'account');
             
-            if (idxDate === -1 || idxAmount === -1 || idxDesc === -1) {
-                showToast('CSV missing required columns (Date, Amount, Description)');
+            // Counterparty detection — explicit "Paid To" style columns
+            const counterpartyHeaders = ['paid to','paidto','payee','merchant','vendor','received from','receivedfrom','sender','beneficiary','beneficiary name','recipient'];
+            const noteHeaders = ['note','notes','description','desc','narration','remarks','memo','details'];
+
+            const idxCounterparty = headers.findIndex(h => counterpartyHeaders.includes(h));
+            const idxNote = headers.findIndex(h => noteHeaders.includes(h));
+            
+            if (idxDate === -1 || idxAmount === -1 || (idxCounterparty === -1 && idxNote === -1)) {
+                showToast('CSV missing required columns (Date, Amount, Description/Paid To)');
                 return;
             }
 
@@ -1169,18 +1219,28 @@
 
             for (let i = 1; i < lines.length; i++) {
                 const parts = parseCSVLine(lines[i]);
-                if (parts.length < Math.max(idxDate, idxAmount, idxDesc)) continue;
+                if (parts.length < Math.max(idxDate, idxAmount)) continue;
 
                 const rawDate = parts[idxDate] || '';
-                const rawType = parts[idxType] || '';
-                const rawDir = parts[idxDirection] || '';
+                const rawType = idxType >= 0 ? (parts[idxType] || '') : '';
+                const rawDir = idxDirection >= 0 ? (parts[idxDirection] || '') : '';
                 const rawAmt = parts[idxAmount] || '';
-                const cat = parts[idxCategory] || 'Other Expense';
-                const desc = parts[idxDesc] || '';
-                const accName = parts[idxAccount] || 'Imported Account';
+                const rawCat = idxCategory >= 0 ? (parts[idxCategory] || '') : '';
+                const accName = idxAccount >= 0 ? (parts[idxAccount] || 'Imported Account') : 'Imported Account';
                 
                 const amt = parseFloat(rawAmt);
                 if (isNaN(amt) || amt === 0) continue;
+
+                // Counterparty / note mapping
+                const rawCounterparty = idxCounterparty >= 0 ? (parts[idxCounterparty] || '').trim() : '';
+                const rawNote = idxNote >= 0 ? (parts[idxNote] || '').trim() : '';
+                let counterparty = rawCounterparty;
+                let note = rawNote;
+                // If CSV has only "Description" (no explicit Paid To), treat it as counterparty
+                if (!counterparty && note) {
+                    counterparty = note;
+                    note = '';
+                }
 
                 let acc = newAccounts.find(a => (a.nickname || '').toLowerCase() === accName.toLowerCase() || (a.bankName || '').toLowerCase() === accName.toLowerCase());
                 if (!acc) {
@@ -1195,12 +1255,28 @@
                 const parsedDate = new Date(rawDate);
                 const isoDate = isNaN(parsedDate.getTime()) ? new Date().toISOString() : parsedDate.toISOString();
 
+                // Smart detect icon + optionally fill category
+                const smartText = (counterparty + ' ' + note).trim();
+                const match = findSmartRule(smartText);
+                const customIcon = match ? match.icon : '';
+                let category = rawCat || (type === 'income' ? 'Other Income' : 'Other Expense');
+                if (match && match.category) {
+                    const isGeneric = !rawCat || rawCat === 'Other' || rawCat === 'Other Expense' || rawCat === 'Other Income';
+                    if (isGeneric) {
+                        const catList = appCategories[type] || appCategories.expense;
+                        const found = catList.find(c => c.name.toLowerCase() === match.category.toLowerCase());
+                        if (found) category = found.name;
+                    }
+                }
+
                 newTx.push({
                     id: Date.now() + i + Math.random(),
                     type: type,
                     amount: amt,
-                    category: cat,
-                    note: desc,
+                    category: category,
+                    counterparty: counterparty,
+                    customIcon: customIcon,
+                    note: note,
                     date: isoDate,
                     accountId: acc.id,
                     paymentMethod: 'Imported',
@@ -1549,11 +1625,14 @@
             state.recurring.forEach(r => {
                 const due = new Date(r.nextDue);
                 if (due <= now) {
+                    const match = findSmartRule(r.name || '');
                     const tx = {
                         id: Date.now() + Math.floor(Math.random() * 1000),
                         type: 'expense',
                         amount: parseFloat(r.amount) || 0,
                         category: r.category || 'Subscriptions',
+                        counterparty: r.name || '',
+                        customIcon: match ? match.icon : '',
                         note: r.name + ' (Auto)',
                         date: now.toISOString(),
                         paymentMethod: 'UPI',
@@ -1580,22 +1659,73 @@
             return (Number(b.id) || 0) - (Number(a.id) || 0);
         }
 
+        // The main transaction card. Paid To / Received From is now
+        // the headline; note is secondary; category icon uses the
+        // merchant-specific customIcon when available.
         function renderTransactionCard(tx) {
             let sign = '-', color = 'text-app-text';
-            let title = tx.note || tx.category || 'Transaction';
-            let sub;
-            if (tx.type === 'income' && tx.counterparty) sub = `From ${tx.counterparty} • ${tx.category || 'Income'}`;
-            else if (tx.type === 'expense' && tx.counterparty) sub = `To ${tx.counterparty} • ${tx.category || 'Expense'}`;
-            else sub = (tx.category || tx.type);
-            sub += ' • ' + formatDate(tx.date);
+            let title = '';
+            let sub = '';
             let clickFn = `editTransaction('${tx.id}')`;
-            if (tx.type === 'income') { sign = '+'; color = 'text-app-green'; }
-            else if (tx.type === 'split') {
+
+            if (tx.type === 'income') {
+                sign = '+'; color = 'text-app-green';
+                if (tx.counterparty) {
+                    title = tx.counterparty;
+                    const parts = [];
+                    if (tx.note) parts.push(tx.note);
+                    parts.push(tx.category || 'Income');
+                    parts.push(formatDate(tx.date));
+                    sub = parts.join(' • ');
+                } else if (tx.note) {
+                    title = tx.note;
+                    sub = (tx.category || 'Income') + ' • ' + formatDate(tx.date);
+                } else {
+                    title = tx.category || 'Income';
+                    sub = formatDate(tx.date);
+                }
+            } else if (tx.type === 'expense') {
+                sign = '-'; color = 'text-app-text';
+                if (tx.counterparty) {
+                    title = tx.counterparty;
+                    const parts = [];
+                    if (tx.note) parts.push(tx.note);
+                    parts.push(tx.category || 'Expense');
+                    parts.push(formatDate(tx.date));
+                    sub = parts.join(' • ');
+                } else if (tx.note) {
+                    title = tx.note;
+                    sub = (tx.category || 'Expense') + ' • ' + formatDate(tx.date);
+                } else {
+                    title = tx.category || 'Expense';
+                    sub = formatDate(tx.date);
+                }
+            } else if (tx.type === 'split') {
                 sign = tx.splitPayer === 'Me' ? '+' : '-';
                 color = tx.splitPayer === 'Me' ? 'text-app-green' : 'text-app-red';
-                title = tx.note || ('Split: ' + (tx.friendName || 'Group'));
+                const withWho = tx.friendName || 'Group';
+                if (tx.counterparty) {
+                    title = tx.counterparty;
+                    const parts = [];
+                    if (tx.note) parts.push(tx.note);
+                    if (tx.friendName) parts.push('with ' + tx.friendName);
+                    parts.push(tx.category || 'Split');
+                    parts.push(formatDate(tx.date));
+                    sub = parts.join(' • ');
+                } else if (tx.note) {
+                    title = tx.note;
+                    const parts = [];
+                    if (tx.friendName) parts.push('with ' + tx.friendName);
+                    parts.push(tx.category || 'Split');
+                    parts.push(formatDate(tx.date));
+                    sub = parts.join(' • ');
+                } else {
+                    title = withWho;
+                    sub = 'Paid by ' + (tx.splitPayer || 'Me') + ' • ' + (tx.category || 'Split') + ' • ' + formatDate(tx.date);
+                }
             } else if (tx.type === 'transfer') {
-                sign = ''; title = 'Transfer';
+                sign = '';
+                title = 'Transfer';
                 sub = (tx.fromAccountSnapshot || 'Account') + ' → ' + (tx.toAccountSnapshot || 'Account');
             } else if (tx.type === 'settlement') {
                 sign = tx.whoPaid === 'them' ? '+' : '-';
@@ -1603,6 +1733,7 @@
                 title = (tx.isWriteOff ? 'Write-off • ' : 'Settlement • ') + (tx.friendName || '');
                 clickFn = tx.isWriteOff ? '' : `editTransaction('${tx.id}')`;
             }
+
             return `
                 <div ${clickFn ? `onclick="${clickFn}"` : ''} class="tx-row flex items-center justify-between p-4 bg-app-bg/90 border border-app-border rounded-2xl mb-2.5 ${clickFn ? 'hover:bg-app-card transition-colors cursor-pointer' : ''}">
                     <div class="flex items-center gap-3.5 min-w-0">
@@ -1722,7 +1853,7 @@
         }
 
         /* ============================================================
-           VIEW 1.5: ALL TRANSACTIONS (full page)
+           VIEW 1.5: ALL TRANSACTIONS
            ============================================================ */
         function renderTransactions() {
             header.innerHTML = `
@@ -1777,7 +1908,7 @@
         }
 
         /* ============================================================
-           VIEW 1.6: CATEGORY DETAIL (drill-down)
+           VIEW 1.6: CATEGORY DETAIL (drill-down for expense & income)
            ============================================================ */
         function openCategoryDetail(category, type, icon) {
             state.categoryDetail = { category, type, icon: icon || getCategoryIcon(category, type) };
@@ -1792,6 +1923,7 @@
 
         function renderCategoryDetail() {
             const { category, type, icon } = state.categoryDetail;
+            const isIncome = type === 'income';
 
             header.innerHTML = `
                 <div class="flex items-center gap-3">
@@ -1800,11 +1932,12 @@
                     </button>
                     <div class="flex items-center gap-2 min-w-0">
                         <div class="w-7 h-7 rounded-lg bg-app-card border border-app-border flex items-center justify-center shrink-0">
-                            ${renderIconMarkup(icon, 'text-sm text-app-text')}
+                            ${renderIconMarkup(icon, 'text-sm ' + (isIncome ? 'text-app-green' : 'text-app-text'))}
                         </div>
                         <h1 class="text-base font-semibold truncate">${category}</h1>
                     </div>
                 </div>
+                <span class="text-[10px] text-app-mut uppercase">${isIncome ? 'Income' : 'Expense'}</span>
             `;
 
             const now = new Date();
@@ -1849,12 +1982,14 @@
                 </div>
             `).join('') : `<div class="text-center text-app-mut text-sm py-10 bg-app-card/40 border border-app-border rounded-2xl">No transactions in this category${state.categoryDetailRange === 'month' ? ' this month' : ''}.</div>`;
 
+            const totalColor = isIncome ? 'text-app-green' : 'text-app-text';
+
             mainContent.innerHTML = `
                 <div class="bg-app-card smoke-card border border-app-border rounded-2xl p-5 mt-3 mb-4">
                     <div class="grid grid-cols-3 gap-2">
                         <div>
                             <p class="text-[10px] text-app-mut uppercase tracking-wider">Total</p>
-                            <p class="text-base font-semibold text-app-text mt-1">${formatCurrency(total)}</p>
+                            <p class="text-base font-semibold ${totalColor} mt-1">${formatCurrency(total)}</p>
                         </div>
                         <div>
                             <p class="text-[10px] text-app-mut uppercase tracking-wider">Count</p>
@@ -1867,7 +2002,7 @@
                     </div>
                     <div class="pt-3 mt-3 border-t border-app-border/60 flex items-center justify-between">
                         <p class="text-[11px] text-app-mut">This month</p>
-                        <p class="text-sm font-semibold text-app-text">${formatCurrency(monthTotal)}</p>
+                        <p class="text-sm font-semibold ${totalColor}">${formatCurrency(monthTotal)}</p>
                     </div>
                 </div>
                 <div class="flex gap-1.5 bg-app-bg p-1 rounded-xl mb-4">
@@ -1914,25 +2049,37 @@
             const splitTxs = state.transactions.filter(tx => tx.type === 'split' || tx.type === 'settlement').sort((a, b) => new Date(b.date) - new Date(a.date));
             const txHTML = splitTxs.length > 0 ? splitTxs.map(tx => {
                 let amtColor = 'text-app-text', sign = '';
-                let label = tx.friendName || 'Group Split', sub = '';
+                let title = '', sub = '';
                 if (tx.type === 'split') {
-                    if (tx.splits) {
-                        const others = tx.splits.filter(s => s.name !== 'Me').map(s => s.name);
-                        label = tx.friendName || (others.length ? others.join(', ') : 'Group Split');
-                        amtColor = tx.splitPayer === 'Me' ? 'text-app-green' : 'text-app-red';
-                        sign = tx.splitPayer === 'Me' ? '+' : '-';
-                        sub = `Paid by ${tx.splitPayer} • ${tx.category || 'Split'}`;
+                    amtColor = tx.splitPayer === 'Me' ? 'text-app-green' : 'text-app-red';
+                    sign = tx.splitPayer === 'Me' ? '+' : '-';
+                    const withWho = tx.friendName || 'Group';
+                    if (tx.counterparty) {
+                        title = tx.counterparty;
+                        const parts = [];
+                        if (tx.note) parts.push(tx.note);
+                        if (tx.friendName) parts.push('with ' + tx.friendName);
+                        parts.push(tx.category || 'Split');
+                        parts.push(formatDate(tx.date));
+                        sub = parts.join(' • ');
+                    } else if (tx.note) {
+                        title = tx.note;
+                        const parts = [];
+                        if (tx.friendName) parts.push('with ' + tx.friendName);
+                        parts.push(tx.category || 'Split');
+                        parts.push(formatDate(tx.date));
+                        sub = parts.join(' • ');
                     } else {
-                        amtColor = tx.whoPaid === 'me' ? 'text-app-green' : 'text-app-red';
-                        sign = tx.whoPaid === 'me' ? '+' : '-';
-                        sub = `Paid by ${tx.whoPaid === 'me' ? 'Me' : label} • ${tx.category || 'Split'}`;
+                        title = withWho;
+                        sub = 'Paid by ' + (tx.splitPayer || 'Me') + ' • ' + (tx.category || 'Split') + ' • ' + formatDate(tx.date);
                     }
                 } else {
                     amtColor = tx.whoPaid === 'them' ? 'text-app-green' : 'text-app-red';
                     sign = tx.whoPaid === 'them' ? '+' : '-';
+                    title = (tx.isWriteOff ? 'Write-off • ' : 'Settlement • ') + (tx.friendName || '');
                     sub = tx.whoPaid === 'me' ? 'You paid them' : 'They paid you';
                 }
-                if (tx.isWriteOff) { label = "Write-off • " + tx.friendName; sub = "Balance forgiven"; }
+                if (tx.isWriteOff) { title = "Write-off • " + tx.friendName; sub = "Balance forgiven"; }
                 const clickFn = tx.isWriteOff ? '' : (tx.type === 'settlement' ? `editSettlement('${tx.id}')` : `editTransaction('${tx.id}')`);
                 return `
                     <div ${clickFn ? `onclick="${clickFn}"` : ''} class="tx-row flex items-center justify-between p-4 bg-app-bg/90 border border-app-border rounded-2xl mb-3 ${clickFn ? 'hover:bg-app-card transition-colors cursor-pointer' : ''}">
@@ -1941,8 +2088,8 @@
                                 ${renderIconMarkup(getTransactionIcon(tx), 'text-xl ' + amtColor)}
                             </div>
                             <div class="min-w-0">
-                                <h4 class="font-medium text-sm text-app-text truncate">${label}</h4>
-                                <p class="text-xs text-app-mut mt-0.5 truncate">${sub} • ${formatDate(tx.date)}</p>
+                                <h4 class="font-medium text-sm text-app-text truncate">${title}</h4>
+                                <p class="text-xs text-app-mut mt-0.5 truncate">${sub}</p>
                             </div>
                         </div>
                         <span class="font-semibold text-sm ${amtColor} shrink-0 ml-2">${sign}${formatCurrency(tx.amount)}</span>
@@ -1969,7 +2116,6 @@
         let currentTrendMode = 'week';
 
         function getTrendMode() {
-            // How many days of history do we have?
             if (state.transactions.length === 0) return 'week';
             let earliest = Infinity;
             state.transactions.forEach(tx => {
@@ -1978,9 +2124,9 @@
             });
             if (earliest === Infinity) return 'week';
             const days = Math.ceil((Date.now() - earliest) / (1000 * 60 * 60 * 24));
-            if (days < 21) return 'week';       // First few weeks → 7-day
-            if (days < 90) return 'weeks';      // 3 weeks to 3 months → 6 weeks
-            return 'months';                     // Permanent → 6 months
+            if (days < 21) return 'week';
+            if (days < 90) return 'weeks';
+            return 'months';
         }
 
         function buildTrendBuckets(mode) {
@@ -2032,7 +2178,6 @@
                 }
             }
 
-            // Fill in totals
             state.transactions.forEach(tx => {
                 if (tx.isWriteOff) return;
                 const d = new Date(tx.date).getTime();
@@ -2063,7 +2208,6 @@
             const title = document.getElementById('trend-stats-title');
             if (!panel || !body) return;
 
-            // Breakdown by category for this bucket
             const catMap = {};
             state.transactions.forEach(tx => {
                 if (tx.isWriteOff) return;
@@ -2110,7 +2254,7 @@
         }
 
         /* ============================================================
-           VIEW 3: ANALYTICS (30-day window + adaptive trend + drill-down)
+           VIEW 3: ANALYTICS
            ============================================================ */
         function renderAnalytics() {
             header.innerHTML = `
@@ -2129,14 +2273,18 @@
             let settledIn = 0, settledOut = 0, settlementCount = 0;
             let txCount = 0;
             const catTotals = {};
+            const incomeCatTotals = {};
 
             state.transactions.forEach(tx => {
                 const d = new Date(tx.date);
                 if (isNaN(d.getTime()) || d < thirtyDaysAgo || d > todayEnd) return;
                 if (!tx.isWriteOff) txCount++;
                 const amt = parseFloat(tx.amount) || 0;
-                if (tx.type === 'income') thirtyDayIncome += amt;
-                else if (tx.type === 'expense') {
+                if (tx.type === 'income') {
+                    thirtyDayIncome += amt;
+                    const cat = tx.category || 'Other Income';
+                    incomeCatTotals[cat] = (incomeCatTotals[cat] || 0) + amt;
+                } else if (tx.type === 'expense') {
                     thirtyDayExpense += amt;
                     const cat = tx.category || 'Other Expense';
                     catTotals[cat] = (catTotals[cat] || 0) + amt;
@@ -2160,7 +2308,6 @@
             const avgDaily = thirtyDayExpense / 30;
             const debtTotals = getDebtTotals();
 
-            // Adaptive trend
             currentTrendMode = getTrendMode();
             currentTrendBuckets = buildTrendBuckets(currentTrendMode);
             const maxTrend = Math.max(...currentTrendBuckets.map(b => b.amount), 1);
@@ -2168,7 +2315,7 @@
                              : currentTrendMode === 'weeks' ? 'Last 6 Weeks'
                              : 'Last 6 Months';
 
-            // Category list, clickable
+            // ─── EXPENSE CATEGORY LIST ───
             const sortedCats = Object.entries(catTotals).sort((a, b) => b[1] - a[1]);
             const catHTML = sortedCats.length > 0 ? sortedCats.map(([cat, spent]) => {
                 const sharePct = thirtyDayExpense > 0 ? Math.round((spent / thirtyDayExpense) * 100) : 0;
@@ -2198,6 +2345,35 @@
                     </button>
                 `;
             }).join('') : `<div class="text-center text-app-mut text-sm py-10 bg-app-bg/50 border border-app-border rounded-2xl">No expenses in the last 30 days</div>`;
+
+            // ─── INCOME SOURCE LIST ───
+            const sortedIncomeCats = Object.entries(incomeCatTotals).sort((a, b) => b[1] - a[1]);
+            const incomeHTML = sortedIncomeCats.length > 0 ? sortedIncomeCats.map(([cat, earned]) => {
+                const sharePct = thirtyDayIncome > 0 ? Math.round((earned / thirtyDayIncome) * 100) : 0;
+                const catIcon = getCategoryIcon(cat, 'income');
+                return `
+                    <button type="button" onclick="openCategoryDetail('${cat.replace(/'/g, "\\'")}', 'income', '${catIcon}')" class="w-full text-left bg-app-bg/90 border border-app-border rounded-2xl p-4 mb-3 hover:bg-app-card transition-colors press-effect">
+                        <div class="flex items-center justify-between mb-2.5">
+                            <div class="flex items-center gap-3 min-w-0">
+                                <div class="w-9 h-9 rounded-xl bg-app-card border border-app-border flex items-center justify-center shrink-0">
+                                    ${renderIconMarkup(catIcon, 'text-base text-app-green')}
+                                </div>
+                                <div class="min-w-0">
+                                    <p class="text-sm font-medium text-app-text truncate">${cat}</p>
+                                    <p class="text-[11px] text-app-mut">${sharePct}% of 30d income</p>
+                                </div>
+                            </div>
+                            <div class="flex items-center gap-2 shrink-0">
+                                <span class="text-sm font-semibold text-app-green">+${formatCurrency(earned)}</span>
+                                <i class="ph ph-caret-right text-app-mut text-xs"></i>
+                            </div>
+                        </div>
+                        <div class="w-full h-1.5 bg-app-card rounded-full overflow-hidden">
+                            <div class="h-full bg-app-green rounded-full" style="width: ${sharePct}%"></div>
+                        </div>
+                    </button>
+                `;
+            }).join('') : `<div class="text-center text-app-mut text-sm py-10 bg-app-bg/50 border border-app-border rounded-2xl">No income logged in the last 30 days</div>`;
 
             mainContent.innerHTML = `
                 <div class="bg-app-card smoke-card border border-app-border rounded-[28px] p-6 mt-3 mb-4">
@@ -2265,6 +2441,12 @@
                     </div>
                 </div>
 
+                <div class="flex items-center justify-between mb-3 px-1">
+                    <h3 class="text-xs font-medium text-app-mut uppercase tracking-wider">Income Sources (30d)</h3>
+                    <span class="text-[10px] text-app-green font-semibold">${formatCurrency(thirtyDayIncome)}</span>
+                </div>
+                <div class="mb-4">${incomeHTML}</div>
+
                 <div class="bg-app-card smoke-card border border-app-border rounded-2xl p-5 mb-4">
                     <div class="flex items-center justify-between mb-3">
                         <h3 class="text-xs font-medium text-app-mut uppercase tracking-wider">Debts</h3>
@@ -2287,6 +2469,12 @@
                         </p>
                     </div>
                 </div>
+
+                <div class="flex items-center justify-between mb-3 px-1">
+                    <h3 class="text-xs font-medium text-app-mut uppercase tracking-wider">Category Breakdown (30d)</h3>
+                    <span class="text-[10px] text-app-mut">Tap for details</span>
+                </div>
+                <div class="mb-4">${catHTML}</div>
 
                 <div class="bg-app-card smoke-card border border-app-border rounded-2xl p-5 mb-4">
                     <div class="flex items-center justify-between mb-1">
@@ -2313,12 +2501,6 @@
                         <div id="trend-stats-body" class="text-[11px] text-app-mut space-y-1"></div>
                     </div>
                 </div>
-
-                <div class="flex items-center justify-between mb-3 px-1">
-                    <h3 class="text-xs font-medium text-app-mut uppercase tracking-wider">Category Breakdown (30d)</h3>
-                    <span class="text-[10px] text-app-mut">Tap for details</span>
-                </div>
-                <div class="pb-6">${catHTML}</div>
             `;
         }
 
@@ -2489,7 +2671,7 @@
         }
 
         /* ============================================================
-           SHEETS (open / close / drag)
+           SHEETS
            ============================================================ */
         const openSheetsStack = [];
 
@@ -2506,7 +2688,6 @@
             else if (id === 'currency-sheet') renderCurrencyList();
             else if (id === 'debts-sheet') renderDebtsList();
 
-            // Reset scroll positions so we always open at top
             el.querySelectorAll('.overflow-y-auto').forEach(s => { s.scrollTop = 0; });
 
             if (!openSheetsStack.includes(id)) openSheetsStack.push(id);
@@ -2627,38 +2808,44 @@
         let _smartDetectTimer = 0;
         function scheduleSmartDetect() {
             if (_smartDetectTimer) clearTimeout(_smartDetectTimer);
-            _smartDetectTimer = setTimeout(runSmartDetect, 400);
+            _smartDetectTimer = setTimeout(runSmartDetect, 300);
         }
 
         function runSmartDetect() {
             if (!state.draftTx || !state.draftTx.type) return;
-            if (state.draftTx._manualCategoryOverride) return;
-            const cp = (document.getElementById('tx-counterparty').value || '').toLowerCase().trim();
-            const note = (document.getElementById('tx-note').value || '').toLowerCase().trim();
+            const cp = (document.getElementById('tx-counterparty').value || '').trim();
+            const note = (document.getElementById('tx-note').value || '').trim();
             const text = (cp + ' ' + note).trim();
-            if (!text) return;
 
-            for (const rule of SMART_RULES) {
-                for (const kw of rule.keywords) {
-                    if (text.includes(kw.toLowerCase())) {
-                        state.draftTx.customIcon = rule.icon;
-                        if (rule.category) {
-                            const catList = appCategories[state.draftTx.type] || appCategories.expense;
-                            const matched = catList.find(c => c.name.toLowerCase() === rule.category.toLowerCase());
-                            if (matched) {
-                                state.draftTx.category = matched.name;
-                                const disp = document.getElementById('tx-cat-display');
-                                if (disp) disp.textContent = matched.name;
-                            }
-                        }
-                        const iconBox = document.getElementById('tx-cat-icon-box');
-                        if (iconBox) iconBox.innerHTML = renderIconMarkup(rule.icon, 'text-white text-base');
-                        const badge = document.getElementById('tx-cat-auto-badge');
-                        if (badge) badge.classList.remove('hidden');
-                        return;
-                    }
+            if (!text) {
+                state.draftTx.customIcon = '';
+                state.draftTx._manualCategoryOverride = false;
+                const box = document.getElementById('tx-cat-icon-box');
+                if (box) box.innerHTML = renderIconMarkup(getCategoryIcon(state.draftTx.category, state.draftTx.type), 'text-white text-base');
+                const badge = document.getElementById('tx-cat-auto-badge');
+                if (badge) badge.classList.add('hidden');
+                return;
+            }
+
+            const match = findSmartRule(text);
+            if (!match) return;
+
+            state.draftTx.customIcon = match.icon;
+
+            if (!state.draftTx._manualCategoryOverride && match.category) {
+                const catList = appCategories[state.draftTx.type] || appCategories.expense;
+                const found = catList.find(c => c.name.toLowerCase() === match.category.toLowerCase());
+                if (found) {
+                    state.draftTx.category = found.name;
+                    const disp = document.getElementById('tx-cat-display');
+                    if (disp) disp.textContent = found.name;
                 }
             }
+
+            const box = document.getElementById('tx-cat-icon-box');
+            if (box) box.innerHTML = renderIconMarkup(match.icon, 'text-white text-base');
+            const badge = document.getElementById('tx-cat-auto-badge');
+            if (badge) badge.classList.remove('hidden');
         }
 
         function openAddSheet() {
@@ -2762,10 +2949,10 @@
             const cpContainer = document.getElementById('counterparty-container');
             const cpLabel = document.getElementById('counterparty-label');
             const cpInput = document.getElementById('tx-counterparty');
-            if (type === 'expense') {
+            if (type === 'expense' || type === 'split') {
                 cpContainer.classList.remove('hidden');
                 cpLabel.textContent = 'Paid To';
-                cpInput.placeholder = 'e.g. Amazon, Swiggy, IRCTC';
+                cpInput.placeholder = type === 'split' ? 'e.g. Restaurant, Movie Hall' : 'e.g. Amazon, Swiggy, IRCTC';
             } else if (type === 'income') {
                 cpContainer.classList.remove('hidden');
                 cpLabel.textContent = 'Received From';
@@ -3029,14 +3216,25 @@
             const fromObj = state.accounts.find(a => a.id.toString() === (state.draftTx.fromAccountId ?? '').toString());
             const toObj = state.accounts.find(a => a.id.toString() === (state.draftTx.toAccountId ?? '').toString());
             const others = state.draftTx.splits.filter(s => s.name !== 'Me').map(s => s.name);
+            const cpVal = (document.getElementById('tx-counterparty').value || '').trim();
+            const noteVal = (document.getElementById('tx-note').value || '').trim();
+
+            // Final smart detection pass — covers case where user typed fast
+            // and switched away before the 300ms debounce fired.
+            let finalIcon = state.draftTx.customIcon || '';
+            if (!finalIcon && (cpVal || noteVal)) {
+                const match = findSmartRule(cpVal + ' ' + noteVal);
+                if (match) finalIcon = match.icon;
+            }
+
             const newTx = {
                 id: editingTxId !== null ? editingTxId : Date.now(),
                 type,
                 amount: +amt.toFixed(2),
                 category: state.draftTx.category,
-                counterparty: (document.getElementById('tx-counterparty').value || '').trim(),
-                customIcon: state.draftTx.customIcon || '',
-                note: (document.getElementById('tx-note').value || '').trim(),
+                counterparty: cpVal,
+                customIcon: finalIcon,
+                note: noteVal,
                 date: state.draftTx.date || new Date().toISOString(),
                 paymentMethod: state.draftTx.paymentMethod,
                 paymentSubtype: state.draftTx.paymentSubtype,
@@ -3290,11 +3488,14 @@
             document.getElementById('rec-freq-display').innerHTML = `<i class="ph ph-calendar text-base text-app-mut"></i><span class="truncate w-full text-center">${state.draftRecurring.freq.charAt(0).toUpperCase() + state.draftRecurring.freq.slice(1)}</span>`;
             document.getElementById('rec-wallet-display').innerHTML = `<i class="ph ph-wallet text-base text-app-mut"></i><span class="truncate w-full text-center">${acc ? formatAccountDisplayName(acc) : 'Account'}</span>`;
             const list = document.getElementById('recurring-list');
-            list.innerHTML = state.recurring.length > 0 ? state.recurring.map(r => `
+            list.innerHTML = state.recurring.length > 0 ? state.recurring.map(r => {
+                const match = findSmartRule(r.name || '');
+                const icon = match ? match.icon : getCategoryIcon(r.category, 'expense');
+                return `
                 <div class="flex items-center justify-between p-4 bg-app-bg border border-app-border rounded-2xl mb-2.5 hover:bg-app-card transition-colors">
                     <div class="flex items-center gap-3.5 min-w-0">
                         <div class="w-11 h-11 rounded-xl bg-app-card border border-app-border flex items-center justify-center shrink-0">
-                            ${renderIconMarkup(r.customIcon || getCategoryIcon(r.category, 'expense'), 'text-xl text-app-text')}
+                            ${renderIconMarkup(icon, 'text-xl text-app-text')}
                         </div>
                         <div class="min-w-0">
                             <h4 class="font-medium text-sm text-app-text truncate">${r.name}</h4>
@@ -3306,7 +3507,7 @@
                         <button type="button" onclick="deleteRecurring('${r.id}')" class="w-8 h-8 rounded-full bg-app-red/10 text-app-red flex items-center justify-center press-effect shrink-0"><i class="ph ph-trash text-sm"></i></button>
                     </div>
                 </div>
-            `).join('') : `<div class="text-center text-app-mut text-sm py-8 bg-app-card/40 border border-app-border rounded-2xl">No recurring subscriptions yet</div>`;
+            `}).join('') : `<div class="text-center text-app-mut text-sm py-8 bg-app-card/40 border border-app-border rounded-2xl">No recurring subscriptions yet</div>`;
         }
 
         function addRecurringPayment() {
@@ -3654,10 +3855,11 @@
                 if (iconPreview) iconPreview.className = `ph ${val} text-xl text-app-text`;
             } else if (ctx === 'tx-category') {
                 state.draftTx.category = val;
-                state.draftTx.customIcon = '';
                 state.draftTx._manualCategoryOverride = true;
+                // customIcon is preserved — user is choosing category, not icon
                 document.getElementById('tx-cat-display').textContent = val;
-                document.getElementById('tx-cat-icon-box').innerHTML = renderIconMarkup(getCategoryIcon(val, state.draftTx.type), 'text-white text-base');
+                const iconToShow = state.draftTx.customIcon || getCategoryIcon(val, state.draftTx.type);
+                document.getElementById('tx-cat-icon-box').innerHTML = renderIconMarkup(iconToShow, 'text-white text-base');
                 const badge = document.getElementById('tx-cat-auto-badge');
                 if (badge) badge.classList.add('hidden');
             } else if (ctx === 'split-payer') {
@@ -3934,6 +4136,7 @@
            ============================================================ */
         (function bootFintly() {
             migrateCategories();
+            migrateIcons();
             updateCurrencySymbols();
             if (state.isAuthenticated && !state.isLoggedOut) {
                 hideAuthScreen();
