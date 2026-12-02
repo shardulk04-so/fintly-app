@@ -4,66 +4,48 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <title>Fintly</title>
+
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="preconnect" href="https://unpkg.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://unpkg.com/@phosphor-icons/web"></script>
-    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
-    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
-    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+
+    <script defer src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+    <script defer src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+    <script defer src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+
+    <script src="https://cdn.tailwindcss.com"></script>
     <script>
         tailwind.config = {
             darkMode: 'class',
-            theme: {
-                extend: {
-                    fontFamily: { sans: ['Inter', 'sans-serif'] },
-                    colors: {
-                        'app-bg': '#0B0B0D',
-                        'app-card': '#151518',
-                        'app-sec': '#1D1D22',
-                        'app-border': '#26262B',
-                        'app-text': '#F5F5F5',
-                        'app-mut': '#92929A',
-                        'app-green': '#A3D977',
-                        'app-red': '#F87171'
-                    }
+            theme: { extend: {
+                fontFamily: { sans: ['Inter', 'sans-serif'] },
+                colors: {
+                    'app-bg': '#0B0B0D', 'app-card': '#151518', 'app-sec': '#1D1D22',
+                    'app-border': '#26262B', 'app-text': '#F5F5F5', 'app-mut': '#92929A',
+                    'app-green': '#A3D977', 'app-red': '#F87171'
                 }
-            }
+            }}
         };
     </script>
     <style>
-        * {
-            -webkit-tap-highlight-color: transparent;
-            box-sizing: border-box;
-        }
+        * { -webkit-tap-highlight-color: transparent; box-sizing: border-box; }
         html, body {
-            background-color: #0B0B0D;
-            color: #F5F5F5;
+            background-color: #0B0B0D; color: #F5F5F5;
             font-family: 'Inter', sans-serif;
-            overscroll-behavior-y: none;
-            user-select: none;
+            overscroll-behavior-y: none; user-select: none;
         }
-        input, select, textarea {
-            user-select: text;
-        }
-        .no-scrollbar::-webkit-scrollbar {
-            display: none;
-        }
-        .no-scrollbar {
-            -ms-overflow-style: none;
-            scrollbar-width: none;
-        }
-        .press-effect {
-            transition: transform 0.12s ease, opacity 0.12s ease;
-        }
-        .press-effect:active {
-            transform: scale(0.97);
-            opacity: 0.85;
-        }
-        .smoke-card {
-            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.35);
-        }
+        input, select, textarea { user-select: text; }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+        .press-effect { transition: transform 0.12s ease, opacity 0.12s ease; }
+        .press-effect:active { transform: scale(0.97); opacity: 0.85; }
+        .smoke-card { box-shadow: 0 8px 30px rgba(0, 0, 0, 0.35); }
+        .sheet-panel, #option-picker-modal, #calendar-sheet { backface-visibility: hidden; }
+        .tx-row { content-visibility: auto; contain-intrinsic-size: 0 76px; }
+        #main-content { overscroll-behavior-y: contain; }
+        .nav-safe { padding-bottom: max(0.625rem, env(safe-area-inset-bottom)); }
     </style>
 </head>
 <body class="bg-app-bg text-app-text min-h-screen flex justify-center overflow-hidden">
@@ -76,9 +58,7 @@
             </div>
             <h1 class="text-3xl font-semibold tracking-tight mb-2">Fintly</h1>
             <p class="text-sm text-app-mut mb-8">Minimalist Expense &amp; Split Tracker</p>
-
             <div id="auth-status-msg" class="hidden w-full mb-4 px-4 py-2.5 rounded-xl text-xs font-medium border"></div>
-
             <button id="google-signin-btn" type="button" onclick="handleGoogleSignIn()" class="w-full py-3.5 px-5 rounded-2xl bg-white text-[#101010] font-semibold text-sm flex items-center justify-center gap-3 mb-3 press-effect">
                 <svg class="w-5 h-5" viewBox="0 0 24 24">
                     <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17Z"/>
@@ -88,15 +68,11 @@
                 </svg>
                 <span>Continue with Google</span>
             </button>
-
-            <button type="button" onclick="continueLocalMode()" class="w-full py-3.5 px-5 rounded-2xl bg-app-card border border-app-border text-app-text font-medium text-sm press-effect">
-                Continue Offline (Local Storage)
-            </button>
-
+            <button type="button" onclick="continueLocalMode()" class="w-full py-3.5 px-5 rounded-2xl bg-app-card border border-app-border text-app-text font-medium text-sm press-effect">Continue Offline (Local Storage)</button>
             <p class="text-[11px] text-app-mut mt-8">Your data stays synced and secure.</p>
         </div>
 
-        <!-- Biometric Lock Screen -->
+        <!-- Lock Screen -->
         <div id="lock-screen" class="hidden absolute inset-0 z-[75] bg-app-bg flex-col items-center justify-center px-8 text-center">
             <button type="button" onclick="triggerFingerprintUnlock()" class="w-20 h-20 rounded-full bg-app-card border border-app-border flex items-center justify-center mb-6 press-effect">
                 <i class="ph ph-fingerprint text-4xl text-app-green"></i>
@@ -105,39 +81,32 @@
             <p id="lock-status-text" class="text-xs text-app-mut">Tap the fingerprint icon to unlock</p>
         </div>
 
-        <!-- Header -->
         <header id="app-header" class="px-5 pt-6 pb-3 flex items-center justify-between shrink-0"></header>
-
-        <!-- Main Scrollable Viewport -->
         <main id="main-content" class="flex-1 overflow-y-auto no-scrollbar px-5 pb-28"></main>
 
-        <!-- Bottom Navigation -->
-        <nav class="absolute bottom-0 inset-x-0 bg-app-bg/95 backdrop-blur-md border-t border-app-border px-4 py-2.5 flex items-center justify-around z-30">
+        <!-- Nav -->
+        <nav class="nav-safe absolute bottom-0 inset-x-0 bg-app-bg border-t border-app-border px-4 pt-2.5 flex items-center justify-around z-30">
             <button id="nav-home" type="button" onclick="switchView('home')" class="flex flex-col items-center gap-1 text-app-text press-effect">
-                <i class="ph ph-house text-xl"></i>
-                <span class="text-[10px] font-medium">Home</span>
+                <i class="ph ph-house text-xl"></i><span class="text-[10px] font-medium">Home</span>
             </button>
             <button id="nav-split" type="button" onclick="switchView('split')" class="flex flex-col items-center gap-1 text-app-mut press-effect">
-                <i class="ph ph-users text-xl"></i>
-                <span class="text-[10px] font-medium">Split</span>
+                <i class="ph ph-users text-xl"></i><span class="text-[10px] font-medium">Split</span>
             </button>
             <button type="button" onclick="openAddSheet()" class="w-12 h-12 -mt-5 rounded-full bg-app-text text-app-bg flex items-center justify-center shadow-lg press-effect">
                 <i class="ph ph-plus text-xl font-bold"></i>
             </button>
             <button id="nav-analytics" type="button" onclick="switchView('analytics')" class="flex flex-col items-center gap-1 text-app-mut press-effect">
-                <i class="ph ph-chart-pie-slice text-xl"></i>
-                <span class="text-[10px] font-medium">Analytics</span>
+                <i class="ph ph-chart-pie-slice text-xl"></i><span class="text-[10px] font-medium">Analytics</span>
             </button>
             <button id="nav-profile" type="button" onclick="switchView('profile')" class="flex flex-col items-center gap-1 text-app-mut press-effect">
-                <i class="ph ph-user text-xl"></i>
-                <span class="text-[10px] font-medium">Profile</span>
+                <i class="ph ph-user text-xl"></i><span class="text-[10px] font-medium">Profile</span>
             </button>
         </nav>
 
         <!-- Shared Sheet Backdrop -->
         <div id="sheet-overlay" onclick="closeTopmostSheet()" class="hidden opacity-0 transition-opacity duration-200 absolute inset-0 bg-black/75 z-40"></div>
 
-        <!-- Add / Edit Transaction Sheet -->
+        <!-- ADD TRANSACTION SHEET -->
         <div id="add-sheet" class="sheet-panel absolute bottom-0 w-full max-h-[90dvh] bg-app-sec border-t border-app-border rounded-t-[32px] z-50 transform translate-y-full transition-transform duration-300 flex flex-col">
             <div data-drag-sheet="add-sheet" class="w-full pt-6 pb-8 -mb-4 flex justify-center cursor-grab shrink-0">
                 <div class="w-14 h-1.5 bg-app-border rounded-full pointer-events-none"></div>
@@ -146,24 +115,19 @@
                 <div class="flex items-center justify-between mb-4">
                     <h2 id="sheet-title" class="text-lg font-semibold">New Transaction</h2>
                     <div class="flex items-center gap-2">
-                        <button id="delete-tx-btn" type="button" onclick="deleteTransaction()" class="hidden w-8 h-8 rounded-full bg-app-red/15 text-app-red flex items-center justify-center">
-                            <i class="ph ph-trash text-sm"></i>
-                        </button>
+                        <button id="delete-tx-btn" type="button" onclick="deleteTransaction()" class="hidden w-8 h-8 rounded-full bg-app-red/15 text-app-red flex items-center justify-center"><i class="ph ph-trash text-sm"></i></button>
                     </div>
                 </div>
-
                 <div class="grid grid-cols-4 gap-1.5 bg-app-bg p-1 rounded-2xl border border-app-border mb-5">
                     <button id="type-expense" type="button" onclick="setTxType('expense')" class="py-2 rounded-xl text-xs font-medium bg-app-border text-app-text">Expense</button>
                     <button id="type-income" type="button" onclick="setTxType('income')" class="py-2 rounded-xl text-xs font-medium text-app-mut">Income</button>
                     <button id="type-split" type="button" onclick="setTxType('split')" class="py-2 rounded-xl text-xs font-medium text-app-mut">Split</button>
                     <button id="type-transfer" type="button" onclick="setTxType('transfer')" class="py-2 rounded-xl text-xs font-medium text-app-mut">Transfer</button>
                 </div>
-
                 <div class="bg-app-bg border border-app-border rounded-2xl px-4 py-3.5 mb-4 flex items-center">
                     <span class="text-2xl font-semibold text-app-mut mr-2 currency-symbol">₹</span>
                     <input id="tx-amount" type="number" step="0.01" inputmode="decimal" placeholder="0.00" class="w-full bg-transparent text-2xl font-semibold text-app-text outline-none">
                 </div>
-
                 <div id="category-container" class="mb-4">
                     <span class="text-app-mut text-xs font-medium block mb-1.5">Category</span>
                     <button type="button" onclick="openOptionPicker('tx-category')" class="w-full bg-app-bg border border-app-border rounded-2xl px-4 py-3 flex items-center justify-between press-effect">
@@ -174,7 +138,6 @@
                         <i class="ph ph-caret-right text-app-mut text-sm"></i>
                     </button>
                 </div>
-
                 <div id="split-container" class="hidden mb-4 bg-app-bg/70 border border-app-border rounded-2xl p-4">
                     <div class="flex items-center justify-between mb-3">
                         <span class="text-xs font-medium text-app-mut">Paid By</span>
@@ -193,22 +156,16 @@
                     </div>
                     <div id="split-participants-list" class="flex flex-col gap-2"></div>
                 </div>
-
-                <div id="transfer-container" class="hidden mb-4">
-                    <div id="transfer-accounts-wrapper"></div>
-                </div>
-
+                <div id="transfer-container" class="hidden mb-4"><div id="transfer-accounts-wrapper"></div></div>
                 <div id="payment-method-section" class="mb-4">
                     <span class="text-app-mut text-xs font-medium block mb-1.5">Payment Method</span>
                     <div id="pm-grid" class="grid grid-cols-4 gap-2 mb-2.5"></div>
                     <div id="pm-conditional-fields" class="flex flex-col gap-2"></div>
                 </div>
-
                 <div id="tx-account-section" class="mb-4">
                     <span id="tx-account-label" class="text-app-mut text-xs font-medium block mb-1.5">Paid From</span>
                     <div id="tx-account-dynamic-box"></div>
                 </div>
-
                 <div class="grid grid-cols-2 gap-3 mb-5">
                     <div>
                         <span class="text-app-mut text-xs font-medium block mb-1.5">Date</span>
@@ -222,12 +179,11 @@
                         <input id="tx-note" type="text" placeholder="Optional" class="w-full bg-app-bg border border-app-border rounded-2xl px-3.5 py-3 text-xs text-app-text outline-none">
                     </div>
                 </div>
-
                 <button type="button" onclick="saveTransaction()" class="w-full py-3.5 rounded-2xl bg-app-text text-app-bg font-semibold text-sm press-effect">Save Transaction</button>
             </div>
         </div>
 
-        <!-- Accounts & Cards Sheet -->
+        <!-- ACCOUNTS MANAGE SHEET -->
         <div id="accounts-manage-sheet" class="sheet-panel absolute bottom-0 w-full max-h-[85dvh] bg-app-sec border-t border-app-border rounded-t-[32px] z-50 transform translate-y-full transition-transform duration-300 flex flex-col">
             <div data-drag-sheet="accounts-manage-sheet" class="w-full pt-6 pb-8 -mb-4 flex justify-center cursor-grab shrink-0">
                 <div class="w-14 h-1.5 bg-app-border rounded-full pointer-events-none"></div>
@@ -235,15 +191,13 @@
             <div class="px-6 pb-8 pt-1 overflow-y-auto no-scrollbar">
                 <div class="flex items-center justify-between mb-5">
                     <h2 class="text-lg font-semibold">Accounts &amp; Cards</h2>
-                    <div class="flex items-center gap-2">
-                        <button type="button" onclick="openAccountSheet(false)" class="px-3 py-1.5 rounded-full bg-app-text text-app-bg text-xs font-semibold press-effect">+ Add</button>
-                    </div>
+                    <button type="button" onclick="openAccountSheet(false)" class="px-3 py-1.5 rounded-full bg-app-text text-app-bg text-xs font-semibold press-effect">+ Add</button>
                 </div>
                 <div id="accounts-manage-list" class="flex flex-col gap-2.5"></div>
             </div>
         </div>
 
-        <!-- Add / Edit Account Sheet -->
+        <!-- ACCOUNT SHEET -->
         <div id="account-sheet" class="sheet-panel absolute bottom-0 w-full max-h-[88dvh] bg-app-sec border-t border-app-border rounded-t-[32px] z-[60] transform translate-y-full transition-transform duration-300 flex flex-col">
             <div data-drag-sheet="account-sheet" class="w-full pt-6 pb-8 -mb-4 flex justify-center cursor-grab shrink-0">
                 <div class="w-14 h-1.5 bg-app-border rounded-full pointer-events-none"></div>
@@ -251,13 +205,8 @@
             <div class="px-6 pb-8 pt-1 overflow-y-auto no-scrollbar">
                 <div class="flex items-center justify-between mb-5">
                     <h2 id="account-sheet-title" class="text-lg font-semibold">Add Account</h2>
-                    <div class="flex items-center gap-2">
-                        <button id="delete-account-btn" type="button" onclick="deleteAccount()" class="hidden w-8 h-8 rounded-full bg-app-red/15 text-app-red flex items-center justify-center">
-                            <i class="ph ph-trash text-sm"></i>
-                        </button>
-                    </div>
+                    <button id="delete-account-btn" type="button" onclick="deleteAccount()" class="hidden w-8 h-8 rounded-full bg-app-red/15 text-app-red flex items-center justify-center"><i class="ph ph-trash text-sm"></i></button>
                 </div>
-
                 <div class="mb-4">
                     <span class="text-xs font-medium text-app-mut block mb-1.5">Account Type</span>
                     <button type="button" onclick="openOptionPicker('acc-type')" class="w-full bg-app-bg border border-app-border rounded-2xl px-4 py-3 flex items-center justify-between press-effect">
@@ -268,7 +217,6 @@
                         <i class="ph ph-caret-right text-app-mut text-sm"></i>
                     </button>
                 </div>
-
                 <div id="acc-bank-container" class="mb-4">
                     <span class="text-xs font-medium text-app-mut block mb-1.5">Bank / Provider</span>
                     <button type="button" onclick="openOptionPicker('acc-bank')" class="w-full bg-app-bg border border-app-border rounded-2xl px-4 py-3 flex items-center justify-between press-effect">
@@ -276,7 +224,6 @@
                         <i class="ph ph-caret-right text-app-mut text-sm"></i>
                     </button>
                 </div>
-
                 <div class="grid grid-cols-2 gap-3 mb-4">
                     <div>
                         <span class="text-xs font-medium text-app-mut block mb-1.5">Nickname (Optional)</span>
@@ -287,7 +234,6 @@
                         <input id="account-digits" type="text" maxlength="4" inputmode="numeric" placeholder="1234" class="w-full bg-app-bg border border-app-border rounded-2xl px-3.5 py-3 text-xs text-app-text outline-none">
                     </div>
                 </div>
-
                 <div class="mb-5">
                     <span id="account-balance-label" class="text-xs font-medium text-app-mut block mb-1.5">Current Balance</span>
                     <div class="bg-app-bg border border-app-border rounded-2xl px-4 py-3 flex items-center">
@@ -295,60 +241,51 @@
                         <input id="account-balance" type="number" step="0.01" inputmode="decimal" placeholder="0.00" class="w-full bg-transparent text-base font-semibold text-app-text outline-none">
                     </div>
                 </div>
-
                 <button type="button" onclick="saveAccount()" class="w-full py-3.5 rounded-2xl bg-app-text text-app-bg font-semibold text-sm press-effect">Save Account</button>
             </div>
         </div>
 
-        <!-- Balance Adjustment Sheet -->
+        <!-- ADJUSTMENT SHEET -->
         <div id="adjustment-sheet" class="sheet-panel absolute bottom-0 w-full max-h-[82dvh] bg-app-sec border-t border-app-border rounded-t-[32px] z-50 transform translate-y-full transition-transform duration-300 flex flex-col">
             <div data-drag-sheet="adjustment-sheet" class="w-full pt-6 pb-8 -mb-4 flex justify-center cursor-grab shrink-0">
                 <div class="w-14 h-1.5 bg-app-border rounded-full pointer-events-none"></div>
             </div>
             <div class="px-6 pb-8 pt-1 overflow-y-auto no-scrollbar">
-                <div class="flex items-center justify-between mb-5">
-                    <h2 class="text-lg font-semibold">Balance Adjustment</h2>
-                </div>
+                <h2 class="text-lg font-semibold mb-5">Balance Adjustment</h2>
                 <div id="adjustment-wallets-list" class="flex flex-col gap-2.5"></div>
             </div>
         </div>
 
-        <!-- Manage Categories Sheet -->
+        <!-- CATEGORIES SHEET -->
         <div id="categories-sheet" class="sheet-panel absolute bottom-0 w-full max-h-[85dvh] bg-app-sec border-t border-app-border rounded-t-[32px] z-50 transform translate-y-full transition-transform duration-300 flex flex-col">
             <div data-drag-sheet="categories-sheet" class="w-full pt-6 pb-8 -mb-4 flex justify-center cursor-grab shrink-0">
                 <div class="w-14 h-1.5 bg-app-border rounded-full pointer-events-none"></div>
             </div>
             <div class="px-6 pb-8 pt-1 overflow-y-auto no-scrollbar">
-                <div class="flex items-center justify-between mb-4">
-                    <h2 class="text-lg font-semibold">Manage Categories</h2>
-                </div>
+                <h2 class="text-lg font-semibold mb-4">Manage Categories</h2>
                 <div class="flex gap-1.5 bg-app-bg p-1 rounded-2xl border border-app-border mb-4">
                     <button id="mcat-expense" type="button" onclick="setManageCatType('expense')" class="flex-1 py-2 rounded-xl text-xs font-medium bg-app-border text-app-text">Expense</button>
                     <button id="mcat-income" type="button" onclick="setManageCatType('income')" class="flex-1 py-2 rounded-xl text-xs font-medium text-app-mut">Income</button>
                     <button id="mcat-split" type="button" onclick="setManageCatType('split')" class="flex-1 py-2 rounded-xl text-xs font-medium text-app-mut">Split</button>
                 </div>
-                
                 <div class="flex gap-2 mb-4">
                     <button type="button" id="new-cat-icon-btn" onclick="openOptionPicker('icon-picker')" class="w-14 h-[42px] bg-app-bg border border-app-border rounded-xl flex items-center justify-center press-effect shrink-0">
                         <i id="new-cat-icon-preview" class="ph ph-tag text-xl text-app-text"></i>
                     </button>
-                    <input id="new-cat-name" type="text" placeholder="New category name" class="flex-1 bg-app-bg border border-app-border rounded-xl px-3.5 py-2.5 text-xs text-app-text outline-none focus:border-app-mut transition-colors" onkeydown="if(event.key==='Enter')addManagedCategory()">
+                    <input id="new-cat-name" type="text" placeholder="New category name" class="flex-1 bg-app-bg border border-app-border rounded-xl px-3.5 py-2.5 text-xs text-app-text outline-none" onkeydown="if(event.key==='Enter')addManagedCategory()">
                     <button type="button" onclick="addManagedCategory()" class="px-4 py-2.5 rounded-xl bg-app-text text-app-bg text-xs font-semibold press-effect">Add</button>
                 </div>
-                
                 <div id="manage-categories-list" class="flex flex-col gap-2"></div>
             </div>
         </div>
 
-        <!-- Budgets Sheet -->
+        <!-- BUDGETS SHEET -->
         <div id="budgets-sheet" class="sheet-panel absolute bottom-0 w-full max-h-[85dvh] bg-app-sec border-t border-app-border rounded-t-[32px] z-50 transform translate-y-full transition-transform duration-300 flex flex-col">
             <div data-drag-sheet="budgets-sheet" class="w-full pt-6 pb-8 -mb-4 flex justify-center cursor-grab shrink-0">
                 <div class="w-14 h-1.5 bg-app-border rounded-full pointer-events-none"></div>
             </div>
             <div class="px-6 pb-8 pt-1 overflow-y-auto no-scrollbar">
-                <div class="flex items-center justify-between mb-4">
-                    <h2 class="text-lg font-semibold">Monthly Budgets</h2>
-                </div>
+                <h2 class="text-lg font-semibold mb-4">Monthly Budgets</h2>
                 <div class="bg-app-bg border border-app-border rounded-2xl p-4 mb-4">
                     <div class="flex justify-between text-xs text-app-mut mb-1.5">
                         <span>Total Monthly Limit</span>
@@ -363,70 +300,58 @@
             </div>
         </div>
 
-        <!-- Recurring Payments Sheet (Redesigned & Comfy) -->
+        <!-- RECURRING SHEET -->
         <div id="recurring-sheet" class="sheet-panel absolute bottom-0 w-full max-h-[85dvh] bg-app-sec border-t border-app-border rounded-t-[32px] z-50 transform translate-y-full transition-transform duration-300 flex flex-col">
             <div data-drag-sheet="recurring-sheet" class="w-full pt-6 pb-8 -mb-4 flex justify-center cursor-grab shrink-0">
                 <div class="w-14 h-1.5 bg-app-border rounded-full pointer-events-none"></div>
             </div>
             <div class="px-6 pb-8 pt-1 overflow-y-auto no-scrollbar">
-                <div class="flex items-center justify-between mb-4">
-                    <h2 class="text-lg font-semibold">Recurring Payments</h2>
-                </div>
-                
+                <h2 class="text-lg font-semibold mb-4">Recurring Payments</h2>
                 <div class="bg-app-card smoke-card border border-app-border rounded-[24px] p-5 mb-6">
                     <h3 class="text-sm font-semibold mb-4">Add New Subscription</h3>
-                    
                     <div class="flex flex-col gap-3 mb-4">
                         <div class="w-full">
                             <span class="text-[11px] font-medium text-app-mut block mb-1.5 px-1">Name</span>
-                            <input id="rec-name" type="text" placeholder="e.g. Netflix, Rent" class="w-full bg-app-bg border border-app-border rounded-xl px-4 py-3 text-sm text-app-text outline-none focus:border-app-mut transition-colors">
+                            <input id="rec-name" type="text" placeholder="e.g. Netflix, Rent" class="w-full bg-app-bg border border-app-border rounded-xl px-4 py-3 text-sm text-app-text outline-none">
                         </div>
                         <div class="w-full">
                             <span class="text-[11px] font-medium text-app-mut block mb-1.5 px-1">Amount</span>
-                            <div class="flex items-center bg-app-bg border border-app-border rounded-xl px-4 py-3 focus-within:border-app-mut transition-colors">
+                            <div class="flex items-center bg-app-bg border border-app-border rounded-xl px-4 py-3">
                                 <span class="text-app-mut font-medium mr-2 currency-symbol">₹</span>
                                 <input id="rec-amount" type="number" step="0.01" placeholder="0.00" class="w-full bg-transparent text-sm text-app-text outline-none">
                             </div>
                         </div>
                     </div>
-                    
                     <div class="grid grid-cols-3 gap-2 mb-5">
                         <button type="button" onclick="openOptionPicker('rec-category')" class="bg-app-bg border border-app-border rounded-xl px-2 py-3 text-[11px] font-medium truncate press-effect flex flex-col items-center justify-center gap-1.5" id="rec-cat-display">
-                            <i class="ph ph-tag text-base text-app-mut"></i>
-                            <span class="truncate w-full text-center">Category</span>
+                            <i class="ph ph-tag text-base text-app-mut"></i><span class="truncate w-full text-center">Category</span>
                         </button>
                         <button type="button" onclick="openOptionPicker('rec-freq')" class="bg-app-bg border border-app-border rounded-xl px-2 py-3 text-[11px] font-medium truncate press-effect flex flex-col items-center justify-center gap-1.5" id="rec-freq-display">
-                            <i class="ph ph-calendar text-base text-app-mut"></i>
-                            <span class="truncate w-full text-center">Monthly</span>
+                            <i class="ph ph-calendar text-base text-app-mut"></i><span class="truncate w-full text-center">Monthly</span>
                         </button>
                         <button type="button" onclick="openOptionPicker('rec-wallet')" class="bg-app-bg border border-app-border rounded-xl px-2 py-3 text-[11px] font-medium truncate press-effect flex flex-col items-center justify-center gap-1.5" id="rec-wallet-display">
-                            <i class="ph ph-wallet text-base text-app-mut"></i>
-                            <span class="truncate w-full text-center">Account</span>
+                            <i class="ph ph-wallet text-base text-app-mut"></i><span class="truncate w-full text-center">Account</span>
                         </button>
                     </div>
-                    
                     <button type="button" onclick="addRecurringPayment()" class="w-full py-3.5 rounded-xl bg-app-text text-app-bg text-sm font-semibold press-effect">Save Subscription</button>
                 </div>
-                
                 <h3 class="text-xs font-medium text-app-mut uppercase tracking-wider px-1 mb-3">Active Subscriptions</h3>
                 <div id="recurring-list" class="flex flex-col gap-2.5 pb-4"></div>
             </div>
         </div>
 
-        <!-- Currency Sheet -->
+        <!-- CURRENCY SHEET -->
         <div id="currency-sheet" class="sheet-panel absolute bottom-0 w-full max-h-[80dvh] bg-app-sec border-t border-app-border rounded-t-[32px] z-50 transform translate-y-full transition-transform duration-300 flex flex-col">
             <div data-drag-sheet="currency-sheet" class="w-full pt-6 pb-8 -mb-4 flex justify-center cursor-grab shrink-0">
                 <div class="w-14 h-1.5 bg-app-border rounded-full pointer-events-none"></div>
             </div>
             <div class="px-6 pb-8 pt-1 overflow-y-auto no-scrollbar">
-                <div class="flex items-center justify-between mb-4">
-                    <h2 class="text-lg font-semibold">Select Currency</h2>
-                </div>
+                <h2 class="text-lg font-semibold mb-4">Select Currency</h2>
                 <div id="currency-list" class="flex flex-col gap-2.5"></div>
             </div>
         </div>
 
-        <!-- Settle Up Sheet -->
+        <!-- SETTLE SHEET -->
         <div id="settle-sheet" class="sheet-panel absolute bottom-0 w-full bg-app-sec border-t border-app-border rounded-t-[32px] z-50 transform translate-y-full transition-transform duration-300 flex flex-col">
             <div data-drag-sheet="settle-sheet" class="w-full pt-6 pb-8 -mb-4 flex justify-center cursor-grab shrink-0">
                 <div class="w-14 h-1.5 bg-app-border rounded-full pointer-events-none"></div>
@@ -434,68 +359,97 @@
             <div class="px-6 pb-8 pt-1">
                 <div class="flex items-center justify-between mb-3">
                     <h2 class="text-lg font-semibold">Settle Balance</h2>
-                    <div class="flex items-center gap-2">
-                        <button id="delete-settle-btn" type="button" onclick="deleteSettlement()" class="hidden w-8 h-8 rounded-full bg-app-red/15 text-app-red flex items-center justify-center">
-                            <i class="ph ph-trash text-sm"></i>
-                        </button>
-                    </div>
+                    <button id="delete-settle-btn" type="button" onclick="deleteSettlement()" class="hidden w-8 h-8 rounded-full bg-app-red/15 text-app-red flex items-center justify-center"><i class="ph ph-trash text-sm"></i></button>
                 </div>
                 <p id="settle-msg" class="text-xs text-app-mut mb-4"></p>
-                <div class="bg-app-bg border border-app-border rounded-2xl px-4 py-3 mb-4 flex items-center">
+                <div class="bg-app-bg border border-app-border rounded-2xl px-4 py-3 mb-2 flex items-center">
                     <span class="text-xl font-semibold text-app-mut mr-2 currency-symbol">₹</span>
-                    <input id="settle-amount" type="number" step="0.01" class="w-full bg-transparent text-xl font-semibold text-app-text outline-none">
+                    <input id="settle-amount" type="number" step="0.01" oninput="handleSettleInput()" class="w-full bg-transparent text-xl font-semibold text-app-text outline-none">
                 </div>
-                <div id="settle-wallet-grid" class="mb-5"></div>
+                <div id="settle-writeoff-container" class="hidden items-center justify-between mt-3 mb-4 px-1">
+                    <span class="text-xs text-app-mut" id="settle-writeoff-msg">Write-off difference?</span>
+                    <div class="w-11 h-6 rounded-full p-0.5 transition-colors bg-app-card border border-app-border cursor-pointer" id="settle-writeoff-toggle" onclick="toggleWriteOff()">
+                        <div class="w-5 h-5 rounded-full bg-white transition-transform translate-x-0" id="settle-writeoff-knob"></div>
+                    </div>
+                </div>
+                <div id="settle-wallet-grid" class="mt-4 mb-5"></div>
                 <button type="button" onclick="saveSettlement()" class="w-full py-3.5 rounded-2xl bg-app-text text-app-bg font-semibold text-sm press-effect">Confirm Settlement</button>
             </div>
         </div>
 
-        <!-- Edit Display Name Sheet (Dark Theme) -->
+        <!-- EDIT NAME SHEET -->
         <div id="edit-name-sheet" class="sheet-panel absolute bottom-0 w-full bg-app-sec border-t border-app-border rounded-t-[32px] z-[60] transform translate-y-full transition-transform duration-300 flex flex-col">
             <div data-drag-sheet="edit-name-sheet" class="w-full pt-6 pb-8 -mb-4 flex justify-center cursor-grab shrink-0">
                 <div class="w-14 h-1.5 bg-app-border rounded-full pointer-events-none"></div>
             </div>
             <div class="px-6 pb-8 pt-2">
-                <div class="flex items-center justify-between mb-5">
-                    <h2 class="text-lg font-semibold">Edit Display Name</h2>
-                </div>
+                <h2 class="text-lg font-semibold mb-5">Edit Display Name</h2>
                 <label class="text-xs font-medium text-app-mut block mb-2">Your Name</label>
-                <input id="edit-name-input" type="text" placeholder="Enter your name" class="w-full bg-app-bg border border-app-border rounded-2xl px-4 py-3.5 text-sm text-app-text outline-none focus:border-app-text mb-5" onkeydown="if(event.key==='Enter')saveUserName()">
+                <input id="edit-name-input" type="text" placeholder="Enter your name" class="w-full bg-app-bg border border-app-border rounded-2xl px-4 py-3.5 text-sm text-app-text outline-none mb-5" onkeydown="if(event.key==='Enter')saveUserName()">
                 <button type="button" onclick="saveUserName()" class="w-full py-3.5 rounded-2xl bg-app-text text-app-bg font-semibold text-sm press-effect">Save Name</button>
             </div>
         </div>
 
-        <!-- Clear Data Sheet -->
-        <div id="clear-data-sheet" class="sheet-panel absolute bottom-0 w-full bg-app-sec border-t border-app-border rounded-t-[32px] z-50 transform translate-y-full transition-transform duration-300 flex flex-col">
-            <div data-drag-sheet="clear-data-sheet" class="w-full pt-6 pb-8 -mb-4 flex justify-center cursor-grab shrink-0">
+        <!-- DEBTS SHEET -->
+        <div id="debts-sheet" class="sheet-panel absolute bottom-0 w-full max-h-[85dvh] bg-app-sec border-t border-app-border rounded-t-[32px] z-50 transform translate-y-full transition-transform duration-300 flex flex-col">
+            <div data-drag-sheet="debts-sheet" class="w-full pt-6 pb-8 -mb-4 flex justify-center cursor-grab shrink-0">
                 <div class="w-14 h-1.5 bg-app-border rounded-full pointer-events-none"></div>
             </div>
-            <div class="px-6 py-4">
-                <h2 class="text-lg font-semibold mb-2">Clear All Data?</h2>
-                <p class="text-xs text-app-mut mb-6">This will permanently remove all transactions, accounts, and budgets.</p>
-                <div class="grid grid-cols-2 gap-3">
-                    <button type="button" onclick="closeSheet('clear-data-sheet')" class="py-3.5 rounded-2xl bg-app-card border border-app-border text-sm font-semibold">Cancel</button>
-                    <button type="button" onclick="confirmClearData()" class="py-3.5 rounded-2xl bg-app-red text-[#101010] text-sm font-semibold">Clear Everything</button>
+            <div class="px-6 pb-8 pt-1 overflow-y-auto no-scrollbar">
+                <div class="flex items-center justify-between mb-4">
+                    <h2 class="text-lg font-semibold">Debts</h2>
+                    <button type="button" onclick="openDebtForm()" class="px-3 py-1.5 rounded-full bg-app-text text-app-bg text-xs font-semibold press-effect">+ Add</button>
                 </div>
+                <div id="debts-summary"></div>
+                <div id="debts-list"></div>
             </div>
         </div>
 
-        <!-- Logout Sheet -->
-        <div id="logout-sheet" class="sheet-panel absolute bottom-0 w-full bg-app-sec border-t border-app-border rounded-t-[32px] z-50 transform translate-y-full transition-transform duration-300 flex flex-col">
-            <div data-drag-sheet="logout-sheet" class="w-full pt-6 pb-8 -mb-4 flex justify-center cursor-grab shrink-0">
+        <!-- DEBT FORM SHEET -->
+        <div id="debt-form-sheet" class="sheet-panel absolute bottom-0 w-full max-h-[88dvh] bg-app-sec border-t border-app-border rounded-t-[32px] z-[60] transform translate-y-full transition-transform duration-300 flex flex-col">
+            <div data-drag-sheet="debt-form-sheet" class="w-full pt-6 pb-8 -mb-4 flex justify-center cursor-grab shrink-0">
                 <div class="w-14 h-1.5 bg-app-border rounded-full pointer-events-none"></div>
             </div>
-            <div class="px-6 py-4">
-                <h2 class="text-lg font-semibold mb-2">Log Out / Switch Account?</h2>
-                <p class="text-xs text-app-mut mb-6">Your cloud-synced records remain safely stored under your Google account.</p>
-                <div class="grid grid-cols-2 gap-3">
-                    <button type="button" onclick="closeSheet('logout-sheet')" class="py-3.5 rounded-2xl bg-app-card border border-app-border text-sm font-semibold">Cancel</button>
-                    <button type="button" onclick="confirmLogout()" class="py-3.5 rounded-2xl bg-app-text text-app-bg text-sm font-semibold">Continue</button>
+            <div class="px-6 pb-8 pt-1 overflow-y-auto no-scrollbar">
+                <div class="flex items-center justify-between mb-4">
+                    <h2 id="debt-form-title" class="text-lg font-semibold">Add Debt</h2>
+                    <button id="delete-debt-btn" type="button" onclick="deleteDebt()" class="hidden w-8 h-8 rounded-full bg-app-red/15 text-app-red flex items-center justify-center"><i class="ph ph-trash text-sm"></i></button>
                 </div>
+                <div class="flex gap-1.5 bg-app-bg p-1 rounded-2xl border border-app-border mb-4">
+                    <button id="debt-type-lent" type="button" onclick="setDebtType('lent')" class="flex-1 py-2 rounded-xl text-xs font-medium bg-app-border text-app-text">I Lent Money</button>
+                    <button id="debt-type-borrowed" type="button" onclick="setDebtType('borrowed')" class="flex-1 py-2 rounded-xl text-xs font-medium text-app-mut">I Borrowed</button>
+                </div>
+                <div class="mb-4">
+                    <span class="text-xs font-medium text-app-mut block mb-1.5">Person's Name</span>
+                    <input id="debt-person" type="text" placeholder="e.g. Rahul" class="w-full bg-app-bg border border-app-border rounded-2xl px-4 py-3 text-sm text-app-text outline-none">
+                </div>
+                <div class="mb-4">
+                    <span class="text-xs font-medium text-app-mut block mb-1.5">Total Amount</span>
+                    <div class="bg-app-bg border border-app-border rounded-2xl px-4 py-3 flex items-center">
+                        <span class="text-base font-semibold text-app-mut mr-2 currency-symbol">₹</span>
+                        <input id="debt-amount" type="number" step="0.01" placeholder="0.00" class="w-full bg-transparent text-base font-semibold text-app-text outline-none">
+                    </div>
+                </div>
+                <div class="mb-4">
+                    <span class="text-xs font-medium text-app-mut block mb-1.5">Note (Optional)</span>
+                    <input id="debt-note" type="text" placeholder="e.g. Rent split for Jan" class="w-full bg-app-bg border border-app-border rounded-2xl px-4 py-3 text-xs text-app-text outline-none">
+                </div>
+                <div class="mb-5">
+                    <span class="text-xs font-medium text-app-mut block mb-1.5">Record Payment</span>
+                    <div class="flex gap-2 mb-3">
+                        <div class="flex-1 bg-app-bg border border-app-border rounded-xl px-3 py-2 flex items-center">
+                            <span class="text-xs text-app-mut mr-1 currency-symbol">₹</span>
+                            <input id="debt-payment-amount" type="number" step="0.01" placeholder="0.00" class="w-full bg-transparent text-sm text-app-text outline-none">
+                        </div>
+                        <button type="button" onclick="addDebtPayment()" class="px-4 py-2 rounded-xl bg-app-text text-app-bg text-xs font-semibold press-effect">Add</button>
+                    </div>
+                    <div id="debt-payments-list"></div>
+                </div>
+                <button type="button" onclick="saveDebt()" class="w-full py-3.5 rounded-2xl bg-app-text text-app-bg font-semibold text-sm press-effect">Save Debt</button>
             </div>
         </div>
 
-        <!-- Option Picker Modal (z-[70]) -->
+        <!-- OPTION PICKER MODAL -->
         <div id="option-picker-overlay" onclick="closeOptionPicker()" class="hidden opacity-0 transition-opacity duration-200 absolute inset-0 bg-black/80 z-[65]"></div>
         <div id="option-picker-modal" class="hidden flex-col absolute bottom-0 w-full max-h-[75dvh] bg-[#141416] border-t border-[#262626] rounded-t-[32px] z-[70] transform translate-y-full transition-transform duration-300">
             <div data-drag-sheet="option-picker-modal" class="w-full pt-6 pb-8 -mb-4 flex justify-center cursor-grab shrink-0">
@@ -508,7 +462,7 @@
             <div id="option-picker-body" class="px-6 pb-8 overflow-y-auto no-scrollbar"></div>
         </div>
 
-        <!-- Calendar Picker Sheet (z-[70]) -->
+        <!-- CALENDAR SHEET -->
         <div id="calendar-overlay" onclick="closeCalendarSheet()" class="hidden opacity-0 transition-opacity duration-200 absolute inset-0 bg-black/80 z-[65]"></div>
         <div id="calendar-sheet" class="absolute bottom-0 w-full bg-[#141416] border-t border-[#262626] rounded-t-[32px] z-[70] transform translate-y-full transition-transform duration-300 flex flex-col">
             <div data-drag-sheet="calendar-sheet" class="w-full pt-6 pb-8 -mb-4 flex justify-center cursor-grab shrink-0">
@@ -525,6 +479,18 @@
                 </div>
                 <div id="calendar-days" class="grid grid-cols-7 gap-y-1.5 mb-5"></div>
                 <button type="button" onclick="confirmCalendarDate()" class="w-full py-3.5 rounded-2xl bg-white text-[#101010] text-sm font-semibold press-effect">Select Date</button>
+            </div>
+        </div>
+
+        <!-- CENTERED CONFIRM MODAL -->
+        <div id="center-confirm-overlay" class="hidden opacity-0 transition-opacity duration-200 absolute inset-0 bg-black/80 z-[85] items-center justify-center p-6" onclick="closeCenterConfirm()">
+            <div id="center-confirm-box" class="w-full max-w-xs bg-app-sec border border-app-border rounded-3xl p-6 opacity-0 scale-95 transition-all duration-200" onclick="event.stopPropagation()">
+                <h2 id="center-confirm-title" class="text-lg font-semibold mb-2">Are you sure?</h2>
+                <p id="center-confirm-msg" class="text-xs text-app-mut mb-6"></p>
+                <div class="grid grid-cols-2 gap-3">
+                    <button type="button" onclick="closeCenterConfirm()" class="py-3 rounded-2xl bg-app-card border border-app-border text-sm font-semibold press-effect">Cancel</button>
+                    <button id="center-confirm-ok" type="button" class="py-3 rounded-2xl bg-app-text text-app-bg text-sm font-semibold press-effect">Confirm</button>
+                </div>
             </div>
         </div>
     </div>
@@ -557,36 +523,23 @@
             { code: 'AED', symbol: 'د.إ', name: 'UAE Dirham' }
         ];
 
-        /* Extremely safe standard Phosphor icons only, no complex variants */
         const CATEGORY_ICONS = [
-            'ph-tag', 'ph-fork-knife', 'ph-car', 'ph-shopping-bag', 'ph-shopping-cart',
-            'ph-lightning', 'ph-film-strip', 'ph-arrows-clockwise', 'ph-heartbeat',
-            'ph-dots-three-circle', 'ph-airplane', 'ph-map-pin', 'ph-users',
-            'ph-hand-coins', 'ph-briefcase', 'ph-laptop', 'ph-arrow-u-up-left',
-            'ph-receipt', 'ph-graduation-cap', 'ph-video-camera', 'ph-game-controller',
-            'ph-monitor', 'ph-coffee', 'ph-hamburger', 'ph-pizza', 'ph-wine',
-            'ph-t-shirt', 'ph-sneaker', 'ph-house', 'ph-paint-brush', 'ph-paw-print',
-            'ph-book', 'ph-bicycle', 'ph-barbell', 'ph-music-note', 'ph-camera',
-            'ph-train', 'ph-bus', 'ph-gas-pump', 'ph-money', 'ph-credit-card',
-            'ph-bank', 'ph-chart-bar', 'ph-gift', 'ph-smiley', 'ph-baby',
-            'ph-first-aid-kit', 'ph-pill', 'ph-tooth', 'ph-scissors', 'ph-drop',
-            'ph-fire', 'ph-plug', 'ph-wifi-high', 'ph-phone', 'ph-wrench',
-            'ph-desktop', 'ph-device-mobile', 'ph-watch', 'ph-headphones',
-            'ph-basket', 'ph-storefront', 'ph-package', 'ph-truck', 'ph-boat',
-            'ph-motorcycle', 'ph-scooter', 'ph-taxi', 'ph-tent', 'ph-tree',
-            'ph-plant', 'ph-flower', 'ph-dog', 'ph-cat', 'ph-bird',
-            'ph-fish', 'ph-bug', 'ph-basketball', 'ph-tennis-ball', 'ph-volleyball',
-            'ph-football', 'ph-baseball', 'ph-trophy', 'ph-medal', 'ph-ticket',
-            'ph-popcorn', 'ph-microphone', 'ph-speaker-hifi', 'ph-radio', 'ph-sunglasses',
-            'ph-smiley-blank', 'ph-balloon', 'ph-cake', 'ph-beer-bottle', 'ph-beer-glass',
-            'ph-martini', 'ph-brandy', 'ph-cooking-pot', 'ph-bowl', 'ph-ice-cream',
-            'ph-orange-slice', 'ph-podcast', 'ph-carrot', 'ph-bed', 'ph-armchair',
-            'ph-bathtub', 'ph-shower', 'ph-toilet', 'ph-thermometer', 'ph-snowflake',
-            'ph-sun', 'ph-moon', 'ph-cloud-rain', 'ph-umbrella',
-            'ph-key', 'ph-lock', 'ph-wallet', 'ph-coins', 'ph-vault',
-            'ph-piggy-bank', 'ph-calculator', 'ph-currency-circle-dollar', 'ph-newspaper', 'ph-envelope',
-            'ph-paper-plane-tilt', 'ph-printer', 'ph-clipboard', 'ph-folder', 'ph-push-pin',
-            'ph-flag', 'ph-map', 'ph-compass', 'ph-binoculars', 'ph-books'
+            'ph-tag','ph-fork-knife','ph-car','ph-shopping-bag','ph-shopping-cart','ph-lightning',
+            'ph-film-strip','ph-arrows-clockwise','ph-heartbeat','ph-airplane','ph-map-pin','ph-users',
+            'ph-briefcase','ph-laptop','ph-receipt','ph-graduation-cap','ph-video-camera','ph-game-controller',
+            'ph-monitor','ph-coffee','ph-hamburger','ph-pizza','ph-wine','ph-t-shirt','ph-sneaker','ph-house',
+            'ph-paint-brush','ph-paw-print','ph-book','ph-bicycle','ph-barbell','ph-music-note','ph-camera',
+            'ph-train','ph-bus','ph-money','ph-credit-card','ph-bank','ph-chart-bar','ph-gift','ph-smiley',
+            'ph-baby','ph-pill','ph-scissors','ph-drop','ph-fire','ph-plug','ph-phone','ph-wrench','ph-desktop',
+            'ph-device-mobile','ph-watch','ph-headphones','ph-basket','ph-storefront','ph-package','ph-truck',
+            'ph-boat','ph-motorcycle','ph-scooter','ph-taxi','ph-tent','ph-tree','ph-plant','ph-flower','ph-dog',
+            'ph-cat','ph-bird','ph-fish','ph-basketball','ph-tennis-ball','ph-volleyball','ph-football',
+            'ph-baseball','ph-trophy','ph-medal','ph-ticket','ph-microphone','ph-radio','ph-sunglasses',
+            'ph-balloon','ph-cake','ph-cooking-pot','ph-ice-cream','ph-carrot','ph-bed','ph-armchair','ph-bathtub',
+            'ph-shower','ph-toilet','ph-thermometer','ph-snowflake','ph-sun','ph-moon','ph-cloud-rain',
+            'ph-umbrella','ph-key','ph-lock','ph-wallet','ph-coins','ph-piggy-bank','ph-calculator','ph-newspaper',
+            'ph-envelope','ph-printer','ph-clipboard','ph-folder','ph-push-pin','ph-flag','ph-map','ph-compass',
+            'ph-binoculars','ph-books'
         ];
 
         const ACCOUNT_TYPES = [
@@ -596,15 +549,11 @@
             { value: 'Cash Account', label: 'Cash Account', icon: 'ph-money' }
         ];
 
-        const INDIAN_BANKS = [
-            'HDFC Bank', 'ICICI Bank', 'State Bank of India', 'Axis Bank',
-            'Kotak Mahindra Bank', 'IndusInd Bank', 'Yes Bank', 'Punjab National Bank',
-            'Bank of Baroda', 'IDFC FIRST Bank', 'Federal Bank', 'Other Bank'
-        ];
+        const INDIAN_BANKS = ['HDFC Bank','ICICI Bank','State Bank of India','Axis Bank','Kotak Mahindra Bank','IndusInd Bank','Yes Bank','Punjab National Bank','Bank of Baroda','IDFC FIRST Bank','Federal Bank','Other Bank'];
 
         const PAYMENT_METHODS = [
-            { id: 'UPI', label: 'UPI', icon: 'ph-qr-code', subtypes: ['Google Pay', 'PhonePe', 'Paytm', 'CRED', 'BHIM'] },
-            { id: 'Cards', label: 'Cards', icon: 'ph-credit-card', cardTypes: ['Debit Card', 'Credit Card'], cardNetworks: ['Visa', 'Mastercard', 'RuPay', 'Amex'] },
+            { id: 'UPI', label: 'UPI', icon: 'ph-qr-code', subtypes: ['Google Pay','PhonePe','Paytm','CRED','BHIM'] },
+            { id: 'Cards', label: 'Cards', icon: 'ph-credit-card', cardTypes: ['Debit Card','Credit Card'], cardNetworks: ['Visa','Mastercard','RuPay','Amex'] },
             { id: 'Cash', label: 'Cash', icon: 'ph-money' },
             { id: 'Net Banking', label: 'NetBank', icon: 'ph-globe' }
         ];
@@ -618,14 +567,14 @@
                 { name: 'Entertainment', icon: 'ph-film-strip' },
                 { name: 'Subscriptions', icon: 'ph-arrows-clockwise' },
                 { name: 'Health', icon: 'ph-heartbeat' },
-                { name: 'Other', icon: 'ph-dots-three-circle' }
+                { name: 'Other', icon: 'ph-tag' }
             ],
             income: [
                 { name: 'Allowance', icon: 'ph-hand-coins' },
                 { name: 'Salary', icon: 'ph-briefcase' },
                 { name: 'Freelance', icon: 'ph-laptop' },
                 { name: 'Refund', icon: 'ph-arrow-u-up-left' },
-                { name: 'Other', icon: 'ph-dots-three-circle' }
+                { name: 'Other', icon: 'ph-tag' }
             ],
             split: [
                 { name: 'Food', icon: 'ph-fork-knife' },
@@ -644,12 +593,8 @@
         let firebaseDb = null;
 
         function loadJSON(key, fallback) {
-            try {
-                const raw = localStorage.getItem(key);
-                return raw ? JSON.parse(raw) : fallback;
-            } catch (_) {
-                return fallback;
-            }
+            try { const raw = localStorage.getItem(key); return raw ? JSON.parse(raw) : fallback; }
+            catch (_) { return fallback; }
         }
 
         let appCategories = loadJSON('fintly_categories', JSON.parse(JSON.stringify(DEFAULT_CATEGORIES)));
@@ -657,10 +602,7 @@
         const savedProfile = loadJSON('fintly_auth_profile', null);
 
         const state = {
-            view: 'home',
-            homeFilter: 'all',
-            manageCatType: 'expense',
-            pickerContext: '',
+            view: 'home', homeFilter: 'all', manageCatType: 'expense', pickerContext: '',
             isAuthenticated: localStorage.getItem('fintly_auth') === 'true',
             isLoggedOut: localStorage.getItem('vyaya_logged_out') === 'true',
             appLock: localStorage.getItem('fintly_applock') === 'true',
@@ -676,10 +618,9 @@
             transactions: loadJSON('fintly_transactions', []),
             budgets: loadJSON('fintly_budgets', { total: 25000, categories: {} }),
             recurring: loadJSON('fintly_recurring', []),
-            draftTx: {},
-            draftAccount: {},
+            debts: loadJSON('fintly_debts', []),
+            draftTx: {}, draftAccount: {}, draftSettle: {}, draftDebt: {},
             draftRecurring: { category: 'Subscriptions', freq: 'monthly', accountId: null },
-            draftSettle: {},
             pendingCategoryIcon: 'ph-tag'
         };
 
@@ -708,7 +649,6 @@
                         : window.firebase.initializeApp(FIREBASE_CONFIG);
                     firebaseAuth = window.firebase.auth();
                     firebaseDb = window.firebase.firestore();
-
                     firebaseAuth.onAuthStateChanged(async (user) => {
                         if (user && !state.isLoggedOut) {
                             state.isAuthenticated = true;
@@ -722,9 +662,7 @@
                         }
                     });
                 }
-            } catch (e) {
-                console.warn('Firebase init warning:', e);
-            }
+            } catch (e) { console.warn('Firebase init warning:', e); }
         }
 
         async function pullCloudData(uid) {
@@ -738,6 +676,7 @@
                     if (Array.isArray(data.accounts)) state.accounts = data.accounts;
                     if (data.budgets) state.budgets = data.budgets;
                     if (Array.isArray(data.recurring)) state.recurring = data.recurring;
+                    if (Array.isArray(data.debts)) state.debts = data.debts;
                     if (data.currency) state.currency = data.currency;
                     if (data.appCategories) appCategories = data.appCategories;
                     if (data.userName) {
@@ -746,9 +685,7 @@
                     }
                     persistLocalOnly();
                 }
-            } catch (e) {
-                console.warn('Cloud pull warning:', e);
-            }
+            } catch (e) { console.warn('Cloud pull warning:', e); }
             cloudReadyForWrites = true;
         }
 
@@ -760,28 +697,43 @@
                     accounts: state.accounts,
                     budgets: state.budgets,
                     recurring: state.recurring,
+                    debts: state.debts,
                     currency: state.currency,
                     appCategories: appCategories,
                     userName: state.userName,
                     updatedAt: new Date().toISOString()
                 }, { merge: true });
-            } catch (e) {
-                console.warn('Cloud push warning:', e);
-            }
+            } catch (e) { console.warn('Cloud push warning:', e); }
         }
 
-        function persistLocalOnly() {
-            localStorage.setItem('fintly_auth', state.isAuthenticated ? 'true' : 'false');
-            localStorage.setItem('fintly_applock', state.appLock ? 'true' : 'false');
-            localStorage.setItem('vyaya_username', state.userName);
-            localStorage.setItem('fintly_currency', JSON.stringify(state.currency));
-            localStorage.setItem('fintly_accounts', JSON.stringify(state.accounts));
-            localStorage.setItem('fintly_transactions', JSON.stringify(state.transactions));
-            localStorage.setItem('fintly_budgets', JSON.stringify(state.budgets));
-            localStorage.setItem('fintly_recurring', JSON.stringify(state.recurring));
-            localStorage.setItem('fintly_categories', JSON.stringify(appCategories));
-            localStorage.setItem('fintly_pm_prefs', JSON.stringify(paymentPrefs));
+        function writeLocalNow() {
+            try {
+                localStorage.setItem('fintly_auth', state.isAuthenticated ? 'true' : 'false');
+                localStorage.setItem('fintly_applock', state.appLock ? 'true' : 'false');
+                localStorage.setItem('vyaya_username', state.userName);
+                localStorage.setItem('fintly_currency', JSON.stringify(state.currency));
+                localStorage.setItem('fintly_accounts', JSON.stringify(state.accounts));
+                localStorage.setItem('fintly_transactions', JSON.stringify(state.transactions));
+                localStorage.setItem('fintly_budgets', JSON.stringify(state.budgets));
+                localStorage.setItem('fintly_recurring', JSON.stringify(state.recurring));
+                localStorage.setItem('fintly_debts', JSON.stringify(state.debts));
+                localStorage.setItem('fintly_categories', JSON.stringify(appCategories));
+                localStorage.setItem('fintly_pm_prefs', JSON.stringify(paymentPrefs));
+            } catch (_) {}
         }
+
+        let _persistRAF = 0;
+        function persistLocalOnly() {
+            if (_persistRAF) return;
+            _persistRAF = requestAnimationFrame(() => {
+                _persistRAF = 0;
+                writeLocalNow();
+            });
+        }
+
+        window.addEventListener('pagehide', () => {
+            if (_persistRAF) { cancelAnimationFrame(_persistRAF); _persistRAF = 0; writeLocalNow(); }
+        });
 
         function saveState() {
             persistLocalOnly();
@@ -791,15 +743,18 @@
         }
 
         function updateCurrencySymbols() {
-            document.querySelectorAll('.currency-symbol').forEach(el => {
-                el.textContent = state.currency.symbol;
-            });
+            document.querySelectorAll('.currency-symbol').forEach(el => { el.textContent = state.currency.symbol; });
         }
 
+        const _numFmt = { locale: '', fmt: null };
         function formatCurrency(val) {
             const num = parseFloat(val) || 0;
             const locale = state.currency.code === 'INR' ? 'en-IN' : 'en-US';
-            return state.currency.symbol + num.toLocaleString(locale, { minimumFractionDigits: 0, maximumFractionDigits: 2 });
+            if (_numFmt.locale !== locale) {
+                _numFmt.locale = locale;
+                _numFmt.fmt = new Intl.NumberFormat(locale, { minimumFractionDigits: 0, maximumFractionDigits: 2 });
+            }
+            return state.currency.symbol + _numFmt.fmt.format(num);
         }
 
         function formatDate(iso) {
@@ -846,15 +801,8 @@
             return `<span class="text-sm leading-none">${icon}</span>`;
         }
 
-        function hideAuthScreen() {
-            const el = document.getElementById('auth-screen');
-            if (el) el.classList.add('hidden');
-        }
-
-        function showAuthScreen() {
-            const el = document.getElementById('auth-screen');
-            if (el) el.classList.remove('hidden');
-        }
+        function hideAuthScreen() { const el = document.getElementById('auth-screen'); if (el) el.classList.add('hidden'); }
+        function showAuthScreen() { const el = document.getElementById('auth-screen'); if (el) el.classList.remove('hidden'); }
 
         function switchView(view) {
             state.view = view;
@@ -872,6 +820,296 @@
             else if (state.view === 'profile') renderProfile();
         }
 
+        /* ============================================================
+           BACK KEY + MODAL SENTINEL
+           ============================================================ */
+        let backSentinelActive = false;
+        let _inPopstate = false;
+
+        function isAnyModalOpen() {
+            if (openSheetsStack.length > 0) return true;
+            if (!document.getElementById('option-picker-modal').classList.contains('hidden')) return true;
+            if (!document.getElementById('calendar-sheet').classList.contains('translate-y-full')) return true;
+            if (!document.getElementById('center-confirm-overlay').classList.contains('hidden')) return true;
+            return false;
+        }
+
+        function ensureBackSentinel() {
+            if (!backSentinelActive) {
+                backSentinelActive = true;
+                history.pushState({ fintlyModal: true }, '');
+            }
+        }
+
+        function maybeReleaseBackSentinel() {
+            if (_inPopstate) return;
+            if (backSentinelActive && !isAnyModalOpen()) {
+                backSentinelActive = false;
+                if (history.state && history.state.fintlyModal) {
+                    history.back();
+                }
+            }
+        }
+
+        window.addEventListener('popstate', () => {
+            if (!isAnyModalOpen()) { backSentinelActive = false; return; }
+            _inPopstate = true;
+            try {
+                if (!document.getElementById('center-confirm-overlay').classList.contains('hidden')) {
+                    closeCenterConfirm();
+                } else if (!document.getElementById('calendar-sheet').classList.contains('translate-y-full')) {
+                    closeCalendarSheet();
+                } else if (!document.getElementById('option-picker-modal').classList.contains('hidden')) {
+                    closeOptionPicker();
+                } else if (openSheetsStack.length > 0) {
+                    closeSheet(openSheetsStack[openSheetsStack.length - 1]);
+                }
+            } finally {
+                _inPopstate = false;
+            }
+            if (isAnyModalOpen()) {
+                history.pushState({ fintlyModal: true }, '');
+                backSentinelActive = true;
+            } else {
+                backSentinelActive = false;
+            }
+        });
+
+        /* ============================================================
+           CENTERED CONFIRM
+           ============================================================ */
+        let _centerConfirmCb = null;
+
+        function showCenterConfirm({ title, msg, okText = 'Confirm', danger = false, onConfirm }) {
+            document.getElementById('center-confirm-title').textContent = title || 'Are you sure?';
+            document.getElementById('center-confirm-msg').textContent = msg || '';
+            const okBtn = document.getElementById('center-confirm-ok');
+            okBtn.textContent = okText;
+            okBtn.className = danger
+                ? 'py-3 rounded-2xl bg-app-red text-[#101010] text-sm font-semibold press-effect'
+                : 'py-3 rounded-2xl bg-app-text text-app-bg text-sm font-semibold press-effect';
+            okBtn.onclick = () => {
+                const cb = _centerConfirmCb;
+                closeCenterConfirm();
+                if (cb) cb();
+            };
+            _centerConfirmCb = onConfirm || null;
+
+            const overlay = document.getElementById('center-confirm-overlay');
+            const box = document.getElementById('center-confirm-box');
+            overlay.classList.remove('hidden');
+            overlay.classList.add('flex');
+            ensureBackSentinel();
+            requestAnimationFrame(() => {
+                overlay.classList.remove('opacity-0');
+                box.classList.remove('opacity-0', 'scale-95');
+                box.classList.add('opacity-100', 'scale-100');
+            });
+        }
+
+        function closeCenterConfirm() {
+            const overlay = document.getElementById('center-confirm-overlay');
+            const box = document.getElementById('center-confirm-box');
+            if (!overlay || overlay.classList.contains('hidden')) return;
+            overlay.classList.add('opacity-0');
+            box.classList.remove('opacity-100', 'scale-100');
+            box.classList.add('opacity-0', 'scale-95');
+            setTimeout(() => {
+                overlay.classList.add('hidden');
+                overlay.classList.remove('flex');
+                maybeReleaseBackSentinel();
+            }, 200);
+            _centerConfirmCb = null;
+        }
+
+        /* ============================================================
+           DEBT TRACKER
+           ============================================================ */
+        function calcDebtRemaining(debt) {
+            const paid = (debt.payments || []).reduce((s, p) => s + (parseFloat(p.amount) || 0), 0);
+            return Math.max(0, (parseFloat(debt.amount) || 0) - paid);
+        }
+
+        function getDebtTotals() {
+            let owedToMe = 0, iOwe = 0;
+            state.debts.forEach(d => {
+                if (d.status === 'settled') return;
+                const rem = calcDebtRemaining(d);
+                if (d.type === 'lent') owedToMe += rem;
+                else iOwe += rem;
+            });
+            return { owedToMe, iOwe, net: owedToMe - iOwe };
+        }
+
+        function openDebtSheet() {
+            renderDebtsList();
+            openSheet('debts-sheet');
+        }
+
+        function renderDebtsList() {
+            const listEl = document.getElementById('debts-list');
+            const sumEl = document.getElementById('debts-summary');
+            if (!listEl || !sumEl) return;
+            const totals = getDebtTotals();
+            sumEl.innerHTML = `
+                <div class="bg-app-card smoke-card border border-app-border rounded-2xl p-5 mb-4">
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <p class="text-[11px] text-app-mut">Owed to you</p>
+                            <p class="text-lg font-semibold text-app-green mt-0.5">${formatCurrency(totals.owedToMe)}</p>
+                        </div>
+                        <div>
+                            <p class="text-[11px] text-app-mut">You owe</p>
+                            <p class="text-lg font-semibold text-app-red mt-0.5">${formatCurrency(totals.iOwe)}</p>
+                        </div>
+                    </div>
+                    <div class="mt-3 pt-3 border-t border-app-border/60">
+                        <p class="text-[11px] text-app-mut">Net debt</p>
+                        <p class="text-base font-semibold ${totals.net >= 0 ? 'text-app-green' : 'text-app-red'} mt-0.5">${totals.net >= 0 ? '+' : ''}${formatCurrency(Math.abs(totals.net))}</p>
+                    </div>
+                </div>
+            `;
+            const active = state.debts.filter(d => d.status !== 'settled');
+            if (active.length === 0) {
+                listEl.innerHTML = `<div class="text-center text-app-mut text-sm py-10 bg-app-card/40 border border-app-border rounded-2xl">No active debts. Tap + Add to track a loan or IOU.</div>`;
+                return;
+            }
+            listEl.innerHTML = active.map(debt => {
+                const remaining = calcDebtRemaining(debt);
+                const paidPct = debt.amount > 0 ? Math.min(100, ((debt.amount - remaining) / debt.amount) * 100) : 0;
+                const isLent = debt.type === 'lent';
+                return `
+                    <div onclick="openDebtForm('${debt.id}')" class="bg-app-bg border border-app-border rounded-2xl p-4 mb-2.5 cursor-pointer press-effect">
+                        <div class="flex items-center justify-between mb-2.5">
+                            <div class="flex items-center gap-3 min-w-0">
+                                <div class="w-10 h-10 rounded-full ${isLent ? 'bg-app-green/10 text-app-green' : 'bg-app-red/10 text-app-red'} flex items-center justify-center shrink-0">
+                                    <i class="ph ${isLent ? 'ph-hand-coins' : 'ph-hand-arrow-down'} text-lg"></i>
+                                </div>
+                                <div class="min-w-0">
+                                    <p class="text-sm font-medium truncate">${debt.person}</p>
+                                    <p class="text-[11px] text-app-mut truncate">${isLent ? 'You lent' : 'You borrowed'} • ${formatDate(debt.date)}</p>
+                                </div>
+                            </div>
+                            <div class="text-right shrink-0 ml-2">
+                                <p class="text-sm font-semibold ${isLent ? 'text-app-green' : 'text-app-red'}">${formatCurrency(remaining)}</p>
+                                <p class="text-[10px] text-app-mut">of ${formatCurrency(debt.amount)}</p>
+                            </div>
+                        </div>
+                        <div class="w-full h-1.5 bg-app-card rounded-full overflow-hidden">
+                            <div class="h-full ${isLent ? 'bg-app-green' : 'bg-app-red'} rounded-full" style="width: ${paidPct}%"></div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        let editingDebtId = null;
+
+        function openDebtForm(id) {
+            if (id) {
+                const debt = state.debts.find(d => d.id.toString() === id.toString());
+                if (!debt) return;
+                editingDebtId = debt.id;
+                state.draftDebt = { ...debt, payments: (debt.payments || []).map(p => ({ ...p })) };
+                document.getElementById('debt-form-title').textContent = 'Edit Debt';
+                document.getElementById('delete-debt-btn').classList.remove('hidden');
+            } else {
+                editingDebtId = null;
+                state.draftDebt = { person: '', type: 'lent', amount: '', date: new Date().toISOString(), note: '', payments: [] };
+                document.getElementById('debt-form-title').textContent = 'Add Debt';
+                document.getElementById('delete-debt-btn').classList.add('hidden');
+            }
+            document.getElementById('debt-person').value = state.draftDebt.person || '';
+            document.getElementById('debt-amount').value = state.draftDebt.amount || '';
+            document.getElementById('debt-note').value = state.draftDebt.note || '';
+            setDebtType(state.draftDebt.type || 'lent');
+            renderDebtPayments();
+            openSheet('debt-form-sheet');
+        }
+
+        function setDebtType(type) {
+            state.draftDebt.type = type;
+            document.getElementById('debt-type-lent').className = type === 'lent'
+                ? 'flex-1 py-2 rounded-xl text-xs font-medium bg-app-border text-app-text'
+                : 'flex-1 py-2 rounded-xl text-xs font-medium text-app-mut';
+            document.getElementById('debt-type-borrowed').className = type === 'borrowed'
+                ? 'flex-1 py-2 rounded-xl text-xs font-medium bg-app-border text-app-text'
+                : 'flex-1 py-2 rounded-xl text-xs font-medium text-app-mut';
+        }
+
+        function renderDebtPayments() {
+            const box = document.getElementById('debt-payments-list');
+            if (!box) return;
+            const payments = state.draftDebt.payments || [];
+            if (payments.length === 0) {
+                box.innerHTML = '<p class="text-[11px] text-app-mut text-center py-3">No payments recorded yet</p>';
+                return;
+            }
+            box.innerHTML = payments.map((p, idx) => `
+                <div class="flex items-center justify-between bg-app-bg border border-app-border rounded-xl px-3 py-2 mb-1.5">
+                    <div>
+                        <p class="text-xs font-medium">${formatCurrency(p.amount)}</p>
+                        <p class="text-[10px] text-app-mut">${formatDate(p.date)}${p.note ? ' • ' + p.note : ''}</p>
+                    </div>
+                    <button type="button" onclick="removeDebtPayment(${idx})" class="text-app-mut hover:text-app-red p-1"><i class="ph ph-x text-sm"></i></button>
+                </div>
+            `).join('');
+        }
+
+        function addDebtPayment() {
+            const el = document.getElementById('debt-payment-amount');
+            const amt = parseFloat(el.value);
+            if (!amt || amt <= 0) return;
+            if (!state.draftDebt.payments) state.draftDebt.payments = [];
+            state.draftDebt.payments.push({ date: new Date().toISOString(), amount: +amt.toFixed(2), note: '' });
+            el.value = '';
+            renderDebtPayments();
+        }
+
+        function removeDebtPayment(idx) {
+            state.draftDebt.payments.splice(idx, 1);
+            renderDebtPayments();
+        }
+
+        function saveDebt() {
+            const person = (document.getElementById('debt-person').value || '').trim();
+            const amount = parseFloat(document.getElementById('debt-amount').value);
+            if (!person || !amount || amount <= 0) { showToast('Please enter a name and amount.'); return; }
+            const totalPaid = (state.draftDebt.payments || []).reduce((s, p) => s + (parseFloat(p.amount) || 0), 0);
+            const remaining = amount - totalPaid;
+            const status = remaining <= 0 ? 'settled' : 'active';
+            const debtData = {
+                id: editingDebtId !== null ? editingDebtId : Date.now(),
+                person,
+                type: state.draftDebt.type || 'lent',
+                amount: +amount.toFixed(2),
+                date: state.draftDebt.date || new Date().toISOString(),
+                note: (document.getElementById('debt-note').value || '').trim(),
+                payments: state.draftDebt.payments || [],
+                status
+            };
+            if (editingDebtId !== null) {
+                const idx = state.debts.findIndex(d => d.id.toString() === editingDebtId.toString());
+                if (idx > -1) state.debts[idx] = debtData;
+            } else {
+                state.debts.push(debtData);
+            }
+            saveState();
+            renderDebtsList();
+            closeSheet('debt-form-sheet');
+        }
+
+        function deleteDebt() {
+            if (editingDebtId === null) return;
+            state.debts = state.debts.filter(d => d.id.toString() !== editingDebtId.toString());
+            saveState();
+            renderDebtsList();
+            closeSheet('debt-form-sheet');
+        }
+
+        /* ============================================================
+           SPLITS
+           ============================================================ */
         function calculateSplits() {
             const balances = {};
             state.transactions.forEach(tx => {
@@ -926,7 +1164,9 @@
             if (changed) persistLocalOnly();
         }
 
-        /* --- View 1: Home --- */
+        /* ============================================================
+           VIEW 1: HOME
+           ============================================================ */
         function renderHome() {
             header.innerHTML = `
                 <div>
@@ -944,10 +1184,10 @@
                 netBalance += acc.accountType === 'Credit Card Account' ? -bal : bal;
             });
 
-            let totalIncome = 0;
-            let totalExpense = 0;
+            let totalIncome = 0, totalExpense = 0;
             state.transactions.forEach(tx => {
                 const amt = parseFloat(tx.amount) || 0;
+                if (tx.isWriteOff) return;
                 if (tx.type === 'income') totalIncome += amt;
                 else if (tx.type === 'expense') totalExpense += amt;
                 else if (tx.type === 'split') {
@@ -967,13 +1207,7 @@
                 `;
             }).join('');
 
-            const filters = [
-                { id: 'all', label: 'All' },
-                { id: 'expense', label: 'Expense' },
-                { id: 'income', label: 'Income' },
-                { id: 'split', label: 'Split' }
-            ];
-
+            const filters = [{ id: 'all', label: 'All' }, { id: 'expense', label: 'Expense' }, { id: 'income', label: 'Income' }, { id: 'split', label: 'Split' }];
             const filterHTML = filters.map(f => `
                 <button type="button" onclick="state.homeFilter='${f.id}';renderHome()" class="px-4 py-1.5 rounded-full text-xs font-medium border transition-colors press-effect ${state.homeFilter === f.id ? 'bg-app-text text-app-bg border-app-text' : 'bg-app-card border-app-border text-app-mut'}">${f.label}</button>
             `).join('');
@@ -983,33 +1217,29 @@
                 .sort((a, b) => new Date(b.date) - new Date(a.date));
 
             const txHTML = filteredTxs.length > 0 ? filteredTxs.map(tx => {
-                let sign = '-';
-                let color = 'text-app-text';
+                let sign = '-', color = 'text-app-text';
                 let title = tx.note || tx.category || 'Transaction';
                 let sub = (tx.category || tx.type) + ' • ' + formatDate(tx.date);
-
-                if (tx.type === 'income') {
-                    sign = '+';
-                    color = 'text-app-green';
-                } else if (tx.type === 'split') {
+                let clickFn = `editTransaction('${tx.id}')`;
+                if (tx.type === 'income') { sign = '+'; color = 'text-app-green'; }
+                else if (tx.type === 'split') {
                     sign = tx.splitPayer === 'Me' ? '+' : '-';
                     color = tx.splitPayer === 'Me' ? 'text-app-green' : 'text-app-red';
                     title = tx.note || ('Split: ' + (tx.friendName || 'Group'));
                 } else if (tx.type === 'transfer') {
-                    sign = '';
-                    title = 'Transfer';
+                    sign = ''; title = 'Transfer';
                     sub = (tx.fromAccountSnapshot || 'Account') + ' → ' + (tx.toAccountSnapshot || 'Account');
                 } else if (tx.type === 'settlement') {
                     sign = tx.whoPaid === 'them' ? '+' : '-';
                     color = tx.whoPaid === 'them' ? 'text-app-green' : 'text-app-red';
-                    title = 'Settlement • ' + (tx.friendName || '');
+                    title = (tx.isWriteOff ? 'Write-off • ' : 'Settlement • ') + (tx.friendName || '');
+                    clickFn = tx.isWriteOff ? '' : `editTransaction('${tx.id}')`;
                 }
-
                 return `
-                    <div onclick="editTransaction('${tx.id}')" class="flex items-center justify-between p-4 bg-app-bg/90 border border-app-border rounded-2xl mb-2.5 hover:bg-app-card transition-colors cursor-pointer">
+                    <div ${clickFn ? `onclick="${clickFn}"` : ''} class="tx-row flex items-center justify-between p-4 bg-app-bg/90 border border-app-border rounded-2xl mb-2.5 ${clickFn ? 'hover:bg-app-card transition-colors cursor-pointer' : ''}">
                         <div class="flex items-center gap-3.5 min-w-0">
                             <div class="w-11 h-11 rounded-xl bg-app-card border border-app-border flex items-center justify-center shrink-0">
-                                ${renderIconMarkup(getCategoryIcon(tx.category, tx.type), 'text-xl ' + color)}
+                                ${renderIconMarkup(tx.isWriteOff ? 'ph-eraser' : getCategoryIcon(tx.category, tx.type), 'text-xl ' + color)}
                             </div>
                             <div class="min-w-0">
                                 <h4 class="font-medium text-sm text-app-text truncate">${title}</h4>
@@ -1025,11 +1255,7 @@
                 <div class="bg-app-card smoke-card border border-app-border rounded-[28px] p-6 mt-2 mb-5">
                     <span class="text-xs font-medium text-app-mut uppercase tracking-wider">Net Balance</span>
                     <h2 class="text-3xl font-semibold tracking-tight mt-1 mb-4">${formatCurrency(netBalance)}</h2>
-
-                    <div class="flex gap-2 overflow-x-auto no-scrollbar mb-4">
-                        ${accountPills}
-                    </div>
-
+                    <div class="flex gap-2 overflow-x-auto no-scrollbar mb-4">${accountPills}</div>
                     <div class="grid grid-cols-2 gap-3 pt-4 border-t border-app-border/60">
                         <div class="flex items-center gap-2.5">
                             <div class="w-8 h-8 rounded-full bg-app-green/15 flex items-center justify-center text-app-green"><i class="ph ph-arrow-down-left text-sm"></i></div>
@@ -1047,7 +1273,6 @@
                         </div>
                     </div>
                 </div>
-
                 <div class="flex items-center justify-between mb-3">
                     <h3 class="text-xs font-medium text-app-mut uppercase tracking-wider px-1">Recent Activity</h3>
                 </div>
@@ -1056,7 +1281,9 @@
             `;
         }
 
-        /* --- View 2: Split --- */
+        /* ============================================================
+           VIEW 2: SPLIT
+           ============================================================ */
         function renderSplit() {
             header.innerHTML = `<h1 class="text-xl font-semibold">Split Expenses</h1>`;
             const balances = calculateSplits();
@@ -1089,11 +1316,8 @@
 
             const splitTxs = state.transactions.filter(tx => tx.type === 'split' || tx.type === 'settlement').sort((a, b) => new Date(b.date) - new Date(a.date));
             const txHTML = splitTxs.length > 0 ? splitTxs.map(tx => {
-                let amtColor = 'text-app-text';
-                let sign = '';
-                let label = tx.friendName || 'Group Split';
-                let sub = '';
-
+                let amtColor = 'text-app-text', sign = '';
+                let label = tx.friendName || 'Group Split', sub = '';
                 if (tx.type === 'split') {
                     if (tx.splits) {
                         const others = tx.splits.filter(s => s.name !== 'Me').map(s => s.name);
@@ -1111,13 +1335,13 @@
                     sign = tx.whoPaid === 'them' ? '+' : '-';
                     sub = tx.whoPaid === 'me' ? 'You paid them' : 'They paid you';
                 }
-
-                const clickFn = tx.type === 'settlement' ? `editSettlement('${tx.id}')` : `editTransaction('${tx.id}')`;
+                if (tx.isWriteOff) { label = "Write-off • " + tx.friendName; sub = "Balance forgiven"; }
+                const clickFn = tx.isWriteOff ? '' : (tx.type === 'settlement' ? `editSettlement('${tx.id}')` : `editTransaction('${tx.id}')`);
                 return `
-                    <div onclick="${clickFn}" class="flex items-center justify-between p-4 bg-app-bg/90 border border-app-border rounded-2xl mb-3 hover:bg-app-card transition-colors cursor-pointer">
+                    <div ${clickFn ? `onclick="${clickFn}"` : ''} class="tx-row flex items-center justify-between p-4 bg-app-bg/90 border border-app-border rounded-2xl mb-3 ${clickFn ? 'hover:bg-app-card transition-colors cursor-pointer' : ''}">
                         <div class="flex items-center gap-4 min-w-0">
                             <div class="w-11 h-11 rounded-xl bg-app-card border border-app-border flex items-center justify-center shrink-0">
-                                ${renderIconMarkup(getCategoryIcon(tx.category, tx.type), 'text-xl ' + amtColor)}
+                                ${renderIconMarkup(tx.isWriteOff ? 'ph-eraser' : getCategoryIcon(tx.category, tx.type), 'text-xl ' + amtColor)}
                             </div>
                             <div class="min-w-0">
                                 <h4 class="font-medium text-sm text-app-text truncate">${label}</h4>
@@ -1141,7 +1365,9 @@
             `;
         }
 
-        /* --- View 3: Analytics --- */
+        /* ============================================================
+           VIEW 3: ANALYTICS (enhanced)
+           ============================================================ */
         function renderAnalytics() {
             header.innerHTML = `
                 <h1 class="text-xl font-semibold">Analytics</h1>
@@ -1149,38 +1375,63 @@
             `;
 
             const now = new Date();
-            const m = now.getMonth();
-            const y = now.getFullYear();
+            const m = now.getMonth(), y = now.getFullYear();
             const monthName = now.toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
+            const daysElapsed = now.getDate();
+            const daysInMonth = new Date(y, m + 1, 0).getDate();
 
-            let monthlyExpense = 0;
-            let monthlyIncome = 0;
+            let monthlyExpense = 0, monthlyIncome = 0;
+            let settledIn = 0, settledOut = 0, settlementCount = 0;
             const catTotals = {};
 
             state.transactions.forEach(tx => {
-                if (tx.type === 'transfer' || tx.type === 'settlement') return;
                 const d = new Date(tx.date);
                 if (d.getMonth() !== m || d.getFullYear() !== y) return;
                 const amt = parseFloat(tx.amount) || 0;
-                if (tx.type === 'income') {
-                    monthlyIncome += amt;
-                } else if (tx.type === 'expense') {
+                if (tx.type === 'income') monthlyIncome += amt;
+                else if (tx.type === 'expense') {
                     monthlyExpense += amt;
                     const cat = tx.category || 'Other';
                     catTotals[cat] = (catTotals[cat] || 0) + amt;
                 } else if (tx.type === 'split') {
-                    const myShare = tx.splits ? (tx.splits.find(s => s.name === 'Me')?.amount || 0) : (amt / 2);
-                    if (myShare > 0) {
-                        monthlyExpense += myShare;
+                    const share = tx.splits ? (tx.splits.find(s => s.name === 'Me')?.amount || 0) : (amt / 2);
+                    if (share > 0) {
+                        monthlyExpense += share;
                         const cat = tx.category || 'Other';
-                        catTotals[cat] = (catTotals[cat] || 0) + myShare;
+                        catTotals[cat] = (catTotals[cat] || 0) + share;
                     }
+                } else if (tx.type === 'settlement' && !tx.isWriteOff) {
+                    settlementCount++;
+                    if (tx.whoPaid === 'them') settledIn += amt;
+                    else settledOut += amt;
                 }
             });
 
             const totalBudget = parseFloat(state.budgets.total) || 0;
             const pct = totalBudget > 0 ? Math.min(100, Math.round((monthlyExpense / totalBudget) * 100)) : 0;
             const barColor = monthlyExpense > totalBudget ? 'bg-app-red' : (pct > 80 ? 'bg-amber-400' : 'bg-app-green');
+
+            const trend = [];
+            for (let i = 5; i >= 0; i--) {
+                const d = new Date(y, m - i, 1);
+                const mm = d.getMonth(), yy = d.getFullYear();
+                let exp = 0;
+                state.transactions.forEach(tx => {
+                    const td = new Date(tx.date);
+                    if (td.getMonth() !== mm || td.getFullYear() !== yy) return;
+                    if (tx.type === 'expense') exp += parseFloat(tx.amount) || 0;
+                    else if (tx.type === 'split') {
+                        const share = tx.splits ? (tx.splits.find(s => s.name === 'Me')?.amount || 0) : (parseFloat(tx.amount) || 0) / 2;
+                        exp += share;
+                    }
+                });
+                trend.push({ month: d.toLocaleDateString('en-US', { month: 'short' }), amount: exp, isCurrent: i === 0 });
+            }
+            const maxTrend = Math.max(...trend.map(t => t.amount), 1);
+            const lastMonth = trend[4] ? trend[4].amount : 0;
+            const cmpPct = lastMonth > 0 ? Math.round(((trend[5].amount - lastMonth) / lastMonth) * 100) : 0;
+            const avgDaily = daysElapsed > 0 ? monthlyExpense / daysElapsed : 0;
+            const debtTotals = getDebtTotals();
 
             const sortedCats = Object.entries(catTotals).sort((a, b) => b[1] - a[1]);
             const catHTML = sortedCats.length > 0 ? sortedCats.map(([cat, spent]) => {
@@ -1206,10 +1457,11 @@
                         </div>
                     </div>
                 `;
-            }).join('') : `<div class="text-center text-app-mut text-sm py-10">No expenses logged this month</div>`;
+            }).join('') : `<div class="text-center text-app-mut text-sm py-10 bg-app-bg/50 border border-app-border rounded-2xl">No expenses logged this month</div>`;
 
             mainContent.innerHTML = `
-                <div class="bg-app-card smoke-card border border-app-border rounded-[28px] p-6 mt-3 mb-6">
+                <!-- Budget card -->
+                <div class="bg-app-card smoke-card border border-app-border rounded-[28px] p-6 mt-3 mb-4">
                     <div class="flex justify-between items-center mb-1">
                         <span class="text-xs font-medium text-app-mut uppercase tracking-wider">${monthName}</span>
                         <span class="text-xs font-semibold ${monthlyExpense > totalBudget ? 'text-app-red' : 'text-app-green'}">${pct}% used</span>
@@ -1232,15 +1484,106 @@
                         </div>
                     </div>
                 </div>
+
+                <!-- Quick stats: avg daily + days remaining -->
+                <div class="grid grid-cols-2 gap-3 mb-4">
+                    <div class="bg-app-card smoke-card border border-app-border rounded-2xl p-4">
+                        <div class="flex items-center gap-1.5 mb-1">
+                            <i class="ph ph-calendar-blank text-xs text-app-mut"></i>
+                            <p class="text-[10px] text-app-mut uppercase tracking-wider">Avg daily</p>
+                        </div>
+                        <p class="text-base font-semibold">${formatCurrency(avgDaily)}</p>
+                    </div>
+                    <div class="bg-app-card smoke-card border border-app-border rounded-2xl p-4">
+                        <div class="flex items-center gap-1.5 mb-1">
+                            <i class="ph ph-hourglass text-xs text-app-mut"></i>
+                            <p class="text-[10px] text-app-mut uppercase tracking-wider">Days left</p>
+                        </div>
+                        <p class="text-base font-semibold">${daysInMonth - daysElapsed}</p>
+                    </div>
+                </div>
+
+                <!-- Settlements -->
+                <div class="bg-app-card smoke-card border border-app-border rounded-2xl p-5 mb-4">
+                    <div class="flex items-center justify-between mb-3">
+                        <h3 class="text-xs font-medium text-app-mut uppercase tracking-wider">Settlements</h3>
+                        <span class="text-[10px] text-app-mut">${settlementCount} this month</span>
+                    </div>
+                    <div class="grid grid-cols-2 gap-3 mb-3">
+                        <div>
+                            <p class="text-[11px] text-app-mut">Received</p>
+                            <p class="text-sm font-semibold text-app-green mt-0.5">${formatCurrency(settledIn)}</p>
+                        </div>
+                        <div>
+                            <p class="text-[11px] text-app-mut">Paid out</p>
+                            <p class="text-sm font-semibold text-app-red mt-0.5">${formatCurrency(settledOut)}</p>
+                        </div>
+                    </div>
+                    <div class="pt-3 border-t border-app-border/60">
+                        <p class="text-[11px] text-app-mut">Net settled</p>
+                        <p class="text-sm font-semibold ${(settledIn - settledOut) >= 0 ? 'text-app-green' : 'text-app-red'} mt-0.5">
+                            ${(settledIn - settledOut) >= 0 ? '+' : ''}${formatCurrency(Math.abs(settledIn - settledOut))}
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Debts summary -->
+                <div class="bg-app-card smoke-card border border-app-border rounded-2xl p-5 mb-4">
+                    <div class="flex items-center justify-between mb-3">
+                        <h3 class="text-xs font-medium text-app-mut uppercase tracking-wider">Debts</h3>
+                        <button type="button" onclick="openDebtSheet()" class="text-[10px] font-semibold text-app-text px-2 py-0.5 rounded-full bg-app-bg border border-app-border">Manage →</button>
+                    </div>
+                    <div class="grid grid-cols-2 gap-3 mb-3">
+                        <div>
+                            <p class="text-[11px] text-app-mut">Owed to you</p>
+                            <p class="text-sm font-semibold text-app-green mt-0.5">${formatCurrency(debtTotals.owedToMe)}</p>
+                        </div>
+                        <div>
+                            <p class="text-[11px] text-app-mut">You owe</p>
+                            <p class="text-sm font-semibold text-app-red mt-0.5">${formatCurrency(debtTotals.iOwe)}</p>
+                        </div>
+                    </div>
+                    <div class="pt-3 border-t border-app-border/60">
+                        <p class="text-[11px] text-app-mut">Net debt position</p>
+                        <p class="text-sm font-semibold ${debtTotals.net >= 0 ? 'text-app-green' : 'text-app-red'} mt-0.5">
+                            ${debtTotals.net >= 0 ? '+' : ''}${formatCurrency(Math.abs(debtTotals.net))}
+                        </p>
+                    </div>
+                </div>
+
+                <!-- 6-Month Trend -->
+                <div class="bg-app-card smoke-card border border-app-border rounded-2xl p-5 mb-4">
+                    <div class="flex items-center justify-between mb-3">
+                        <h3 class="text-xs font-medium text-app-mut uppercase tracking-wider">6-Month Trend</h3>
+                        <span class="text-[10px] font-semibold ${cmpPct > 0 ? 'text-app-red' : 'text-app-green'}">
+                            ${lastMonth === 0 ? '—' : (cmpPct > 0 ? '↑' : '↓') + ' ' + Math.abs(cmpPct) + '%'}
+                        </span>
+                    </div>
+                    <div class="grid grid-cols-6 gap-1.5 mb-2" style="height: 90px">
+                        ${trend.map(t => {
+                            const p = maxTrend > 0 ? (t.amount / maxTrend) * 100 : 0;
+                            return `<div class="flex flex-col items-center justify-end h-full">
+                                <div class="w-full ${t.isCurrent ? 'bg-app-green' : 'bg-app-green/40'} rounded-t-sm" style="height: ${Math.max(p, 3)}%"></div>
+                            </div>`;
+                        }).join('')}
+                    </div>
+                    <div class="grid grid-cols-6 gap-1.5">
+                        ${trend.map(t => `<span class="text-[9px] text-app-mut text-center">${t.month}</span>`).join('')}
+                    </div>
+                </div>
+
                 <h3 class="text-xs font-medium text-app-mut uppercase tracking-wider mb-3 px-1">Category Breakdown</h3>
                 <div class="pb-6">${catHTML}</div>
             `;
         }
 
-        /* --- View 4: Profile --- */
+        /* ============================================================
+           VIEW 4: PROFILE
+           ============================================================ */
         function renderProfile() {
             header.innerHTML = `<h1 class="text-xl font-semibold">Profile &amp; Settings</h1>`;
             const isCloud = Boolean(state.userEmail);
+            const debtTotals = getDebtTotals();
 
             mainContent.innerHTML = `
                 <div class="bg-app-card smoke-card border border-app-border rounded-[28px] p-5 mt-3 mb-6 flex items-center justify-between">
@@ -1269,6 +1612,17 @@
                             <div class="text-left">
                                 <p class="text-sm font-medium">Accounts &amp; Cards</p>
                                 <p class="text-xs text-app-mut">${state.accounts.length} active account(s)</p>
+                            </div>
+                        </div>
+                        <i class="ph ph-caret-right text-app-mut"></i>
+                    </button>
+
+                    <button type="button" onclick="openDebtSheet()" class="w-full bg-app-bg/90 border border-app-border rounded-2xl p-4 flex items-center justify-between press-effect">
+                        <div class="flex items-center gap-3.5">
+                            <div class="w-10 h-10 rounded-xl bg-app-card border border-app-border flex items-center justify-center"><i class="ph ph-hand-coins text-lg"></i></div>
+                            <div class="text-left">
+                                <p class="text-sm font-medium">Debts</p>
+                                <p class="text-xs text-app-mut">${formatCurrency(debtTotals.owedToMe)} in · ${formatCurrency(debtTotals.iOwe)} out</p>
                             </div>
                         </div>
                         <i class="ph ph-caret-right text-app-mut"></i>
@@ -1342,7 +1696,7 @@
                         </div>
                     </div>
 
-                    <button type="button" onclick="openSheet('clear-data-sheet')" class="w-full bg-app-bg/90 border border-app-border rounded-2xl p-4 flex items-center justify-between press-effect">
+                    <button type="button" onclick="confirmClearData()" class="w-full bg-app-bg/90 border border-app-border rounded-2xl p-4 flex items-center justify-between press-effect">
                         <div class="flex items-center gap-3.5">
                             <div class="w-10 h-10 rounded-xl bg-app-red/10 border border-app-red/20 flex items-center justify-center"><i class="ph ph-trash text-lg text-app-red"></i></div>
                             <div class="text-left">
@@ -1353,7 +1707,7 @@
                         <i class="ph ph-caret-right text-app-mut"></i>
                     </button>
 
-                    <button type="button" onclick="openSheet('logout-sheet')" class="w-full bg-app-bg/90 border border-app-border rounded-2xl p-4 flex items-center justify-between press-effect">
+                    <button type="button" onclick="confirmLogout()" class="w-full bg-app-bg/90 border border-app-border rounded-2xl p-4 flex items-center justify-between press-effect">
                         <div class="flex items-center gap-3.5">
                             <div class="w-10 h-10 rounded-xl bg-app-card border border-app-border flex items-center justify-center"><i class="ph ph-sign-out text-lg text-app-text"></i></div>
                             <div class="text-left">
@@ -1367,7 +1721,97 @@
             `;
         }
 
-        /* --- Dark Display Name Sheet --- */
+        /* ============================================================
+           SHEETS (open / close / drag)
+           ============================================================ */
+        const openSheetsStack = [];
+
+        function openSheet(id) {
+            const el = document.getElementById(id);
+            const overlay = document.getElementById('sheet-overlay');
+            if (!el) return;
+
+            if (id === 'accounts-manage-sheet') renderAccountsManageList();
+            else if (id === 'adjustment-sheet') renderAdjustmentList();
+            else if (id === 'categories-sheet') renderManageCategories();
+            else if (id === 'budgets-sheet') renderBudgetsSheet();
+            else if (id === 'recurring-sheet') renderRecurringSheet();
+            else if (id === 'currency-sheet') renderCurrencyList();
+            else if (id === 'debts-sheet') renderDebtsList();
+
+            if (!openSheetsStack.includes(id)) openSheetsStack.push(id);
+            ensureBackSentinel();
+
+            el.style.willChange = 'transform';
+            el.style.transform = 'translateY(0px)';
+            el.style.transition = 'transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1)';
+
+            overlay.classList.remove('hidden');
+            requestAnimationFrame(() => {
+                overlay.classList.remove('opacity-0');
+                el.classList.remove('translate-y-full');
+            });
+        }
+
+        function releaseLayer(el) {
+            const done = () => { el.style.willChange = 'auto'; el.removeEventListener('transitionend', done); };
+            el.addEventListener('transitionend', done);
+        }
+
+        function closeSheet(id) {
+            const el = document.getElementById(id);
+            const overlay = document.getElementById('sheet-overlay');
+            if (!el) return;
+            const idx = openSheetsStack.indexOf(id);
+            if (idx > -1) openSheetsStack.splice(idx, 1);
+            el.style.willChange = 'transform';
+            el.style.transform = '';
+            el.classList.add('translate-y-full');
+            releaseLayer(el);
+            if (openSheetsStack.length === 0) {
+                overlay.classList.add('opacity-0');
+                setTimeout(() => {
+                    if (openSheetsStack.length === 0) overlay.classList.add('hidden');
+                }, 200);
+            }
+            setTimeout(() => maybeReleaseBackSentinel(), 50);
+        }
+
+        function closeTopmostSheet() {
+            if (openSheetsStack.length > 0) closeSheet(openSheetsStack[openSheetsStack.length - 1]);
+        }
+
+        document.querySelectorAll('[data-drag-sheet]').forEach(handle => {
+            let startY = 0, currentY = 0;
+            const sheetId = handle.getAttribute('data-drag-sheet');
+            const sheet = document.getElementById(sheetId);
+            if (!sheet) return;
+            handle.addEventListener('touchstart', e => {
+                startY = e.touches[0].clientY;
+                sheet.style.willChange = 'transform';
+                sheet.style.transition = 'none';
+            }, { passive: true });
+            handle.addEventListener('touchmove', e => {
+                currentY = Math.max(0, e.touches[0].clientY - startY);
+                sheet.style.transform = `translateY(${currentY}px)`;
+            }, { passive: true });
+            handle.addEventListener('touchend', () => {
+                sheet.style.transition = 'transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1)';
+                if (currentY > 90) {
+                    if (sheetId === 'option-picker-modal') closeOptionPicker();
+                    else if (sheetId === 'calendar-sheet') closeCalendarSheet();
+                    else closeSheet(sheetId);
+                } else {
+                    sheet.style.transform = 'translateY(0px)';
+                    releaseLayer(sheet);
+                }
+                currentY = 0;
+            });
+        });
+
+        /* ============================================================
+           USER NAME
+           ============================================================ */
         function editUserName() {
             const input = document.getElementById('edit-name-input');
             if (input) input.value = state.userName || '';
@@ -1385,86 +1829,9 @@
             closeSheet('edit-name-sheet');
         }
 
-        /* --- Sheet Stack & Swipe-to-Close --- */
-        const openSheetsStack = [];
-
-        function openSheet(id) {
-            const el = document.getElementById(id);
-            const overlay = document.getElementById('sheet-overlay');
-            if (!el) return;
-
-            if (id === 'accounts-manage-sheet') renderAccountsManageList();
-            else if (id === 'adjustment-sheet') renderAdjustmentList();
-            else if (id === 'categories-sheet') renderManageCategories();
-            else if (id === 'budgets-sheet') renderBudgetsSheet();
-            else if (id === 'recurring-sheet') renderRecurringSheet();
-            else if (id === 'currency-sheet') renderCurrencyList();
-
-            if (!openSheetsStack.includes(id)) openSheetsStack.push(id);
-            overlay.classList.remove('hidden');
-            requestAnimationFrame(() => {
-                overlay.classList.remove('opacity-0');
-                el.style.transform = '';
-                el.classList.remove('translate-y-full');
-            });
-        }
-
-        function closeSheet(id) {
-            const el = document.getElementById(id);
-            const overlay = document.getElementById('sheet-overlay');
-            if (!el) return;
-
-            const idx = openSheetsStack.indexOf(id);
-            if (idx > -1) openSheetsStack.splice(idx, 1);
-
-            el.style.transform = '';
-            el.classList.add('translate-y-full');
-
-            if (openSheetsStack.length === 0) {
-                overlay.classList.add('opacity-0');
-                setTimeout(() => {
-                    if (openSheetsStack.length === 0) overlay.classList.add('hidden');
-                }, 200);
-            }
-        }
-
-        function closeTopmostSheet() {
-            if (openSheetsStack.length > 0) {
-                closeSheet(openSheetsStack[openSheetsStack.length - 1]);
-            }
-        }
-
-        document.querySelectorAll('[data-drag-sheet]').forEach(handle => {
-            let startY = 0;
-            let currentY = 0;
-            const sheetId = handle.getAttribute('data-drag-sheet');
-            const sheet = document.getElementById(sheetId);
-            if (!sheet) return;
-
-            handle.addEventListener('touchstart', e => {
-                startY = e.touches[0].clientY;
-                sheet.style.transition = 'none';
-            }, { passive: true });
-
-            handle.addEventListener('touchmove', e => {
-                currentY = Math.max(0, e.touches[0].clientY - startY);
-                sheet.style.transform = `translateY(${currentY}px)`;
-            }, { passive: true });
-
-            handle.addEventListener('touchend', () => {
-                sheet.style.transition = '';
-                if (currentY > 90) {
-                    if (sheetId === 'option-picker-modal') closeOptionPicker();
-                    else if (sheetId === 'calendar-sheet') closeCalendarSheet();
-                    else closeSheet(sheetId);
-                } else {
-                    sheet.style.transform = '';
-                }
-                currentY = 0;
-            });
-        });
-
-        /* --- Transactions & Payment-Method Account Filtering --- */
+        /* ============================================================
+           TRANSACTIONS
+           ============================================================ */
         let editingTxId = null;
 
         function getEligibleAccountsForPaymentMethod(method) {
@@ -1485,31 +1852,22 @@
             editingTxId = null;
             document.getElementById('sheet-title').textContent = 'New Transaction';
             document.getElementById('delete-tx-btn').classList.add('hidden');
-
             const eligible = getEligibleAccountsForPaymentMethod(paymentPrefs.method || 'UPI');
             const defaultAcc = eligible[0] ? eligible[0].id : (state.accounts[0] ? state.accounts[0].id : null);
             const secondAcc = state.accounts[1] ? state.accounts[1].id : defaultAcc;
-
             state.draftTx = {
-                type: 'expense',
-                amount: '',
+                type: 'expense', amount: '',
                 category: (appCategories.expense[0] && appCategories.expense[0].name) || 'Food',
-                note: '',
-                whoPaid: 'me',
-                friendName: '',
-                splitPayer: 'Me',
-                splitType: 'equal',
+                note: '', whoPaid: 'me', friendName: '',
+                splitPayer: 'Me', splitType: 'equal',
                 splits: [{ name: 'Me', amount: 0, included: true }],
                 paymentMethod: paymentPrefs.method || 'UPI',
                 paymentSubtype: paymentPrefs.subtype || 'Google Pay',
                 cardType: paymentPrefs.cardType || 'Debit Card',
                 cardNetwork: paymentPrefs.cardNetwork || 'Visa',
-                accountId: defaultAcc,
-                fromAccountId: defaultAcc,
-                toAccountId: secondAcc,
+                accountId: defaultAcc, fromAccountId: defaultAcc, toAccountId: secondAcc,
                 date: new Date().toISOString()
             };
-
             document.getElementById('tx-amount').value = '';
             document.getElementById('tx-note').value = '';
             document.getElementById('tx-date-display').textContent = 'Today';
@@ -1520,22 +1878,14 @@
         function editTransaction(id) {
             const tx = state.transactions.find(t => t.id.toString() === id.toString());
             if (!tx) return;
-            if (tx.type === 'settlement') {
-                editSettlement(id);
-                return;
-            }
-
+            if (tx.type === 'settlement') { editSettlement(id); return; }
             editingTxId = tx.id;
             document.getElementById('sheet-title').textContent = 'Edit Transaction';
             document.getElementById('delete-tx-btn').classList.remove('hidden');
-
             state.draftTx = {
-                type: tx.type || 'expense',
-                amount: tx.amount,
-                category: tx.category || 'Food',
-                note: tx.note || '',
-                whoPaid: tx.whoPaid || 'me',
-                friendName: tx.friendName || '',
+                type: tx.type || 'expense', amount: tx.amount,
+                category: tx.category || 'Food', note: tx.note || '',
+                whoPaid: tx.whoPaid || 'me', friendName: tx.friendName || '',
                 splitPayer: tx.splitPayer || (tx.whoPaid === 'them' ? tx.friendName : 'Me'),
                 splitType: tx.splitType || 'equal',
                 splits: tx.splits ? JSON.parse(JSON.stringify(tx.splits)) : [
@@ -1551,7 +1901,6 @@
                 toAccountId: tx.toAccountId ?? null,
                 date: tx.date || new Date().toISOString()
             };
-
             document.getElementById('tx-amount').value = tx.amount;
             document.getElementById('tx-note').value = tx.note || '';
             document.getElementById('tx-date-display').textContent = formatDate(state.draftTx.date);
@@ -1568,13 +1917,11 @@
                     ? 'py-2 rounded-xl text-xs font-medium transition-all bg-app-border text-app-text shadow-sm'
                     : 'py-2 rounded-xl text-xs font-medium text-app-mut transition-all';
             });
-
             document.getElementById('category-container').classList.toggle('hidden', type === 'transfer');
             document.getElementById('split-container').classList.toggle('hidden', type !== 'split');
             document.getElementById('transfer-container').classList.toggle('hidden', type !== 'transfer');
             document.getElementById('payment-method-section').classList.toggle('hidden', type === 'transfer');
             document.getElementById('tx-account-section').classList.toggle('hidden', type === 'transfer');
-
             if (type !== 'transfer') {
                 const catList = appCategories[type] || appCategories.expense;
                 if (!catList.some(c => c.name === state.draftTx.category)) {
@@ -1588,7 +1935,6 @@
             } else {
                 renderTransferAccounts();
             }
-
             if (type === 'split') {
                 document.getElementById('split-payer-display').textContent = state.draftTx.splitPayer || 'Me';
                 setSplitType(state.draftTx.splitType || 'equal');
@@ -1599,7 +1945,6 @@
             const grid = document.getElementById('pm-grid');
             const cond = document.getElementById('pm-conditional-fields');
             if (!grid || !cond) return;
-
             grid.innerHTML = PAYMENT_METHODS.map(pm => {
                 const active = state.draftTx.paymentMethod === pm.id;
                 return `
@@ -1609,32 +1954,23 @@
                     </button>
                 `;
             }).join('');
-
             const current = PAYMENT_METHODS.find(p => p.id === state.draftTx.paymentMethod) || PAYMENT_METHODS[0];
             if (current.id === 'Cards') {
                 cond.innerHTML = `
                     <div class="flex gap-2 overflow-x-auto no-scrollbar">
-                        ${current.cardTypes.map(ct => `
-                            <button type="button" onclick="state.draftTx.cardType='${ct}';renderPaymentMethods()" class="px-3 py-1.5 rounded-full text-[11px] font-medium border shrink-0 ${state.draftTx.cardType === ct ? 'bg-app-text text-app-bg border-app-text' : 'bg-app-bg border-app-border text-app-mut'}">${ct}</button>
-                        `).join('')}
+                        ${current.cardTypes.map(ct => `<button type="button" onclick="state.draftTx.cardType='${ct}';renderPaymentMethods()" class="px-3 py-1.5 rounded-full text-[11px] font-medium border shrink-0 ${state.draftTx.cardType === ct ? 'bg-app-text text-app-bg border-app-text' : 'bg-app-bg border-app-border text-app-mut'}">${ct}</button>`).join('')}
                     </div>
                     <div class="flex gap-2 overflow-x-auto no-scrollbar">
-                        ${current.cardNetworks.map(cn => `
-                            <button type="button" onclick="state.draftTx.cardNetwork='${cn}';renderPaymentMethods()" class="px-3 py-1.5 rounded-full text-[11px] font-medium border shrink-0 ${state.draftTx.cardNetwork === cn ? 'bg-app-card text-app-text border-app-text' : 'bg-app-bg border-app-border text-app-mut'}">${cn}</button>
-                        `).join('')}
+                        ${current.cardNetworks.map(cn => `<button type="button" onclick="state.draftTx.cardNetwork='${cn}';renderPaymentMethods()" class="px-3 py-1.5 rounded-full text-[11px] font-medium border shrink-0 ${state.draftTx.cardNetwork === cn ? 'bg-app-card text-app-text border-app-text' : 'bg-app-bg border-app-border text-app-mut'}">${cn}</button>`).join('')}
                     </div>
                 `;
             } else if (current.subtypes && current.subtypes.length > 1) {
                 cond.innerHTML = `
                     <div class="flex gap-2 overflow-x-auto no-scrollbar">
-                        ${current.subtypes.map(st => `
-                            <button type="button" onclick="state.draftTx.paymentSubtype='${st}';renderPaymentMethods()" class="px-3 py-1.5 rounded-full text-[11px] font-medium border shrink-0 ${state.draftTx.paymentSubtype === st ? 'bg-app-card text-app-text border-app-text' : 'bg-app-bg border-app-border text-app-mut'}">${st}</button>
-                        `).join('')}
+                        ${current.subtypes.map(st => `<button type="button" onclick="state.draftTx.paymentSubtype='${st}';renderPaymentMethods()" class="px-3 py-1.5 rounded-full text-[11px] font-medium border shrink-0 ${state.draftTx.paymentSubtype === st ? 'bg-app-card text-app-text border-app-text' : 'bg-app-bg border-app-border text-app-mut'}">${st}</button>`).join('')}
                     </div>
                 `;
-            } else {
-                cond.innerHTML = '';
-            }
+            } else { cond.innerHTML = ''; }
         }
 
         function selectPaymentMethod(id) {
@@ -1655,9 +1991,7 @@
             const method = state.draftTx.paymentMethod || 'UPI';
             const eligible = getEligibleAccountsForPaymentMethod(method);
             if (eligible.length === 0) {
-                const label = method === 'Cash'
-                    ? '+ Tap to add a Cash or Bank account'
-                    : `+ Tap to add a Bank or Card account for ${method}`;
+                const label = method === 'Cash' ? '+ Tap to add a Cash or Bank account' : `+ Tap to add a Bank or Card account for ${method}`;
                 box.innerHTML = `<button type="button" onclick="openAccountSheet(false)" class="w-full bg-app-bg border border-dashed border-app-border rounded-2xl px-4 py-3 text-xs text-app-mut text-left">${label}</button>`;
                 return;
             }
@@ -1688,7 +2022,6 @@
             const toAcc = state.accounts.find(a => a.id.toString() === (state.draftTx.toAccountId ?? '').toString()) || state.accounts[1];
             state.draftTx.fromAccountId = fromAcc.id;
             state.draftTx.toAccountId = toAcc.id;
-
             wrap.innerHTML = `
                 <div class="flex flex-col gap-3">
                     <div>
@@ -1709,11 +2042,16 @@
             `;
         }
 
+        let _splitRAF = 0;
         document.getElementById('tx-amount').addEventListener('input', () => {
-            if (state.draftTx.type === 'split' && state.draftTx.splitType === 'equal') {
-                recalcSplitShares();
-                renderSplitParticipants();
-            }
+            if (_splitRAF) return;
+            _splitRAF = requestAnimationFrame(() => {
+                _splitRAF = 0;
+                if (state.draftTx.type === 'split' && state.draftTx.splitType === 'equal') {
+                    recalcSplitShares();
+                    renderSplitParticipants();
+                }
+            });
         });
 
         function setSplitType(type) {
@@ -1783,8 +2121,7 @@
         function applyTransactionToAccounts(tx, reverse = false) {
             const sign = reverse ? -1 : 1;
             const amt = parseFloat(tx.amount) || 0;
-            if (!amt) return;
-
+            if (!amt || tx.isWriteOff) return;
             if (tx.type === 'transfer') {
                 const fromAcc = state.accounts.find(a => a.id.toString() === (tx.fromAccountId ?? '').toString());
                 const toAcc = state.accounts.find(a => a.id.toString() === (tx.toAccountId ?? '').toString());
@@ -1798,11 +2135,9 @@
                 }
                 return;
             }
-
             const acc = state.accounts.find(a => a.id.toString() === (tx.accountId ?? tx.walletId ?? '').toString());
             if (!acc) return;
             const isCC = acc.accountType === 'Credit Card Account';
-
             let delta = 0;
             if (tx.type === 'income') delta = amt;
             else if (tx.type === 'expense') delta = -amt;
@@ -1812,36 +2147,25 @@
             } else if (tx.type === 'settlement') {
                 delta = tx.whoPaid === 'me' ? -amt : amt;
             }
-
             acc.balance = +(parseFloat(acc.balance || 0) + sign * (isCC ? -delta : delta)).toFixed(2);
         }
 
         function saveTransaction() {
             const amt = parseFloat(document.getElementById('tx-amount').value);
-            if (!amt || amt <= 0) {
-                showToast('Please enter a valid amount.');
-                return;
-            }
-
+            if (!amt || amt <= 0) { showToast('Please enter a valid amount.'); return; }
             const type = state.draftTx.type;
             if (type === 'split') {
                 recalcSplitShares();
-                if (state.draftTx.splits.length < 2) {
-                    showToast('Please add at least one friend to split with.');
-                    return;
-                }
+                if (state.draftTx.splits.length < 2) { showToast('Please add at least one friend to split with.'); return; }
             }
-
             if (editingTxId !== null) {
                 const oldTx = state.transactions.find(t => t.id.toString() === editingTxId.toString());
                 if (oldTx) applyTransactionToAccounts(oldTx, true);
             }
-
             const accObj = state.accounts.find(a => a.id.toString() === (state.draftTx.accountId ?? '').toString());
             const fromObj = state.accounts.find(a => a.id.toString() === (state.draftTx.fromAccountId ?? '').toString());
             const toObj = state.accounts.find(a => a.id.toString() === (state.draftTx.toAccountId ?? '').toString());
             const others = state.draftTx.splits.filter(s => s.name !== 'Me').map(s => s.name);
-
             const newTx = {
                 id: editingTxId !== null ? editingTxId : Date.now(),
                 type,
@@ -1865,21 +2189,18 @@
                 friendName: type === 'split' ? (others.join(', ') || state.draftTx.splitPayer) : undefined,
                 whoPaid: type === 'split' ? (state.draftTx.splitPayer === 'Me' ? 'me' : 'them') : undefined
             };
-
             paymentPrefs = {
                 method: state.draftTx.paymentMethod,
                 subtype: state.draftTx.paymentSubtype,
                 cardType: state.draftTx.cardType,
                 cardNetwork: state.draftTx.cardNetwork
             };
-
             if (editingTxId !== null) {
                 const idx = state.transactions.findIndex(t => t.id.toString() === editingTxId.toString());
                 if (idx > -1) state.transactions[idx] = newTx;
             } else {
                 state.transactions.push(newTx);
             }
-
             applyTransactionToAccounts(newTx, false);
             saveState();
             closeSheet('add-sheet');
@@ -1896,7 +2217,9 @@
             closeSheet('add-sheet');
         }
 
-        /* --- Account Management --- */
+        /* ============================================================
+           ACCOUNT MANAGEMENT
+           ============================================================ */
         let editingAccountId = null;
 
         function openAccountSheet(accountId = false) {
@@ -1913,7 +2236,6 @@
                 document.getElementById('delete-account-btn').classList.add('hidden');
                 state.draftAccount = { accountType: 'Savings Account', bankName: 'HDFC Bank', nickname: '', digits: '', balance: '' };
             }
-
             document.getElementById('account-nickname').value = state.draftAccount.nickname || '';
             document.getElementById('account-digits').value = state.draftAccount.digits || '';
             document.getElementById('account-balance').value = state.draftAccount.balance !== '' ? state.draftAccount.balance : '';
@@ -1926,7 +2248,6 @@
             document.getElementById('acc-type-display').textContent = state.draftAccount.accountType;
             document.getElementById('acc-type-icon-box').innerHTML = `<i class="ph ${meta.icon} text-white text-base"></i>`;
             document.getElementById('acc-bank-display').textContent = state.draftAccount.bankName || 'HDFC Bank';
-
             const isCash = state.draftAccount.accountType === 'Cash Account';
             const isCC = state.draftAccount.accountType === 'Credit Card Account';
             document.getElementById('acc-bank-container').classList.toggle('hidden', isCash);
@@ -1944,7 +2265,6 @@
                 digits: (document.getElementById('account-digits').value || '').trim(),
                 balance: +bal.toFixed(2)
             };
-
             if (editingAccountId !== null) {
                 const idx = state.accounts.findIndex(a => a.id.toString() === editingAccountId.toString());
                 if (idx > -1) state.accounts[idx] = accData;
@@ -1952,7 +2272,6 @@
                 state.accounts.push(accData);
                 if (!state.draftTx.accountId) state.draftTx.accountId = accData.id;
             }
-
             saveState();
             renderTxAccountSelector();
             renderTransferAccounts();
@@ -2007,13 +2326,12 @@
 
         function updateAccountBalance(id, val) {
             const acc = state.accounts.find(a => a.id.toString() === id.toString());
-            if (acc) {
-                acc.balance = +(parseFloat(val) || 0).toFixed(2);
-                saveState();
-            }
+            if (acc) { acc.balance = +(parseFloat(val) || 0).toFixed(2); saveState(); }
         }
 
-        /* --- Categories, Budgets, Recurring, Settle Up --- */
+        /* ============================================================
+           CATEGORIES / BUDGETS / RECURRING
+           ============================================================ */
         function setManageCatType(type) {
             state.manageCatType = type;
             ['expense', 'income', 'split'].forEach(t => {
@@ -2046,17 +2364,12 @@
             const nameInput = document.getElementById('new-cat-name');
             const name = (nameInput.value || '').trim();
             if (!name) return;
-            
-            let icon = state.pendingCategoryIcon || 'ph-tag'; 
-
+            let icon = state.pendingCategoryIcon || 'ph-tag';
             appCategories[state.manageCatType].push({ name, icon });
-            
             if (nameInput) nameInput.value = '';
-            
             state.pendingCategoryIcon = 'ph-tag';
             const iconPreview = document.getElementById('new-cat-icon-preview');
             if (iconPreview) iconPreview.className = 'ph ph-tag text-xl text-app-text';
-            
             saveState();
             renderManageCategories();
         }
@@ -2072,7 +2385,6 @@
             document.getElementById('total-budget-input').value = state.budgets.total || 0;
             const allocated = Object.values(state.budgets.categories || {}).reduce((a, b) => a + (parseFloat(b) || 0), 0);
             document.getElementById('budget-alloc-summary').textContent = 'Allocated: ' + formatCurrency(allocated);
-
             const list = document.getElementById('category-budgets-list');
             list.innerHTML = appCategories.expense.map(c => {
                 const val = (state.budgets.categories && state.budgets.categories[c.name]) || '';
@@ -2109,11 +2421,9 @@
         function renderRecurringSheet() {
             const acc = state.accounts.find(a => a.id.toString() === (state.draftRecurring.accountId ?? '').toString()) || state.accounts[0];
             if (acc) state.draftRecurring.accountId = acc.id;
-            
             document.getElementById('rec-cat-display').innerHTML = `<i class="ph ph-tag text-base text-app-mut"></i><span class="truncate w-full text-center">${state.draftRecurring.category || 'Subscriptions'}</span>`;
             document.getElementById('rec-freq-display').innerHTML = `<i class="ph ph-calendar text-base text-app-mut"></i><span class="truncate w-full text-center">${state.draftRecurring.freq.charAt(0).toUpperCase() + state.draftRecurring.freq.slice(1)}</span>`;
             document.getElementById('rec-wallet-display').innerHTML = `<i class="ph ph-wallet text-base text-app-mut"></i><span class="truncate w-full text-center">${acc ? formatAccountDisplayName(acc) : 'Account'}</span>`;
-
             const list = document.getElementById('recurring-list');
             list.innerHTML = state.recurring.length > 0 ? state.recurring.map(r => `
                 <div class="flex items-center justify-between p-4 bg-app-bg border border-app-border rounded-2xl mb-2.5 hover:bg-app-card transition-colors">
@@ -2138,22 +2448,17 @@
             const name = (document.getElementById('rec-name').value || '').trim();
             const amount = parseFloat(document.getElementById('rec-amount').value);
             if (!name || !amount || amount <= 0) return;
-
             const nextDue = new Date();
             if (state.draftRecurring.freq === 'weekly') nextDue.setDate(nextDue.getDate() + 7);
             else if (state.draftRecurring.freq === 'yearly') nextDue.setFullYear(nextDue.getFullYear() + 1);
             else nextDue.setMonth(nextDue.getMonth() + 1);
-
             state.recurring.push({
-                id: Date.now(),
-                name,
-                amount: +amount.toFixed(2),
+                id: Date.now(), name, amount: +amount.toFixed(2),
                 category: state.draftRecurring.category || 'Subscriptions',
                 freq: state.draftRecurring.freq || 'monthly',
                 accountId: state.draftRecurring.accountId,
                 nextDue: nextDue.toISOString()
             });
-
             document.getElementById('rec-name').value = '';
             document.getElementById('rec-amount').value = '';
             saveState();
@@ -2166,16 +2471,58 @@
             renderRecurringSheet();
         }
 
-        /* --- Settle Up --- */
+        /* ============================================================
+           SETTLE UP
+           ============================================================ */
+        let isWritingOff = false;
+
+        function handleSettleInput() {
+            const amt = parseFloat(document.getElementById('settle-amount').value) || 0;
+            const bal = Math.abs(state.draftSettle.balance || 0);
+            const diff = +(bal - amt).toFixed(2);
+            const container = document.getElementById('settle-writeoff-container');
+            const msg = document.getElementById('settle-writeoff-msg');
+            if (diff > 0 && diff < bal) {
+                container.classList.remove('hidden');
+                container.classList.add('flex');
+                msg.textContent = `Write-off remaining ${formatCurrency(diff)}?`;
+            } else {
+                container.classList.add('hidden');
+                container.classList.remove('flex');
+                isWritingOff = false;
+                updateWriteOffUI();
+            }
+        }
+
+        function toggleWriteOff() { isWritingOff = !isWritingOff; updateWriteOffUI(); }
+
+        function updateWriteOffUI() {
+            const bg = document.getElementById('settle-writeoff-toggle');
+            const knob = document.getElementById('settle-writeoff-knob');
+            if (!bg || !knob) return;
+            if (isWritingOff) {
+                bg.classList.replace('bg-app-card', 'bg-app-green');
+                bg.classList.replace('border-app-border', 'border-app-green');
+                knob.classList.replace('translate-x-0', 'translate-x-5');
+            } else {
+                bg.classList.replace('bg-app-green', 'bg-app-card');
+                bg.classList.replace('border-app-green', 'border-app-border');
+                knob.classList.replace('translate-x-5', 'translate-x-0');
+            }
+        }
+
         function settleUp(friendName, balance) {
             state.draftSettle = {
-                friendName,
-                balance,
+                friendName, balance,
                 accountId: (state.accounts[0] && state.accounts[0].id) ?? null,
                 id: null,
                 whoPaid: balance > 0 ? 'them' : 'me'
             };
+            isWritingOff = false;
+            updateWriteOffUI();
             document.getElementById('delete-settle-btn').classList.add('hidden');
+            document.getElementById('settle-writeoff-container').classList.add('hidden');
+            document.getElementById('settle-writeoff-container').classList.remove('flex');
             document.getElementById('settle-msg').textContent = balance > 0
                 ? friendName + ' pays you ' + formatCurrency(Math.abs(balance))
                 : 'You pay ' + friendName + ' ' + formatCurrency(Math.abs(balance));
@@ -2194,7 +2541,11 @@
                 id: tx.id,
                 whoPaid: tx.whoPaid
             };
+            isWritingOff = false;
+            updateWriteOffUI();
             document.getElementById('delete-settle-btn').classList.remove('hidden');
+            document.getElementById('settle-writeoff-container').classList.add('hidden');
+            document.getElementById('settle-writeoff-container').classList.remove('flex');
             document.getElementById('settle-msg').textContent = tx.whoPaid === 'them'
                 ? tx.friendName + ' paid you'
                 : 'You paid ' + tx.friendName;
@@ -2223,12 +2574,10 @@
         function saveSettlement() {
             const amt = parseFloat(document.getElementById('settle-amount').value);
             if (!amt || amt <= 0) return;
-
             if (state.draftSettle.id !== null) {
                 const old = state.transactions.find(t => t.id.toString() === state.draftSettle.id.toString());
                 if (old) applyTransactionToAccounts(old, true);
             }
-
             const accObj = state.accounts.find(a => a.id.toString() === (state.draftSettle.accountId ?? '').toString());
             const tx = {
                 id: state.draftSettle.id !== null ? state.draftSettle.id : Date.now(),
@@ -2241,15 +2590,23 @@
                 accountSnapshot: accObj ? formatAccountDisplayName(accObj) : '',
                 date: new Date().toISOString()
             };
-
             if (state.draftSettle.id !== null) {
                 const idx = state.transactions.findIndex(t => t.id.toString() === state.draftSettle.id.toString());
                 if (idx > -1) state.transactions[idx] = tx;
             } else {
                 state.transactions.push(tx);
             }
-
             applyTransactionToAccounts(tx, false);
+            const bal = Math.abs(state.draftSettle.balance || 0);
+            const diff = +(bal - amt).toFixed(2);
+            if (isWritingOff && diff > 0 && state.draftSettle.id === null) {
+                state.transactions.push({
+                    id: Date.now() + 1, type: 'settlement', amount: diff,
+                    category: 'Settlement', friendName: state.draftSettle.friendName,
+                    whoPaid: state.draftSettle.whoPaid, accountId: null,
+                    accountSnapshot: 'Write-off', date: new Date().toISOString(), isWriteOff: true
+                });
+            }
             saveState();
             closeSheet('settle-sheet');
         }
@@ -2265,7 +2622,9 @@
             closeSheet('settle-sheet');
         }
 
-        /* --- Currency, Clear Data & Logout --- */
+        /* ============================================================
+           CURRENCY / CLEAR / LOGOUT
+           ============================================================ */
         function renderCurrencyList() {
             const list = document.getElementById('currency-list');
             if (!list) return;
@@ -2288,44 +2647,56 @@
 
         function selectCurrency(code) {
             const found = CURRENCIES.find(c => c.code === code);
-            if (found) {
-                state.currency = found;
-                saveState();
-                closeSheet('currency-sheet');
-            }
+            if (found) { state.currency = found; saveState(); closeSheet('currency-sheet'); }
         }
 
         function confirmClearData() {
-            state.transactions = [];
-            state.accounts = [];
-            state.budgets = { total: 25000, categories: {} };
-            state.recurring = [];
-            saveState();
-            closeSheet('clear-data-sheet');
-        }
-
-        async function confirmLogout() {
-            closeSheet('logout-sheet');
-            try {
-                if (isNativeAndroid() && window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.FirebaseAuthentication) {
-                    await window.Capacitor.Plugins.FirebaseAuthentication.signOut();
+            showCenterConfirm({
+                title: 'Clear All Data?',
+                msg: 'This will permanently remove all transactions, accounts, budgets, and debts.',
+                okText: 'Clear Everything',
+                danger: true,
+                onConfirm: () => {
+                    state.transactions = [];
+                    state.accounts = [];
+                    state.budgets = { total: 25000, categories: {} };
+                    state.recurring = [];
+                    state.debts = [];
+                    saveState();
                 }
-                if (firebaseAuth) await firebaseAuth.signOut();
-            } catch (_) {}
-
-            cloudReadyForWrites = false;
-            state.isAuthenticated = false;
-            state.isLoggedOut = true;
-            state.userEmail = '';
-            state.userPhoto = '';
-            userAvatarHTML = DEFAULT_AVATAR_SVG;
-            localStorage.removeItem('fintly_auth_profile');
-            localStorage.setItem('vyaya_logged_out', 'true');
-            localStorage.setItem('fintly_auth', 'false');
-            showAuthScreen();
+            });
         }
 
-        /* --- Option Picker Modal --- */
+        function confirmLogout() {
+            showCenterConfirm({
+                title: 'Log Out?',
+                msg: 'Your cloud-synced records remain safely stored under your Google account.',
+                okText: 'Continue',
+                danger: false,
+                onConfirm: async () => {
+                    try {
+                        if (isNativeAndroid() && window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.FirebaseAuthentication) {
+                            await window.Capacitor.Plugins.FirebaseAuthentication.signOut();
+                        }
+                        if (firebaseAuth) await firebaseAuth.signOut();
+                    } catch (_) {}
+                    cloudReadyForWrites = false;
+                    state.isAuthenticated = false;
+                    state.isLoggedOut = true;
+                    state.userEmail = '';
+                    state.userPhoto = '';
+                    userAvatarHTML = DEFAULT_AVATAR_SVG;
+                    localStorage.removeItem('fintly_auth_profile');
+                    localStorage.setItem('vyaya_logged_out', 'true');
+                    localStorage.setItem('fintly_auth', 'false');
+                    showAuthScreen();
+                }
+            });
+        }
+
+        /* ============================================================
+           OPTION PICKER
+           ============================================================ */
         let pickerOptions = [];
 
         function openOptionPicker(context) {
@@ -2359,9 +2730,7 @@
                 ];
             } else if (['tx-account', 'transfer-from', 'transfer-to', 'rec-wallet', 'settle-wallet'].includes(context)) {
                 titleEl.textContent = 'Select Account';
-                const pool = context === 'tx-account'
-                    ? getEligibleAccountsForPaymentMethod(state.draftTx.paymentMethod || 'UPI')
-                    : state.accounts;
+                const pool = context === 'tx-account' ? getEligibleAccountsForPaymentMethod(state.draftTx.paymentMethod || 'UPI') : state.accounts;
                 pickerOptions = pool.map(a => ({
                     value: a.id.toString(),
                     label: formatAccountDisplayName(a),
@@ -2372,9 +2741,13 @@
             renderPickerOptions(pickerOptions);
             const modal = document.getElementById('option-picker-modal');
             const overlay = document.getElementById('option-picker-overlay');
+            modal.style.willChange = 'transform';
+            modal.style.transform = 'translateY(0px)';
+            modal.style.transition = 'transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1)';
             overlay.classList.remove('hidden');
             modal.classList.remove('hidden');
             modal.classList.add('flex');
+            ensureBackSentinel();
             requestAnimationFrame(() => {
                 overlay.classList.remove('opacity-0');
                 modal.classList.remove('translate-y-full');
@@ -2383,7 +2756,6 @@
 
         function renderPickerOptions(items) {
             const body = document.getElementById('option-picker-body');
-            
             if (state.pickerContext === 'icon-picker') {
                 body.innerHTML = '<div class="grid grid-cols-6 gap-3 pb-6">' + items.map(item => `
                     <button type="button" onclick="selectPickerOption('${item.value}')" class="w-10 h-10 rounded-2xl bg-[#1A1A1A] border border-[#262626] flex items-center justify-center press-effect mx-auto">
@@ -2454,26 +2826,35 @@
         function closeOptionPicker() {
             const modal = document.getElementById('option-picker-modal');
             const overlay = document.getElementById('option-picker-overlay');
+            if (!modal || modal.classList.contains('hidden')) return;
+            modal.style.willChange = 'transform';
             overlay.classList.add('opacity-0');
             modal.classList.add('translate-y-full');
+            releaseLayer(modal);
             setTimeout(() => {
                 overlay.classList.add('hidden');
                 modal.classList.add('hidden');
                 modal.classList.remove('flex');
+                maybeReleaseBackSentinel();
             }, 250);
         }
 
-        /* --- Calendar Date Picker --- */
+        /* ============================================================
+           CALENDAR
+           ============================================================ */
         function openCalendarSheet() {
             const base = state.draftTx.date ? new Date(state.draftTx.date) : new Date();
             calendarState.month = base.getMonth();
             calendarState.year = base.getFullYear();
             calendarState.tempDate = base.toISOString();
             renderCalendarDays();
-
             const sheet = document.getElementById('calendar-sheet');
             const overlay = document.getElementById('calendar-overlay');
+            sheet.style.willChange = 'transform';
+            sheet.style.transform = 'translateY(0px)';
+            sheet.style.transition = 'transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1)';
             overlay.classList.remove('hidden');
+            ensureBackSentinel();
             requestAnimationFrame(() => {
                 overlay.classList.remove('opacity-0');
                 sheet.classList.remove('translate-y-full');
@@ -2490,19 +2871,15 @@
         function renderCalendarDays() {
             const label = new Date(calendarState.year, calendarState.month, 1).toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
             document.getElementById('calendar-month-year').textContent = label;
-
             const firstDay = (new Date(calendarState.year, calendarState.month, 1).getDay() + 6) % 7;
             const daysInMonth = new Date(calendarState.year, calendarState.month + 1, 0).getDate();
             const selectedStr = new Date(calendarState.tempDate).toDateString();
-
             let cells = '';
             for (let i = 0; i < firstDay; i++) cells += '<div></div>';
             for (let d = 1; d <= daysInMonth; d++) {
                 const dt = new Date(calendarState.year, calendarState.month, d, 12, 0, 0);
                 const isSel = dt.toDateString() === selectedStr;
-                cells += `
-                    <button type="button" onclick="calendarState.tempDate='${dt.toISOString()}';renderCalendarDays()" class="w-9 h-9 mx-auto rounded-full text-xs font-medium flex items-center justify-center ${isSel ? 'bg-white text-[#101010] font-semibold' : 'text-white hover:bg-[#202020]'}">${d}</button>
-                `;
+                cells += `<button type="button" onclick="calendarState.tempDate='${dt.toISOString()}';renderCalendarDays()" class="w-9 h-9 mx-auto rounded-full text-xs font-medium flex items-center justify-center ${isSel ? 'bg-white text-[#101010] font-semibold' : 'text-white hover:bg-[#202020]'}">${d}</button>`;
             }
             document.getElementById('calendar-days').innerHTML = cells;
         }
@@ -2516,12 +2893,20 @@
         function closeCalendarSheet() {
             const sheet = document.getElementById('calendar-sheet');
             const overlay = document.getElementById('calendar-overlay');
+            if (!sheet || sheet.classList.contains('translate-y-full')) return;
+            sheet.style.willChange = 'transform';
             overlay.classList.add('opacity-0');
             sheet.classList.add('translate-y-full');
-            setTimeout(() => overlay.classList.add('hidden'), 250);
+            releaseLayer(sheet);
+            setTimeout(() => {
+                overlay.classList.add('hidden');
+                maybeReleaseBackSentinel();
+            }, 250);
         }
 
-        /* --- Native Fingerprint App Lock --- */
+        /* ============================================================
+           APP LOCK
+           ============================================================ */
         async function toggleAppLock() {
             const enabling = !state.appLock;
             const bio = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.NativeBiometric;
@@ -2538,9 +2923,7 @@
                         subtitle: 'Confirm your identity to enable App Lock',
                         useFallback: true
                     });
-                } catch (_) {
-                    return;
-                }
+                } catch (_) { return; }
             }
             state.appLock = enabling;
             saveState();
@@ -2563,17 +2946,11 @@
         async function triggerFingerprintUnlock() {
             const status = document.getElementById('lock-status-text');
             const bio = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.NativeBiometric;
-            if (!bio) {
-                hideLockScreen();
-                return;
-            }
+            if (!bio) { hideLockScreen(); return; }
             try {
                 if (status) status.textContent = 'Scanning fingerprint...';
                 const avail = await bio.isAvailable();
-                if (!avail.isAvailable) {
-                    hideLockScreen();
-                    return;
-                }
+                if (!avail.isAvailable) { hideLockScreen(); return; }
                 await bio.verifyIdentity({
                     reason: 'Unlock Fintly',
                     title: 'Fintly Locked',
@@ -2586,37 +2963,31 @@
             }
         }
 
-        /* --- Google Sign-In & Cloud Persistence --- */
+        /* ============================================================
+           GOOGLE SIGN-IN
+           ============================================================ */
         async function handleGoogleSignIn() {
             const btn = document.getElementById('google-signin-btn');
             const statusEl = document.getElementById('auth-status-msg');
             if (statusEl) statusEl.classList.add('hidden');
             const origHTML = btn ? btn.innerHTML : '';
-            if (btn) {
-                btn.disabled = true;
-                btn.innerHTML = '<span class="text-sm font-semibold">Signing in...</span>';
-            }
-
+            if (btn) { btn.disabled = true; btn.innerHTML = '<span class="text-sm font-semibold">Signing in...</span>'; }
             try {
                 initFirebaseSDK();
-
                 if (isNativeAndroid() && window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.FirebaseAuthentication) {
                     const fbPlugin = window.Capacitor.Plugins.FirebaseAuthentication;
                     const result = await fbPlugin.signInWithGoogle();
                     const idToken = result && result.credential && result.credential.idToken;
                     const accessToken = result && result.credential && result.credential.accessToken;
                     const nativeUser = result && result.user;
-
                     let firebaseUser = null;
                     if ((idToken || accessToken) && window.firebase && firebaseAuth) {
                         const credential = window.firebase.auth.GoogleAuthProvider.credential(idToken || null, accessToken || null);
                         const userCred = await firebaseAuth.signInWithCredential(credential);
                         firebaseUser = userCred && userCred.user;
                     }
-
                     const activeUser = firebaseUser || nativeUser;
                     if (!activeUser) throw new Error('No Google account returned.');
-
                     state.isAuthenticated = true;
                     state.isLoggedOut = false;
                     state.userName = activeUser.displayName || state.userName || 'Shardul';
@@ -2626,16 +2997,10 @@
                         userAvatarHTML = '<img src="' + state.userPhoto + '" alt="Avatar" class="w-full h-full object-cover">';
                     }
                     localStorage.removeItem('vyaya_logged_out');
-                    localStorage.setItem('fintly_auth_profile', JSON.stringify({
-                        name: state.userName,
-                        email: state.userEmail,
-                        photo: state.userPhoto
-                    }));
-
+                    localStorage.setItem('fintly_auth_profile', JSON.stringify({ name: state.userName, email: state.userEmail, photo: state.userPhoto }));
                     hideAuthScreen();
                     persistLocalOnly();
                     renderApp();
-
                     if (firebaseUser) {
                         await pullCloudData(firebaseUser.uid);
                         cloudReadyForWrites = true;
@@ -2666,10 +3031,7 @@
                     statusEl.classList.remove('hidden');
                 }
             } finally {
-                if (btn) {
-                    btn.disabled = false;
-                    btn.innerHTML = origHTML;
-                }
+                if (btn) { btn.disabled = false; btn.innerHTML = origHTML; }
             }
         }
 
@@ -2682,10 +3044,11 @@
             saveState();
         }
 
-        /* --- Boot --- */
+        /* ============================================================
+           BOOT
+           ============================================================ */
         (function bootFintly() {
             updateCurrencySymbols();
-
             if (state.isAuthenticated && !state.isLoggedOut) {
                 hideAuthScreen();
                 if (typeof processRecurringPayments === 'function') processRecurringPayments();
