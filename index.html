@@ -46,6 +46,8 @@
         .tx-row { content-visibility: auto; contain-intrinsic-size: 0 76px; }
         #main-content { overscroll-behavior-y: contain; }
         .nav-safe { padding-bottom: max(0.625rem, env(safe-area-inset-bottom)); }
+        .trend-bar { transition: transform 0.15s ease, opacity 0.15s ease; cursor: pointer; }
+        .trend-bar:active { transform: scaleY(0.94); opacity: 0.7; }
     </style>
 </head>
 <body class="bg-app-bg text-app-text min-h-screen flex justify-center overflow-hidden">
@@ -131,7 +133,10 @@
                     <input id="tx-amount" type="number" step="0.01" inputmode="decimal" placeholder="0.00" class="w-full bg-transparent text-2xl font-semibold text-app-text outline-none">
                 </div>
                 <div id="category-container" class="mb-4">
-                    <span class="text-app-mut text-xs font-medium block mb-1.5">Category</span>
+                    <div class="flex items-center justify-between mb-1.5">
+                        <span class="text-app-mut text-xs font-medium">Category</span>
+                        <span id="tx-cat-auto-badge" class="hidden text-[9px] font-semibold text-app-green px-1.5 py-0.5 rounded-full bg-app-green/15 flex items-center gap-1"><i class="ph ph-sparkle text-[8px]"></i>Auto</span>
+                    </div>
                     <button type="button" onclick="openOptionPicker('tx-category')" class="w-full bg-app-bg border border-app-border rounded-2xl px-4 py-3 flex items-center justify-between press-effect">
                         <div class="flex items-center gap-3">
                             <div id="tx-cat-icon-box" class="w-8 h-8 rounded-full bg-[#202020] flex items-center justify-center"></div>
@@ -544,7 +549,12 @@
             'ph-shower','ph-toilet','ph-thermometer','ph-snowflake','ph-sun','ph-moon','ph-cloud-rain',
             'ph-umbrella','ph-key','ph-lock','ph-wallet','ph-coins','ph-piggy-bank','ph-calculator','ph-newspaper',
             'ph-envelope','ph-printer','ph-clipboard','ph-folder','ph-push-pin','ph-flag','ph-map','ph-compass',
-            'ph-binoculars','ph-books'
+            'ph-binoculars','ph-books','ph-first-aid','ph-television','ph-gas-pump','ph-hand-coins','ph-handshake',
+            'ph-arrows-left-right','ph-eraser','ph-house-line','ph-buildings','ph-globe','ph-user','ph-list-dashes',
+            'ph-sparkle','ph-copy','ph-share-network','ph-download-simple','ph-x','ph-check-circle','ph-arrow-left',
+            'ph-arrow-up-right','ph-arrow-down-left','ph-hourglass','ph-calendar-blank','ph-calendar','ph-calendar-check',
+            'ph-pencil-simple','ph-sign-out','ph-trash','ph-fingerprint','ph-currency-circle-dollar','ph-sliders-horizontal',
+            'ph-upload-simple','ph-qr-code','ph-caret-left','ph-caret-right','ph-caret-down','ph-caret-up'
         ];
 
         const ACCOUNT_TYPES = [
@@ -566,29 +576,124 @@
         const DEFAULT_CATEGORIES = {
             expense: [
                 { name: 'Food', icon: 'ph-fork-knife' },
-                { name: 'Transport', icon: 'ph-car' },
+                { name: 'Transportation', icon: 'ph-car' },
+                { name: 'Family', icon: 'ph-users' },
                 { name: 'Shopping', icon: 'ph-shopping-bag' },
                 { name: 'Bills', icon: 'ph-lightning' },
+                { name: 'Education', icon: 'ph-graduation-cap' },
                 { name: 'Entertainment', icon: 'ph-film-strip' },
-                { name: 'Subscriptions', icon: 'ph-arrows-clockwise' },
+                { name: 'Groceries', icon: 'ph-shopping-cart' },
                 { name: 'Health', icon: 'ph-heartbeat' },
-                { name: 'Other', icon: 'ph-tag' }
+                { name: 'Insurance', icon: 'ph-shield-check' },
+                { name: 'Personal Care', icon: 'ph-sparkle' },
+                { name: 'Rent', icon: 'ph-house-line' },
+                { name: 'Subscriptions', icon: 'ph-arrows-clockwise' },
+                { name: 'Travel', icon: 'ph-airplane' },
+                { name: 'Other Expense', icon: 'ph-tag' }
             ],
             income: [
-                { name: 'Allowance', icon: 'ph-hand-coins' },
+                { name: 'Monthly Allowance', icon: 'ph-hand-coins' },
+                { name: 'Settlement', icon: 'ph-handshake' },
+                { name: 'Refund', icon: 'ph-arrow-u-up-left' },
                 { name: 'Salary', icon: 'ph-briefcase' },
                 { name: 'Freelance', icon: 'ph-laptop' },
-                { name: 'Refund', icon: 'ph-arrow-u-up-left' },
-                { name: 'Other', icon: 'ph-tag' }
+                { name: 'Interest', icon: 'ph-chart-line-up' },
+                { name: 'Investment', icon: 'ph-chart-bar' },
+                { name: 'Other Income', icon: 'ph-tag' }
             ],
             split: [
                 { name: 'Food', icon: 'ph-fork-knife' },
-                { name: 'Outing', icon: 'ph-map-pin' },
-                { name: 'Travel', icon: 'ph-airplane' },
+                { name: 'Transportation', icon: 'ph-car' },
+                { name: 'Shopping', icon: 'ph-shopping-bag' },
                 { name: 'Groceries', icon: 'ph-shopping-cart' },
+                { name: 'Entertainment', icon: 'ph-film-strip' },
+                { name: 'Bills', icon: 'ph-lightning' },
+                { name: 'Travel', icon: 'ph-airplane' },
+                { name: 'Rent', icon: 'ph-house-line' },
                 { name: 'Other', icon: 'ph-users' }
             ]
         };
+
+        // ────────────────────────────────────────────────────────────
+        // SMART ICON & CATEGORY DETECTION
+        // Given a text (counterparty/note), matches keywords and picks
+        // a phosphor icon + best-guess category.
+        // ────────────────────────────────────────────────────────────
+        const SMART_RULES = [
+            // Travel / Rail / Bus
+            { keywords: ['irctc','indian rail','railway','rail ticket','train ticket','redrail','vande bharat','rajdhani','shatabdi'], icon: 'ph-train', category: 'Transportation' },
+            { keywords: ['redbus','bus ticket','msrtc','ksrtc','apsrtc','volvo bus'], icon: 'ph-bus', category: 'Transportation' },
+            { keywords: ['uber','ola','rapido','namma yatri','auto ride','cab fare','taxi'], icon: 'ph-taxi', category: 'Transportation' },
+            { keywords: ['flight','air india','indigo','spicejet','vistara','akasa','airlines'], icon: 'ph-airplane', category: 'Travel' },
+            { keywords: ['petrol','diesel','fuel','indian oil','hp petrol','bharat petroleum','shell','cng'], icon: 'ph-gas-pump', category: 'Transportation' },
+            { keywords: ['scooter repair','bike repair','mechanic','servicing','puncture','car wash'], icon: 'ph-scooter', category: 'Transportation' },
+            { keywords: ['metro card','dmrc','bmrcl','metro recharge'], icon: 'ph-train', category: 'Transportation' },
+
+            // Groceries & dairy
+            { keywords: ['amul','dairy','milk','curd','paneer','butter','amul butter','mother dairy','heritage'], icon: 'ph-drop', category: 'Groceries' },
+            { keywords: ['zepto','blinkit','instamart','bigbasket','dmart','grofers','jiomart','reliance fresh','more supermarket','spencer'], icon: 'ph-shopping-cart', category: 'Groceries' },
+            { keywords: ['vegetables','sabzi','fruits','mandi','kirana','groceries','supermarket'], icon: 'ph-basket', category: 'Groceries' },
+
+            // Shopping
+            { keywords: ['amazon','flipkart','myntra','meesho','ajio','nykaa','tata cliq','snapdeal','shopclues'], icon: 'ph-shopping-cart', category: 'Shopping' },
+            { keywords: ['zara','h&m','uniqlo','levis','puma','nike','adidas','decathlon','westside','pantaloons','max fashion'], icon: 'ph-t-shirt', category: 'Shopping' },
+            { keywords: ['ikea','pepperfry','urban ladder','furniture','mattress','home decor'], icon: 'ph-armchair', category: 'Shopping' },
+
+            // Food & restaurants
+            { keywords: ['swiggy','zomato','dominos','pizza hut','mcdonald','burger king','kfc','subway','eatsure','faasos'], icon: 'ph-fork-knife', category: 'Food' },
+            { keywords: ['starbucks','cafe coffee day','ccd','third wave','blue tokai','coffee','chai','tea shop'], icon: 'ph-coffee', category: 'Food' },
+            { keywords: ['restaurant','dhaba','hotel food','biryani','pizza','burger','noodles','lunch','dinner','breakfast'], icon: 'ph-fork-knife', category: 'Food' },
+            { keywords: ['bar','pub','beer','wine','liquor','whisky','cocktail'], icon: 'ph-wine', category: 'Entertainment' },
+
+            // Bills / utilities
+            { keywords: ['airtel','jio','vi ','vodafone','bsnl','recharge','prepaid','postpaid','mobile bill','sim'], icon: 'ph-device-mobile', category: 'Bills' },
+            { keywords: ['electricity','bescom','mseb','tneb','discom','power bill','tata power','adani electricity'], icon: 'ph-lightning', category: 'Bills' },
+            { keywords: ['water bill','municipal','gas bill','indane','hp gas','bharat gas','piped gas'], icon: 'ph-fire', category: 'Bills' },
+            { keywords: ['broadband','wifi','act fibernet','hathway','excitel','jiofiber','airtel xstream'], icon: 'ph-wifi-high', category: 'Bills' },
+            { keywords: ['dth','tata sky','dish tv','sun direct','tatasky'], icon: 'ph-television', category: 'Bills' },
+
+            // Subscriptions
+            { keywords: ['netflix','prime video','hotstar','disney','sonyliv','zee5','jiocinema','apple tv','aha'], icon: 'ph-television', category: 'Subscriptions' },
+            { keywords: ['spotify','gaana','wynk','jiosaavn','apple music','youtube premium','youtube music'], icon: 'ph-music-note', category: 'Subscriptions' },
+            { keywords: ['chatgpt','openai','claude','anthropic','gemini','notion','canva','figma','adobe','microsoft 365','google one'], icon: 'ph-sparkle', category: 'Subscriptions' },
+            { keywords: ['gym','cultfit','cult fit','fitness','yoga','zumba','crossfit'], icon: 'ph-barbell', category: 'Health' },
+
+            // Health
+            { keywords: ['hospital','clinic','doctor','dr ','dr.','apollo','fortis','max hospital','manipal','medanta','aiims','narayana'], icon: 'ph-first-aid', category: 'Health' },
+            { keywords: ['pharmacy','medical','medicine','tablet','chemist','apollo pharmacy','netmeds','pharmeasy','1mg'], icon: 'ph-pill', category: 'Health' },
+            { keywords: ['lab test','diagnostic','blood test','scan','x-ray','mri','pathology','thyrocare','dr lal'], icon: 'ph-heartbeat', category: 'Health' },
+            { keywords: ['dentist','dental','tooth','orthodontist'], icon: 'ph-tooth', category: 'Health' },
+            { keywords: ['eye','optical','lenskart','spectacle','contact lens'], icon: 'ph-glasses', category: 'Health' },
+
+            // Insurance
+            { keywords: ['insurance','lic','policy','premium','term plan','health insurance','car insurance','bike insurance'], icon: 'ph-shield-check', category: 'Insurance' },
+
+            // Education
+            { keywords: ['school fee','college fee','tuition','coaching','byju','unacademy','vedantu','physics wallah','coursera','udemy','upgrad'], icon: 'ph-graduation-cap', category: 'Education' },
+            { keywords: ['book','books','novel','stationery','exam fee'], icon: 'ph-book', category: 'Education' },
+
+            // Rent
+            { keywords: ['rent','landlord','house rent','flat rent','pg rent','hostel fee','maintenance charges','society maintenance'], icon: 'ph-house-line', category: 'Rent' },
+
+            // Personal care
+            { keywords: ['salon','spa','haircut','beauty','parlour','parlor','barber','naturals','lakme','enrich','body craft'], icon: 'ph-scissors', category: 'Personal Care' },
+            { keywords: ['nykaa cosmetics','sephora','makeup','perfume','deodorant','skincare'], icon: 'ph-sparkle', category: 'Personal Care' },
+
+            // Entertainment
+            { keywords: ['bookmyshow','pvr','inox','cinema','movie','theatre','concert','ticketmaster','paytm insider','zee5'], icon: 'ph-ticket', category: 'Entertainment' },
+            { keywords: ['steam','playstation','xbox','nintendo','game','gaming','epic games','valorant','bgmi'], icon: 'ph-game-controller', category: 'Entertainment' },
+
+            // Family
+            { keywords: ['gift','present','birthday','anniversary','wedding gift','family function','puja','festival'], icon: 'ph-gift', category: 'Family' },
+
+            // Income detection
+            { keywords: ['salary','payroll','monthly salary','employer','company paid','stipend'], icon: 'ph-briefcase', category: 'Salary' },
+            { keywords: ['freelance','client payment','invoice','consulting','gig'], icon: 'ph-laptop', category: 'Freelance' },
+            { keywords: ['refund','cashback','return','reversal'], icon: 'ph-arrow-u-up-left', category: 'Refund' },
+            { keywords: ['interest','savings interest','fd interest'], icon: 'ph-chart-line-up', category: 'Interest' },
+            { keywords: ['dividend','mutual fund','stock','investment gain','sip return'], icon: 'ph-chart-bar', category: 'Investment' },
+            { keywords: ['settlement','settled','split settled'], icon: 'ph-handshake', category: 'Settlement' }
+        ];
 
         const DEFAULT_AVATAR_SVG = '<i class="ph ph-user text-xl text-app-text"></i>';
         let userAvatarHTML = DEFAULT_AVATAR_SVG;
@@ -626,7 +731,9 @@
             debts: loadJSON('fintly_debts', []),
             draftTx: {}, draftAccount: {}, draftSettle: {}, draftDebt: {},
             draftRecurring: { category: 'Subscriptions', freq: 'monthly', accountId: null },
-            pendingCategoryIcon: 'ph-tag'
+            pendingCategoryIcon: 'ph-tag',
+            categoryDetail: { category: '', type: 'expense', icon: 'ph-tag' },
+            categoryDetailRange: 'month'
         };
 
         if (state.userPhoto) {
@@ -644,6 +751,41 @@
 
         function isNativeAndroid() {
             return Boolean(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
+        }
+
+        function migrateCategories() {
+            const MIGRATION_VERSION = 4;
+            const currentVersion = parseInt(localStorage.getItem('fintly_cat_version') || '0');
+            if (currentVersion >= MIGRATION_VERSION) return;
+
+            ['expense', 'income', 'split'].forEach(type => {
+                const existing = appCategories[type] || [];
+                // Rename legacy "Other" to type-specific "Other Expense/Income"
+                existing.forEach(c => {
+                    if (c.name === 'Other') {
+                        if (type === 'expense') c.name = 'Other Expense';
+                        else if (type === 'income') c.name = 'Other Income';
+                    }
+                });
+                const existingNames = new Set(existing.map(c => c.name.toLowerCase()));
+                const toAdd = DEFAULT_CATEGORIES[type].filter(c => !existingNames.has(c.name.toLowerCase()));
+                appCategories[type] = [...existing, ...toAdd];
+            });
+
+            // Migrate transactions using "Other"
+            state.transactions.forEach(tx => {
+                if (tx.category === 'Other' && tx.type === 'expense') tx.category = 'Other Expense';
+                else if (tx.category === 'Other' && tx.type === 'income') tx.category = 'Other Income';
+            });
+
+            // Migrate budgets keyed by "Other"
+            if (state.budgets && state.budgets.categories && state.budgets.categories['Other'] != null) {
+                state.budgets.categories['Other Expense'] = state.budgets.categories['Other'];
+                delete state.budgets.categories['Other'];
+            }
+
+            localStorage.setItem('fintly_cat_version', String(MIGRATION_VERSION));
+            persistLocalOnly();
         }
 
         function initFirebaseSDK() {
@@ -689,6 +831,7 @@
                         state.userName = data.userName;
                         localStorage.setItem('vyaya_username', state.userName);
                     }
+                    migrateCategories();
                     persistLocalOnly();
                 }
             } catch (e) { console.warn('Cloud pull warning:', e); }
@@ -800,6 +943,12 @@
             return 'ph-tag';
         }
 
+        function getTransactionIcon(tx) {
+            if (tx.isWriteOff) return 'ph-eraser';
+            if (tx.customIcon) return tx.customIcon;
+            return getCategoryIcon(tx.category, tx.type);
+        }
+
         function renderIconMarkup(icon, extraClass = '') {
             if (!icon) return `<i class="ph ph-tag ${extraClass}"></i>`;
             if (icon.startsWith('ph-')) return `<i class="ph ${icon} ${extraClass}"></i>`;
@@ -821,13 +970,14 @@
         function renderApp() {
             if (state.view === 'home') renderHome();
             else if (state.view === 'transactions') renderTransactions();
+            else if (state.view === 'category-detail') renderCategoryDetail();
             else if (state.view === 'split') renderSplit();
             else if (state.view === 'analytics') renderAnalytics();
             else if (state.view === 'profile') renderProfile();
         }
 
         /* ============================================================
-           IMPORT / EXPORT
+           IMPORT / EXPORT (reliable on mobile)
            ============================================================ */
         function exportData() {
             const data = {
@@ -839,14 +989,92 @@
                 currency: state.currency,
                 appCategories: appCategories
             };
-            const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
-            const url = URL.createObjectURL(blob);
-            const a = document.createElement('a');
-            a.href = url;
-            a.download = `fintly-backup-${new Date().toISOString().split('T')[0]}.json`;
-            a.click();
-            URL.revokeObjectURL(url);
-            showToast('Backup downloaded!');
+            const json = JSON.stringify(data, null, 2);
+            const fileName = `fintly-backup-${new Date().toISOString().split('T')[0]}.json`;
+
+            const overlay = document.createElement('div');
+            overlay.className = 'fixed inset-0 z-[100] bg-black/80 flex items-center justify-center p-4';
+            overlay.innerHTML = `
+                <div class="bg-app-sec border border-app-border rounded-2xl p-5 w-full max-w-sm">
+                    <h3 class="text-base font-semibold mb-1">Backup Data</h3>
+                    <p class="text-xs text-app-mut mb-4">Choose how to save. If download doesn't appear, use Share or Copy.</p>
+                    <div class="flex flex-col gap-2">
+                        <button id="backup-share-btn" class="w-full py-3 rounded-xl bg-app-text text-app-bg text-sm font-semibold press-effect flex items-center justify-center gap-2">
+                            <i class="ph ph-share-network text-base"></i> Share / Save File
+                        </button>
+                        <button id="backup-download-btn" class="w-full py-3 rounded-xl bg-app-card border border-app-border text-sm font-medium press-effect flex items-center justify-center gap-2">
+                            <i class="ph ph-download-simple text-base"></i> Download File
+                        </button>
+                        <button id="backup-copy-btn" class="w-full py-3 rounded-xl bg-app-card border border-app-border text-sm font-medium press-effect flex items-center justify-center gap-2">
+                            <i class="ph ph-copy text-base"></i> Copy JSON
+                        </button>
+                        <button id="backup-cancel-btn" class="w-full py-3 rounded-xl bg-transparent border border-app-border text-sm font-medium text-app-mut press-effect">Cancel</button>
+                    </div>
+                </div>
+            `;
+            document.body.appendChild(overlay);
+            const close = () => overlay.remove();
+            overlay.addEventListener('click', e => { if (e.target === overlay) close(); });
+
+            overlay.querySelector('#backup-share-btn').onclick = async () => {
+                try {
+                    if (navigator.canShare) {
+                        const file = new File([json], fileName, { type: 'application/json' });
+                        if (navigator.canShare({ files: [file] })) {
+                            await navigator.share({ files: [file], title: 'Fintly Backup' });
+                            showToast('Backup shared');
+                            close();
+                            return;
+                        }
+                    }
+                    showToast('Sharing not supported — try Download');
+                } catch (e) {
+                    if (e.name !== 'AbortError') showToast('Share failed — try Download');
+                }
+            };
+
+            overlay.querySelector('#backup-download-btn').onclick = () => {
+                try {
+                    const blob = new Blob([json], { type: 'application/json' });
+                    const url = URL.createObjectURL(blob);
+                    const a = document.createElement('a');
+                    a.href = url;
+                    a.download = fileName;
+                    a.style.display = 'none';
+                    document.body.appendChild(a);
+                    a.click();
+                    setTimeout(() => {
+                        document.body.removeChild(a);
+                        URL.revokeObjectURL(url);
+                    }, 1500);
+                    showToast('Check your Downloads folder');
+                    close();
+                } catch (e) {
+                    showToast('Download failed — use Copy');
+                }
+            };
+
+            overlay.querySelector('#backup-copy-btn').onclick = async () => {
+                try {
+                    if (navigator.clipboard && navigator.clipboard.writeText) {
+                        await navigator.clipboard.writeText(json);
+                    } else {
+                        const ta = document.createElement('textarea');
+                        ta.value = json;
+                        ta.style.position = 'fixed'; ta.style.opacity = '0';
+                        document.body.appendChild(ta);
+                        ta.select();
+                        document.execCommand('copy');
+                        document.body.removeChild(ta);
+                    }
+                    showToast('Copied — paste into a .json file to save');
+                    close();
+                } catch (e) {
+                    showToast('Copy failed');
+                }
+            };
+
+            overlay.querySelector('#backup-cancel-btn').onclick = close;
         }
 
         function triggerImport() {
@@ -888,6 +1116,7 @@
                         if (data.debts) state.debts = data.debts;
                         if (data.currency) state.currency = data.currency;
                         if (data.appCategories) appCategories = data.appCategories;
+                        migrateCategories();
                         saveState();
                         showToast('Backup imported successfully!');
                     }
@@ -946,7 +1175,7 @@
                 const rawType = parts[idxType] || '';
                 const rawDir = parts[idxDirection] || '';
                 const rawAmt = parts[idxAmount] || '';
-                const cat = parts[idxCategory] || 'Other';
+                const cat = parts[idxCategory] || 'Other Expense';
                 const desc = parts[idxDesc] || '';
                 const accName = parts[idxAccount] || 'Imported Account';
                 
@@ -1378,7 +1607,7 @@
                 <div ${clickFn ? `onclick="${clickFn}"` : ''} class="tx-row flex items-center justify-between p-4 bg-app-bg/90 border border-app-border rounded-2xl mb-2.5 ${clickFn ? 'hover:bg-app-card transition-colors cursor-pointer' : ''}">
                     <div class="flex items-center gap-3.5 min-w-0">
                         <div class="w-11 h-11 rounded-xl bg-app-card border border-app-border flex items-center justify-center shrink-0">
-                            ${renderIconMarkup(tx.isWriteOff ? 'ph-eraser' : getCategoryIcon(tx.category, tx.type), 'text-xl ' + color)}
+                            ${renderIconMarkup(getTransactionIcon(tx), 'text-xl ' + color)}
                         </div>
                         <div class="min-w-0">
                             <h4 class="font-medium text-sm text-app-text truncate">${title}</h4>
@@ -1548,6 +1777,108 @@
         }
 
         /* ============================================================
+           VIEW 1.6: CATEGORY DETAIL (drill-down)
+           ============================================================ */
+        function openCategoryDetail(category, type, icon) {
+            state.categoryDetail = { category, type, icon: icon || getCategoryIcon(category, type) };
+            state.categoryDetailRange = 'month';
+            switchView('category-detail');
+        }
+
+        function setCategoryDetailRange(range) {
+            state.categoryDetailRange = range;
+            renderCategoryDetail();
+        }
+
+        function renderCategoryDetail() {
+            const { category, type, icon } = state.categoryDetail;
+
+            header.innerHTML = `
+                <div class="flex items-center gap-3">
+                    <button type="button" onclick="switchView('analytics')" class="w-9 h-9 rounded-full bg-app-card border border-app-border flex items-center justify-center press-effect">
+                        <i class="ph ph-arrow-left text-base"></i>
+                    </button>
+                    <div class="flex items-center gap-2 min-w-0">
+                        <div class="w-7 h-7 rounded-lg bg-app-card border border-app-border flex items-center justify-center shrink-0">
+                            ${renderIconMarkup(icon, 'text-sm text-app-text')}
+                        </div>
+                        <h1 class="text-base font-semibold truncate">${category}</h1>
+                    </div>
+                </div>
+            `;
+
+            const now = new Date();
+            const monthStart = new Date(now.getFullYear(), now.getMonth(), 1);
+            const monthEnd = new Date(now.getFullYear(), now.getMonth() + 1, 1);
+
+            const categoryTxAll = state.transactions.filter(tx => {
+                if (tx.isWriteOff) return false;
+                if (tx.type !== type) return false;
+                if (tx.category !== category) return false;
+                return true;
+            }).sort(txSortDesc);
+
+            const filtered = state.categoryDetailRange === 'month'
+                ? categoryTxAll.filter(tx => { const d = new Date(tx.date); return d >= monthStart && d < monthEnd; })
+                : categoryTxAll;
+
+            const total = filtered.reduce((s, tx) => s + (parseFloat(tx.amount) || 0), 0);
+            const count = filtered.length;
+            const avg = count > 0 ? total / count : 0;
+            const monthTotal = categoryTxAll
+                .filter(tx => { const d = new Date(tx.date); return d >= monthStart && d < monthEnd; })
+                .reduce((s, tx) => s + (parseFloat(tx.amount) || 0), 0);
+
+            const grouped = {};
+            const order = [];
+            filtered.forEach(tx => {
+                const d = new Date(tx.date);
+                const key = isNaN(d.getTime()) ? 'Unknown' : d.toDateString();
+                const label = isNaN(d.getTime()) ? 'Unknown' : d.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' });
+                if (!grouped[key]) { grouped[key] = { label, txs: [] }; order.push(key); }
+                grouped[key].txs.push(tx);
+            });
+
+            const listHTML = order.length > 0 ? order.map(key => `
+                <div class="mb-4">
+                    <div class="flex items-center justify-between mb-2 px-1">
+                        <h3 class="text-[10px] font-medium text-app-mut uppercase tracking-wider">${grouped[key].label}</h3>
+                        <span class="text-[10px] text-app-mut">${grouped[key].txs.length}</span>
+                    </div>
+                    ${grouped[key].txs.map(renderTransactionCard).join('')}
+                </div>
+            `).join('') : `<div class="text-center text-app-mut text-sm py-10 bg-app-card/40 border border-app-border rounded-2xl">No transactions in this category${state.categoryDetailRange === 'month' ? ' this month' : ''}.</div>`;
+
+            mainContent.innerHTML = `
+                <div class="bg-app-card smoke-card border border-app-border rounded-2xl p-5 mt-3 mb-4">
+                    <div class="grid grid-cols-3 gap-2">
+                        <div>
+                            <p class="text-[10px] text-app-mut uppercase tracking-wider">Total</p>
+                            <p class="text-base font-semibold text-app-text mt-1">${formatCurrency(total)}</p>
+                        </div>
+                        <div>
+                            <p class="text-[10px] text-app-mut uppercase tracking-wider">Count</p>
+                            <p class="text-base font-semibold text-app-text mt-1">${count}</p>
+                        </div>
+                        <div>
+                            <p class="text-[10px] text-app-mut uppercase tracking-wider">Avg</p>
+                            <p class="text-base font-semibold text-app-text mt-1">${formatCurrency(avg)}</p>
+                        </div>
+                    </div>
+                    <div class="pt-3 mt-3 border-t border-app-border/60 flex items-center justify-between">
+                        <p class="text-[11px] text-app-mut">This month</p>
+                        <p class="text-sm font-semibold text-app-text">${formatCurrency(monthTotal)}</p>
+                    </div>
+                </div>
+                <div class="flex gap-1.5 bg-app-bg p-1 rounded-xl mb-4">
+                    <button type="button" onclick="setCategoryDetailRange('month')" class="flex-1 py-2 rounded-lg text-[11px] font-medium transition-all ${state.categoryDetailRange === 'month' ? 'bg-app-border text-app-text' : 'text-app-mut'}">This Month</button>
+                    <button type="button" onclick="setCategoryDetailRange('all')" class="flex-1 py-2 rounded-lg text-[11px] font-medium transition-all ${state.categoryDetailRange === 'all' ? 'bg-app-border text-app-text' : 'text-app-mut'}">All Time</button>
+                </div>
+                <div class="pb-6">${listHTML}</div>
+            `;
+        }
+
+        /* ============================================================
            VIEW 2: SPLIT
            ============================================================ */
         function renderSplit() {
@@ -1607,7 +1938,7 @@
                     <div ${clickFn ? `onclick="${clickFn}"` : ''} class="tx-row flex items-center justify-between p-4 bg-app-bg/90 border border-app-border rounded-2xl mb-3 ${clickFn ? 'hover:bg-app-card transition-colors cursor-pointer' : ''}">
                         <div class="flex items-center gap-4 min-w-0">
                             <div class="w-11 h-11 rounded-xl bg-app-card border border-app-border flex items-center justify-center shrink-0">
-                                ${renderIconMarkup(tx.isWriteOff ? 'ph-eraser' : getCategoryIcon(tx.category, tx.type), 'text-xl ' + amtColor)}
+                                ${renderIconMarkup(getTransactionIcon(tx), 'text-xl ' + amtColor)}
                             </div>
                             <div class="min-w-0">
                                 <h4 class="font-medium text-sm text-app-text truncate">${label}</h4>
@@ -1632,7 +1963,154 @@
         }
 
         /* ============================================================
-           VIEW 3: ANALYTICS (30-day window)
+           TREND HELPERS (adaptive chart)
+           ============================================================ */
+        let currentTrendBuckets = [];
+        let currentTrendMode = 'week';
+
+        function getTrendMode() {
+            // How many days of history do we have?
+            if (state.transactions.length === 0) return 'week';
+            let earliest = Infinity;
+            state.transactions.forEach(tx => {
+                const d = new Date(tx.date).getTime();
+                if (!isNaN(d) && d < earliest) earliest = d;
+            });
+            if (earliest === Infinity) return 'week';
+            const days = Math.ceil((Date.now() - earliest) / (1000 * 60 * 60 * 24));
+            if (days < 21) return 'week';       // First few weeks → 7-day
+            if (days < 90) return 'weeks';      // 3 weeks to 3 months → 6 weeks
+            return 'months';                     // Permanent → 6 months
+        }
+
+        function buildTrendBuckets(mode) {
+            const now = new Date();
+            const todayStart = new Date(now); todayStart.setHours(0, 0, 0, 0);
+            const buckets = [];
+
+            if (mode === 'week') {
+                for (let i = 6; i >= 0; i--) {
+                    const start = new Date(todayStart); start.setDate(todayStart.getDate() - i);
+                    const end = new Date(start); end.setDate(start.getDate() + 1);
+                    buckets.push({
+                        label: start.toLocaleDateString('en-US', { weekday: 'short' }),
+                        sublabel: start.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }),
+                        start: start.getTime(),
+                        end: end.getTime(),
+                        amount: 0,
+                        txCount: 0,
+                        isCurrent: i === 0
+                    });
+                }
+            } else if (mode === 'weeks') {
+                for (let i = 5; i >= 0; i--) {
+                    const end = new Date(todayStart); end.setDate(todayStart.getDate() + (i === 0 ? 1 : 1 - i * 7 + 7));
+                    const start = new Date(end); start.setDate(end.getDate() - 7);
+                    buckets.push({
+                        label: start.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }),
+                        sublabel: 'Week',
+                        start: start.getTime(),
+                        end: end.getTime(),
+                        amount: 0,
+                        txCount: 0,
+                        isCurrent: i === 0
+                    });
+                }
+            } else {
+                for (let i = 5; i >= 0; i--) {
+                    const start = new Date(now.getFullYear(), now.getMonth() - i, 1);
+                    const end = new Date(now.getFullYear(), now.getMonth() - i + 1, 1);
+                    buckets.push({
+                        label: start.toLocaleDateString('en-US', { month: 'short' }),
+                        sublabel: start.getFullYear().toString(),
+                        start: start.getTime(),
+                        end: end.getTime(),
+                        amount: 0,
+                        txCount: 0,
+                        isCurrent: i === 0
+                    });
+                }
+            }
+
+            // Fill in totals
+            state.transactions.forEach(tx => {
+                if (tx.isWriteOff) return;
+                const d = new Date(tx.date).getTime();
+                if (isNaN(d)) return;
+                let amt = 0;
+                if (tx.type === 'expense') amt = parseFloat(tx.amount) || 0;
+                else if (tx.type === 'split') {
+                    amt = tx.splits ? (tx.splits.find(s => s.name === 'Me')?.amount || 0) : (parseFloat(tx.amount) || 0) / 2;
+                } else return;
+                for (const b of buckets) {
+                    if (d >= b.start && d < b.end) {
+                        b.amount += amt;
+                        b.txCount++;
+                        break;
+                    }
+                }
+            });
+
+            return buckets;
+        }
+
+        function showTrendBucketStats(idx) {
+            const b = currentTrendBuckets[idx];
+            if (!b) return;
+
+            const panel = document.getElementById('trend-stats-panel');
+            const body = document.getElementById('trend-stats-body');
+            const title = document.getElementById('trend-stats-title');
+            if (!panel || !body) return;
+
+            // Breakdown by category for this bucket
+            const catMap = {};
+            state.transactions.forEach(tx => {
+                if (tx.isWriteOff) return;
+                const d = new Date(tx.date).getTime();
+                if (isNaN(d) || d < b.start || d >= b.end) return;
+                let amt = 0;
+                if (tx.type === 'expense') amt = parseFloat(tx.amount) || 0;
+                else if (tx.type === 'split') {
+                    amt = tx.splits ? (tx.splits.find(s => s.name === 'Me')?.amount || 0) : (parseFloat(tx.amount) || 0) / 2;
+                } else return;
+                if (amt > 0) catMap[tx.category || 'Other'] = (catMap[tx.category || 'Other'] || 0) + amt;
+            });
+            const sorted = Object.entries(catMap).sort((a, b2) => b2[1] - a[1]).slice(0, 4);
+
+            const avgPerTx = b.txCount > 0 ? b.amount / b.txCount : 0;
+
+            title.textContent = currentTrendMode === 'week' ? b.sublabel :
+                                currentTrendMode === 'weeks' ? 'Week of ' + b.label :
+                                b.label + ' ' + b.sublabel;
+
+            body.innerHTML = `
+                <div class="flex items-baseline justify-between mb-2">
+                    <span>Total</span>
+                    <span class="text-app-text font-semibold text-xs">${formatCurrency(b.amount)}</span>
+                </div>
+                <div class="flex items-baseline justify-between mb-2">
+                    <span>Transactions</span>
+                    <span class="text-app-text font-medium text-xs">${b.txCount}</span>
+                </div>
+                ${b.txCount > 0 ? `<div class="flex items-baseline justify-between mb-2">
+                    <span>Avg / tx</span>
+                    <span class="text-app-text font-medium text-xs">${formatCurrency(avgPerTx)}</span>
+                </div>` : ''}
+                ${sorted.length > 0 ? `<div class="pt-2 mt-2 border-t border-app-border/60">
+                    <p class="text-[10px] uppercase tracking-wider mb-1.5">Top categories</p>
+                    ${sorted.map(([c, v]) => `<div class="flex justify-between items-baseline mb-1">
+                        <span class="truncate pr-2">${c}</span>
+                        <span class="text-app-text text-[11px] shrink-0">${formatCurrency(v)}</span>
+                    </div>`).join('')}
+                </div>` : ''}
+            `;
+            panel.classList.remove('hidden');
+            panel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+
+        /* ============================================================
+           VIEW 3: ANALYTICS (30-day window + adaptive trend + drill-down)
            ============================================================ */
         function renderAnalytics() {
             header.innerHTML = `
@@ -1646,7 +2124,6 @@
             const todayEnd = new Date(now); todayEnd.setHours(23, 59, 59, 999);
             const rangeLabel = thirtyDaysAgo.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })
                              + ' – ' + now.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
-            const m = now.getMonth(), y = now.getFullYear();
 
             let thirtyDayExpense = 0, thirtyDayIncome = 0;
             let settledIn = 0, settledOut = 0, settlementCount = 0;
@@ -1661,7 +2138,7 @@
                 if (tx.type === 'income') thirtyDayIncome += amt;
                 else if (tx.type === 'expense') {
                     thirtyDayExpense += amt;
-                    const cat = tx.category || 'Other';
+                    const cat = tx.category || 'Other Expense';
                     catTotals[cat] = (catTotals[cat] || 0) + amt;
                 } else if (tx.type === 'split') {
                     const share = tx.splits ? (tx.splits.find(s => s.name === 'Me')?.amount || 0) : (amt / 2);
@@ -1683,49 +2160,42 @@
             const avgDaily = thirtyDayExpense / 30;
             const debtTotals = getDebtTotals();
 
-            const trend = [];
-            for (let i = 5; i >= 0; i--) {
-                const d = new Date(y, m - i, 1);
-                const mm = d.getMonth(), yy = d.getFullYear();
-                let exp = 0;
-                state.transactions.forEach(tx => {
-                    const td = new Date(tx.date);
-                    if (isNaN(td.getTime()) || td.getMonth() !== mm || td.getFullYear() !== yy) return;
-                    if (tx.type === 'expense') exp += parseFloat(tx.amount) || 0;
-                    else if (tx.type === 'split') {
-                        const share = tx.splits ? (tx.splits.find(s => s.name === 'Me')?.amount || 0) : (parseFloat(tx.amount) || 0) / 2;
-                        exp += share;
-                    }
-                });
-                trend.push({ month: d.toLocaleDateString('en-US', { month: 'short' }), amount: exp, isCurrent: i === 0 });
-            }
-            const maxTrend = Math.max(...trend.map(t => t.amount), 1);
-            const lastMonth = trend[4] ? trend[4].amount : 0;
-            const cmpPct = lastMonth > 0 ? Math.round(((trend[5].amount - lastMonth) / lastMonth) * 100) : 0;
+            // Adaptive trend
+            currentTrendMode = getTrendMode();
+            currentTrendBuckets = buildTrendBuckets(currentTrendMode);
+            const maxTrend = Math.max(...currentTrendBuckets.map(b => b.amount), 1);
+            const trendTitle = currentTrendMode === 'week' ? 'Last 7 Days'
+                             : currentTrendMode === 'weeks' ? 'Last 6 Weeks'
+                             : 'Last 6 Months';
 
+            // Category list, clickable
             const sortedCats = Object.entries(catTotals).sort((a, b) => b[1] - a[1]);
             const catHTML = sortedCats.length > 0 ? sortedCats.map(([cat, spent]) => {
                 const sharePct = thirtyDayExpense > 0 ? Math.round((spent / thirtyDayExpense) * 100) : 0;
                 const catBudget = parseFloat(state.budgets.categories?.[cat]) || 0;
                 const budgetNote = catBudget > 0 ? ` / ${formatCurrency(catBudget)}` : '';
+                const catIcon = getCategoryIcon(cat, 'expense');
                 return `
-                    <div class="bg-app-bg/90 border border-app-border rounded-2xl p-4 mb-3">
+                    <button type="button" onclick="openCategoryDetail('${cat.replace(/'/g, "\\'")}', 'expense', '${catIcon}')" class="w-full text-left bg-app-bg/90 border border-app-border rounded-2xl p-4 mb-3 hover:bg-app-card transition-colors press-effect">
                         <div class="flex items-center justify-between mb-2.5">
-                            <div class="flex items-center gap-3">
-                                <div class="w-9 h-9 rounded-xl bg-app-card border border-app-border flex items-center justify-center">
-                                    ${renderIconMarkup(getCategoryIcon(cat, 'expense'), 'text-base text-app-text')}
+                            <div class="flex items-center gap-3 min-w-0">
+                                <div class="w-9 h-9 rounded-xl bg-app-card border border-app-border flex items-center justify-center shrink-0">
+                                    ${renderIconMarkup(catIcon, 'text-base text-app-text')}
                                 </div>
-                                <div>
-                                    <p class="text-sm font-medium text-app-text">${cat}</p>
+                                <div class="min-w-0">
+                                    <p class="text-sm font-medium text-app-text truncate">${cat}</p>
                                     <p class="text-[11px] text-app-mut">${sharePct}% of 30d spend</p>
                                 </div>
                             </div>
-                            <span class="text-sm font-semibold">${formatCurrency(spent)}<span class="text-xs text-app-mut font-normal">${budgetNote}</span></span>
+                            <div class="flex items-center gap-2 shrink-0">
+                                <span class="text-sm font-semibold">${formatCurrency(spent)}<span class="text-xs text-app-mut font-normal">${budgetNote}</span></span>
+                                <i class="ph ph-caret-right text-app-mut text-xs"></i>
+                            </div>
                         </div>
                         <div class="w-full h-1.5 bg-app-card rounded-full overflow-hidden">
                             <div class="h-full ${catBudget > 0 && spent > catBudget ? 'bg-app-red' : 'bg-app-text'} rounded-full" style="width: ${catBudget > 0 ? Math.min(100, (spent / catBudget) * 100) : sharePct}%"></div>
                         </div>
-                    </div>
+                    </button>
                 `;
             }).join('') : `<div class="text-center text-app-mut text-sm py-10 bg-app-bg/50 border border-app-border rounded-2xl">No expenses in the last 30 days</div>`;
 
@@ -1819,26 +2289,35 @@
                 </div>
 
                 <div class="bg-app-card smoke-card border border-app-border rounded-2xl p-5 mb-4">
-                    <div class="flex items-center justify-between mb-3">
-                        <h3 class="text-xs font-medium text-app-mut uppercase tracking-wider">6-Month Trend</h3>
-                        <span class="text-[10px] font-semibold ${cmpPct > 0 ? 'text-app-red' : 'text-app-green'}">
-                            ${lastMonth === 0 ? '—' : (cmpPct > 0 ? '↑' : '↓') + ' ' + Math.abs(cmpPct) + '%'}
-                        </span>
+                    <div class="flex items-center justify-between mb-1">
+                        <h3 class="text-xs font-medium text-app-mut uppercase tracking-wider">${trendTitle}</h3>
+                        <span class="text-[10px] text-app-mut">Tap a bar for details</span>
                     </div>
-                    <div class="grid grid-cols-6 gap-1.5 mb-2" style="height: 90px">
-                        ${trend.map(t => {
+                    <p class="text-[10px] text-app-mut mb-3">Spend trend ${currentTrendMode === 'week' ? '(daily)' : currentTrendMode === 'weeks' ? '(weekly)' : '(monthly)'}</p>
+                    <div class="grid gap-1.5 mb-2" style="height: 90px; grid-template-columns: repeat(${currentTrendBuckets.length}, minmax(0, 1fr));">
+                        ${currentTrendBuckets.map((t, i) => {
                             const p = maxTrend > 0 ? (t.amount / maxTrend) * 100 : 0;
-                            return `<div class="flex flex-col items-center justify-end h-full">
+                            return `<button type="button" onclick="showTrendBucketStats(${i})" class="trend-bar flex flex-col items-center justify-end h-full bg-transparent border-0 p-0">
                                 <div class="w-full ${t.isCurrent ? 'bg-app-green' : 'bg-app-green/40'} rounded-t-sm" style="height: ${Math.max(p, 3)}%"></div>
-                            </div>`;
+                            </button>`;
                         }).join('')}
                     </div>
-                    <div class="grid grid-cols-6 gap-1.5">
-                        ${trend.map(t => `<span class="text-[9px] text-app-mut text-center">${t.month}</span>`).join('')}
+                    <div class="grid gap-1.5" style="grid-template-columns: repeat(${currentTrendBuckets.length}, minmax(0, 1fr));">
+                        ${currentTrendBuckets.map(t => `<span class="text-[9px] text-app-mut text-center truncate">${t.label}</span>`).join('')}
+                    </div>
+                    <div id="trend-stats-panel" class="hidden mt-3 p-3 bg-app-bg border border-app-border rounded-xl">
+                        <div class="flex items-start justify-between mb-2">
+                            <span id="trend-stats-title" class="text-[11px] font-semibold text-app-text"></span>
+                            <button type="button" onclick="document.getElementById('trend-stats-panel').classList.add('hidden')" class="text-app-mut -mt-0.5"><i class="ph ph-x text-xs"></i></button>
+                        </div>
+                        <div id="trend-stats-body" class="text-[11px] text-app-mut space-y-1"></div>
                     </div>
                 </div>
 
-                <h3 class="text-xs font-medium text-app-mut uppercase tracking-wider mb-3 px-1">Category Breakdown (30d)</h3>
+                <div class="flex items-center justify-between mb-3 px-1">
+                    <h3 class="text-xs font-medium text-app-mut uppercase tracking-wider">Category Breakdown (30d)</h3>
+                    <span class="text-[10px] text-app-mut">Tap for details</span>
+                </div>
                 <div class="pb-6">${catHTML}</div>
             `;
         }
@@ -2027,6 +2506,9 @@
             else if (id === 'currency-sheet') renderCurrencyList();
             else if (id === 'debts-sheet') renderDebtsList();
 
+            // Reset scroll positions so we always open at top
+            el.querySelectorAll('.overflow-y-auto').forEach(s => { s.scrollTop = 0; });
+
             if (!openSheetsStack.includes(id)) openSheetsStack.push(id);
             ensureBackSentinel();
 
@@ -2142,6 +2624,43 @@
             return nonCash;
         }
 
+        let _smartDetectTimer = 0;
+        function scheduleSmartDetect() {
+            if (_smartDetectTimer) clearTimeout(_smartDetectTimer);
+            _smartDetectTimer = setTimeout(runSmartDetect, 400);
+        }
+
+        function runSmartDetect() {
+            if (!state.draftTx || !state.draftTx.type) return;
+            if (state.draftTx._manualCategoryOverride) return;
+            const cp = (document.getElementById('tx-counterparty').value || '').toLowerCase().trim();
+            const note = (document.getElementById('tx-note').value || '').toLowerCase().trim();
+            const text = (cp + ' ' + note).trim();
+            if (!text) return;
+
+            for (const rule of SMART_RULES) {
+                for (const kw of rule.keywords) {
+                    if (text.includes(kw.toLowerCase())) {
+                        state.draftTx.customIcon = rule.icon;
+                        if (rule.category) {
+                            const catList = appCategories[state.draftTx.type] || appCategories.expense;
+                            const matched = catList.find(c => c.name.toLowerCase() === rule.category.toLowerCase());
+                            if (matched) {
+                                state.draftTx.category = matched.name;
+                                const disp = document.getElementById('tx-cat-display');
+                                if (disp) disp.textContent = matched.name;
+                            }
+                        }
+                        const iconBox = document.getElementById('tx-cat-icon-box');
+                        if (iconBox) iconBox.innerHTML = renderIconMarkup(rule.icon, 'text-white text-base');
+                        const badge = document.getElementById('tx-cat-auto-badge');
+                        if (badge) badge.classList.remove('hidden');
+                        return;
+                    }
+                }
+            }
+        }
+
         function openAddSheet() {
             editingTxId = null;
             document.getElementById('sheet-title').textContent = 'New Transaction';
@@ -2153,6 +2672,8 @@
                 type: 'expense', amount: '',
                 category: (appCategories.expense[0] && appCategories.expense[0].name) || 'Food',
                 counterparty: '',
+                customIcon: '',
+                _manualCategoryOverride: false,
                 note: '', whoPaid: 'me', friendName: '',
                 splitPayer: 'Me', splitType: 'equal',
                 splits: [{ name: 'Me', amount: 0, included: true }],
@@ -2167,6 +2688,8 @@
             document.getElementById('tx-note').value = '';
             document.getElementById('tx-counterparty').value = '';
             document.getElementById('tx-date-display').textContent = 'Today';
+            const badge = document.getElementById('tx-cat-auto-badge');
+            if (badge) badge.classList.add('hidden');
             setTxType('expense');
             openSheet('add-sheet');
         }
@@ -2182,6 +2705,8 @@
                 type: tx.type || 'expense', amount: tx.amount,
                 category: tx.category || 'Food',
                 counterparty: tx.counterparty || '',
+                customIcon: tx.customIcon || '',
+                _manualCategoryOverride: false,
                 note: tx.note || '',
                 whoPaid: tx.whoPaid || 'me', friendName: tx.friendName || '',
                 splitPayer: tx.splitPayer || (tx.whoPaid === 'them' ? tx.friendName : 'Me'),
@@ -2203,12 +2728,24 @@
             document.getElementById('tx-note').value = tx.note || '';
             document.getElementById('tx-counterparty').value = tx.counterparty || '';
             document.getElementById('tx-date-display').textContent = formatDate(state.draftTx.date);
+            const badge = document.getElementById('tx-cat-auto-badge');
+            if (badge) {
+                if (tx.customIcon) badge.classList.remove('hidden');
+                else badge.classList.add('hidden');
+            }
             setTxType(state.draftTx.type);
             openSheet('add-sheet');
         }
 
         function setTxType(type) {
+            const prevType = state.draftTx.type;
             state.draftTx.type = type;
+            if (prevType && prevType !== type) {
+                state.draftTx.customIcon = '';
+                state.draftTx._manualCategoryOverride = false;
+                const badge = document.getElementById('tx-cat-auto-badge');
+                if (badge) badge.classList.add('hidden');
+            }
             ['expense', 'income', 'split', 'transfer'].forEach(t => {
                 const btn = document.getElementById('type-' + t);
                 if (!btn) return;
@@ -2228,7 +2765,7 @@
             if (type === 'expense') {
                 cpContainer.classList.remove('hidden');
                 cpLabel.textContent = 'Paid To';
-                cpInput.placeholder = 'e.g. Amazon, Restaurant, Landlord';
+                cpInput.placeholder = 'e.g. Amazon, Swiggy, IRCTC';
             } else if (type === 'income') {
                 cpContainer.classList.remove('hidden');
                 cpLabel.textContent = 'Received From';
@@ -2243,7 +2780,8 @@
                     state.draftTx.category = (catList[0] && catList[0].name) || 'Other';
                 }
                 document.getElementById('tx-cat-display').textContent = state.draftTx.category;
-                document.getElementById('tx-cat-icon-box').innerHTML = renderIconMarkup(getCategoryIcon(state.draftTx.category, type), 'text-white text-base');
+                const iconToShow = state.draftTx.customIcon || getCategoryIcon(state.draftTx.category, type);
+                document.getElementById('tx-cat-icon-box').innerHTML = renderIconMarkup(iconToShow, 'text-white text-base');
                 document.getElementById('tx-account-label').textContent = type === 'income' ? 'Deposit To' : 'Paid From';
                 renderPaymentMethods();
                 renderTxAccountSelector();
@@ -2369,6 +2907,16 @@
             });
         });
 
+        document.getElementById('tx-counterparty').addEventListener('input', () => {
+            if (!document.getElementById('tx-counterparty').value.trim()) {
+                state.draftTx._manualCategoryOverride = false;
+            }
+            scheduleSmartDetect();
+        });
+        document.getElementById('tx-note').addEventListener('input', () => {
+            scheduleSmartDetect();
+        });
+
         function setSplitType(type) {
             state.draftTx.splitType = type;
             document.getElementById('split-type-equal').className = type === 'equal'
@@ -2487,6 +3035,7 @@
                 amount: +amt.toFixed(2),
                 category: state.draftTx.category,
                 counterparty: (document.getElementById('tx-counterparty').value || '').trim(),
+                customIcon: state.draftTx.customIcon || '',
                 note: (document.getElementById('tx-note').value || '').trim(),
                 date: state.draftTx.date || new Date().toISOString(),
                 paymentMethod: state.draftTx.paymentMethod,
@@ -2745,7 +3294,7 @@
                 <div class="flex items-center justify-between p-4 bg-app-bg border border-app-border rounded-2xl mb-2.5 hover:bg-app-card transition-colors">
                     <div class="flex items-center gap-3.5 min-w-0">
                         <div class="w-11 h-11 rounded-xl bg-app-card border border-app-border flex items-center justify-center shrink-0">
-                            ${renderIconMarkup(getCategoryIcon(r.category, 'expense'), 'text-xl text-app-text')}
+                            ${renderIconMarkup(r.customIcon || getCategoryIcon(r.category, 'expense'), 'text-xl text-app-text')}
                         </div>
                         <div class="min-w-0">
                             <h4 class="font-medium text-sm text-app-text truncate">${r.name}</h4>
@@ -3105,8 +3654,12 @@
                 if (iconPreview) iconPreview.className = `ph ${val} text-xl text-app-text`;
             } else if (ctx === 'tx-category') {
                 state.draftTx.category = val;
+                state.draftTx.customIcon = '';
+                state.draftTx._manualCategoryOverride = true;
                 document.getElementById('tx-cat-display').textContent = val;
                 document.getElementById('tx-cat-icon-box').innerHTML = renderIconMarkup(getCategoryIcon(val, state.draftTx.type), 'text-white text-base');
+                const badge = document.getElementById('tx-cat-auto-badge');
+                if (badge) badge.classList.add('hidden');
             } else if (ctx === 'split-payer') {
                 state.draftTx.splitPayer = val;
                 document.getElementById('split-payer-display').textContent = val;
@@ -3380,6 +3933,7 @@
            BOOT
            ============================================================ */
         (function bootFintly() {
+            migrateCategories();
             updateCurrencySymbols();
             if (state.isAuthenticated && !state.isLoggedOut) {
                 hideAuthScreen();
