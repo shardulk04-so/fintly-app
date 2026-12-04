@@ -559,7 +559,30 @@
             'ph-pencil-simple','ph-sign-out','ph-trash','ph-fingerprint','ph-currency-circle-dollar','ph-sliders-horizontal',
             'ph-upload-simple','ph-qr-code','ph-caret-left','ph-caret-right','ph-caret-down','ph-caret-up',
             'ph-stethoscope','ph-shield-check','ph-identification-card','ph-wifi-high','ph-chart-line-up','ph-cloud',
-            'ph-eye','ph-tooth','ph-glasses'
+            'ph-eye','ph-tooth','ph-glasses','ph-bowl-food','ph-bread','ph-cheese','ph-cup-soda','ph-beer-bottle',
+            'ph-cake','ph-cookie','ph-popcorn','ph-french-fries','ph-bowl-steam','ph-egg','ph-fish-simple','ph-meat',
+            'ph-orange','ph-apple-logo','ph-coffee-bean','ph-tea-bag','ph-cooking-pot','ph-chef-hat','ph-refrigerator',
+            'ph-sneaker-move','ph-jeep','ph-car-profile','ph-car-simple','ph-engine','ph-battery-charging','ph-charging-station',
+            'ph-road-horizon','ph-steering-wheel','ph-truck-trailer','ph-moped','ph-subway','ph-tram','ph-sailboat',
+            'ph-suitcase-rolling','ph-luggage','ph-mountains','ph-beach','ph-island','ph-swimming-pool','ph-surfboard',
+            'ph-ski','ph-campfire','ph-house-simple','ph-couch','ph-door','ph-fan','ph-air-conditioner','ph-lightbulb',
+            'ph-washing-machine','ph-vacuum-cleaner','ph-hammer','ph-screwdriver','ph-paint-roller','ph-plant-pot',
+            'ph-seedling','ph-leaf','ph-recycle','ph-trash-simple','ph-drop-half','ph-waves','ph-wind','ph-sun-horizon',
+            'ph-cloud-snow','ph-cloud-lightning','ph-rainbow','ph-first-aid-kit','ph-bandage','ph-syringe','ph-thermometer-simple',
+            'ph-brain','ph-eye-closed','ph-hand-heart','ph-person-simple-run','ph-person-simple-bike','ph-swimming-pool',
+            'ph-football-helmet','ph-soccer-ball','ph-cricket','ph-golf','ph-ping-pong','ph-chess-knight','ph-puzzle-piece',
+            'ph-dice-five','ph-cards','ph-playing-cards','ph-guitar','ph-piano-keys','ph-speaker-high','ph-earbuds',
+            'ph-movie','ph-clapperboard','ph-film-slate','ph-presentation-chart','ph-certificate','ph-student','ph-notebook',
+            'ph-notebook-tabs','ph-pencil','ph-pen','ph-highlighter','ph-ruler','ph-backpack','ph-school-bus','ph-flask',
+            'ph-test-tube','ph-microscope','ph-atom','ph-calculator','ph-code','ph-terminal','ph-cpu','ph-hard-drive',
+            'ph-keyboard','ph-mouse','ph-printer','ph-sim-card','ph-router','ph-bluetooth','ph-device-tablet',
+            'ph-device-mobile','ph-smartphone','ph-camera-rotate','ph-video','ph-image','ph-palette','ph-paint-brush-household',
+            'ph-scissors','ph-needle','ph-t-shirt','ph-dress','ph-handbag','ph-watch','ph-diamond','ph-ring',
+            'ph-wallet','ph-banknotes','ph-currency-inr','ph-currency-dollar','ph-currency-eur','ph-money-wavy',
+            'ph-chart-pie-slice','ph-chart-donut','ph-trend-up','ph-trend-down','ph-receipt-x','ph-invoice',
+            'ph-handshake','ph-handshake-angle','ph-users-three','ph-user-circle','ph-baby-carriage','ph-baby',
+            'ph-dog','ph-cat','ph-paw-print','ph-bone','ph-fish','ph-turtle','ph-horse','ph-butterfly',
+            'ph-flower-lotus','ph-cactus','ph-tree-evergreen','ph-park','ph-binoculars','ph-compass-tool'
         ];
 
         const ACCOUNT_TYPES = [
@@ -708,7 +731,79 @@
             { keywords: ['interest earned','savings interest','fd interest','rd interest','interest credit'], icon: 'ph-chart-line-up', category: 'Interest' },
             { keywords: ['dividend','mutual fund','stock gain','investment gain','sip return','zerodha','groww','upstox'], icon: 'ph-chart-bar', category: 'Investment' },
             { keywords: ['settlement received','split settled'], icon: 'ph-handshake', category: 'Settlement' },
-            { keywords: ['pocket money','allowance','monthly allowance'], icon: 'ph-hand-coins', category: 'Monthly Allowance' }
+            { keywords: ['pocket money','allowance','monthly allowance'], icon: 'ph-hand-coins', category: 'Monthly Allowance' },
+
+            // 16. MORE FOOD, CAFES & QUICK COMMERCE
+            { keywords: ['domino','dominos','domino’s','pizza hut','la pinoz','ovenstory','mojo pizza','smokin joes'], icon: 'ph-pizza', category: 'Food' },
+            { keywords: ['kfc','kentucky fried','popeyes','fried chicken','chicken bucket'], icon: 'ph-drumstick', category: 'Food' },
+            { keywords: ['mcdonald','mcdonalds','burger king','wendys','burger singh','burger','subway sandwich'], icon: 'ph-hamburger', category: 'Food' },
+            { keywords: ['zomato','swiggy','eatclub','magicpin food','food order','food delivery'], icon: 'ph-bowl-food', category: 'Food' },
+            { keywords: ['starbucks','cafe coffee day','ccd','blue tokai','third wave coffee','barista','chaayos','chai point','tea post'], icon: 'ph-coffee', category: 'Food' },
+            { keywords: ['bakery','cake shop','monginis','theobroma','bakingo','cakes','pastry','donut','doughnut'], icon: 'ph-cake', category: 'Food' },
+            { keywords: ['ice cream','amul parlour','baskin robbins','naturals ice cream','kwality walls','cream stone'], icon: 'ph-ice-cream', category: 'Food' },
+            { keywords: ['grocery','bigbasket','blinkit','zepto','instamart','jiomart','dmart','reliance smart','more supermarket','nature basket'], icon: 'ph-basket', category: 'Groceries' },
+            { keywords: ['vegetable','sabzi','fruit shop','fruits','mandi','farmers market'], icon: 'ph-carrot', category: 'Groceries' },
+            { keywords: ['amul','mother dairy','heritage dairy','dairy','milk','curd','paneer','butter','ghee','cheese','yogurt','yoghurt'], icon: MILK_BOTTLE_ICON, category: 'Groceries' },
+
+            // 17. SHOPPING & BRANDS
+            { keywords: ['amazon','flipkart','meesho','myntra','ajio','tatacliq','tata cliq','shopsy'], icon: 'ph-package', category: 'Shopping' },
+            { keywords: ['nykaa','sephora','purplle','mamaearth','minimalist','foxtale','cosmetics','makeup'], icon: 'ph-sparkle', category: 'Personal Care' },
+            { keywords: ['zudio','westside','pantaloons','lifestyle store','shoppers stop','max fashion','h&m','zara','uniqlo'], icon: 'ph-t-shirt', category: 'Shopping' },
+            { keywords: ['decathlon','nike','adidas','puma','reebok','skechers','asics','sports shop'], icon: 'ph-sneaker', category: 'Shopping' },
+            { keywords: ['jewellery','jewelry','tanishq','malabar gold','kalyan jewellers','caratlane','bluestone'], icon: 'ph-diamond', category: 'Shopping' },
+            { keywords: ['furniture','ikea','pepperfry','urban ladder','home centre','homecentre','furnishing'], icon: 'ph-couch', category: 'Shopping' },
+            { keywords: ['electronics','croma','reliance digital','vijay sales','samsung store','apple store','laptop store'], icon: 'ph-devices', category: 'Shopping' },
+            { keywords: ['mobile recharge','jio recharge','airtel recharge','vi recharge','vodafone recharge','bsnl recharge'], icon: 'ph-device-mobile', category: 'Bills' },
+
+            // 18. TRANSPORT, DELIVERY & VEHICLE SERVICES
+            { keywords: ['uber','ola cab','rapido','namma yatri','auto ride','auto rickshaw','cab fare','taxi','ride','blusmart','indrive'], icon: 'ph-taxi', category: 'Transportation' },
+            { keywords: ['uber eats','porter','dunzo','shadowfax','delhivery','bluedart','dtdc','india post','courier','parcel delivery'], icon: 'ph-truck', category: 'Transportation' },
+            { keywords: ['ev charging','tata power ez charge','chargezone','ather grid','charging station'], icon: 'ph-charging-station', category: 'Transportation' },
+            { keywords: ['car rental','zoomcar','revv','self drive','rent a car'], icon: 'ph-car-profile', category: 'Travel' },
+            { keywords: ['car insurance','bike insurance','vehicle insurance','motor insurance'], icon: 'ph-car', category: 'Insurance' },
+
+            // 19. HOME, UTILITIES & SERVICES
+            { keywords: ['electricity bill','mahadiscom','mseb','msedcl','torrent power','adani electricity','bescom','tneb','power bill'], icon: 'ph-lightning', category: 'Bills' },
+            { keywords: ['water bill','water supply','municipal water','water tanker'], icon: 'ph-drop', category: 'Bills' },
+            { keywords: ['gas bill','piped gas','mahanagar gas','igl gas','indane','bharat gas','hp gas','lpg cylinder'], icon: 'ph-fire', category: 'Bills' },
+            { keywords: ['internet bill','broadband','jiofiber','airtel xstream','act fibernet',' hathway','wifi bill'], icon: 'ph-wifi-high', category: 'Bills' },
+            { keywords: ['rent','landlord','house rent','flat rent','pg rent','hostel fee'], icon: 'ph-house-line', category: 'Rent' },
+            { keywords: ['plumber','plumbing','electrician','carpenter','pest control','urban company','house cleaning','deep cleaning'], icon: 'ph-wrench', category: 'Bills' },
+            { keywords: ['laundry','dry cleaning','wash and fold','ironing','dhobi'], icon: 'ph-washing-machine', category: 'Bills' },
+            { keywords: ['furniture repair','appliance repair','ac repair','refrigerator repair','washing machine repair'], icon: 'ph-hammer', category: 'Bills' },
+
+            // 20. EDUCATION & WORK
+            { keywords: ['college fee','tuition fee','school fee','exam fee','semester fee','university fee','iit fee'], icon: 'ph-graduation-cap', category: 'Education' },
+            { keywords: ['udemy','coursera','edx','skillshare','unacademy','byju','physics wallah','pw app','testbook'], icon: 'ph-books', category: 'Education' },
+            { keywords: ['book store','bookmyshow books','crossword','amazon kindle','textbook','stationery','notebook'], icon: 'ph-notebook', category: 'Education' },
+            { keywords: ['coworking','wework','office supplies','business expense','conference','seminar','professional fee'], icon: 'ph-briefcase', category: 'Other Expense' },
+            { keywords: ['domain renewal','hosting','github','figma','canva','adobe','microsoft 365','google workspace'], icon: 'ph-laptop', category: 'Subscriptions' },
+
+            // 21. DIGITAL SERVICES & ENTERTAINMENT
+            { keywords: ['spotify','apple music','youtube premium','gaana','wynk','jiosaavn','music subscription'], icon: 'ph-music-note', category: 'Subscriptions' },
+            { keywords: ['netflix','prime video','hotstar','disney+','sony liv','zee5','jio cinema','jiocinema'], icon: 'ph-film-strip', category: 'Subscriptions' },
+            { keywords: ['playstation','ps plus','xbox','nintendo','steam','epic games','gaming','valorant','bgmi','free fire'], icon: 'ph-game-controller', category: 'Entertainment' },
+            { keywords: ['bookmyshow','pvr','inox','cinepolis','movie ticket','cinema','concert','paytm insider'], icon: 'ph-ticket', category: 'Entertainment' },
+            { keywords: ['photography','photo studio','photographer','camera rental'], icon: 'ph-camera', category: 'Entertainment' },
+
+            // 22. HEALTH, FITNESS & PERSONAL
+            { keywords: ['apollo pharmacy','netmeds','pharmeasy','1mg','medplus','chemist','pharmacy','medicine','tablet'], icon: 'ph-pill', category: 'Health' },
+            { keywords: ['hospital','clinic','doctor','consultation','checkup','diagnostic','lab test','blood test'], icon: 'ph-stethoscope', category: 'Health' },
+            { keywords: ['dentist','dental','tooth','orthodontist'], icon: 'ph-tooth', category: 'Health' },
+            { keywords: ['salon','haircut','barber','spa','massage','parlour','beauty parlour'], icon: 'ph-scissors', category: 'Personal Care' },
+            { keywords: ['gym','cultfit','cult fit','fitness','yoga','zumba','crossfit','sports club'], icon: 'ph-barbell', category: 'Health' },
+            { keywords: ['eyewear','lenskart','optician','spectacles','contact lens'], icon: 'ph-glasses', category: 'Health' },
+
+            // 23. FINANCE, GOVERNMENT & MISCELLANEOUS
+            { keywords: ['atm withdrawal','cash withdrawal','atm fee'], icon: 'ph-bank', category: 'Other Expense' },
+            { keywords: ['income tax','advance tax','gst payment','professional tax','property tax','municipal tax'], icon: 'ph-receipt', category: 'Bills' },
+            { keywords: ['life insurance','lic premium','health insurance premium','policy premium'], icon: 'ph-shield-check', category: 'Insurance' },
+            { keywords: ['mutual fund','sip','zerodha','groww','upstox','angel one','stock broker','demat'], icon: 'ph-chart-line-up', category: 'Investment' },
+            { keywords: ['donation','charity','ngo','fundraiser','crowdfunding'], icon: 'ph-hand-heart', category: 'Family' },
+            { keywords: ['wedding','marriage function','birthday party','anniversary party','housewarming'], icon: 'ph-confetti', category: 'Family' },
+            { keywords: ['pet clinic','vet','veterinary','pet food','pet grooming','dog food','cat food'], icon: 'ph-paw-print', category: 'Family' },
+            { keywords: ['parking fine','traffic challan','challan','fine payment'], icon: 'ph-traffic-cone', category: 'Transportation' }
+
         ];
 
         function findSmartRule(text) {
@@ -736,7 +831,10 @@
         }
 
         let appCategories = loadJSON('fintly_categories', JSON.parse(JSON.stringify(DEFAULT_CATEGORIES)));
-        let paymentPrefs = loadJSON('fintly_pm_prefs', { method: 'UPI', subtype: 'Google Pay', cardType: 'Debit Card', cardNetwork: 'Visa' });
+        let paymentPrefs = loadJSON('fintly_pm_prefs', { method: 'UPI', subtype: 'PhonePe', cardType: 'Debit Card', cardNetwork: 'Visa' });
+        if (!paymentPrefs || typeof paymentPrefs !== 'object') paymentPrefs = { method: 'UPI', subtype: 'PhonePe', cardType: 'Debit Card', cardNetwork: 'Visa' };
+        if (!paymentPrefs.method) paymentPrefs.method = 'UPI';
+        if (paymentPrefs.method === 'UPI' && !paymentPrefs.subtype) paymentPrefs.subtype = 'PhonePe';
         const savedProfile = loadJSON('fintly_auth_profile', null);
 
         const state = {
@@ -851,6 +949,27 @@
             if (changed) persistLocalOnly();
         }
 
+        // Normalize legacy/imported payment placeholders without changing valid methods.
+        function migratePaymentDefaults() {
+            let changed = false;
+            state.transactions.forEach(tx => {
+                if (!tx.paymentMethod || tx.paymentMethod === 'Imported') {
+                    tx.paymentMethod = 'UPI';
+                    changed = true;
+                }
+                if (tx.paymentMethod === 'UPI' && !tx.paymentSubtype) {
+                    tx.paymentSubtype = 'PhonePe';
+                    changed = true;
+                }
+            });
+            if (!paymentPrefs.method) { paymentPrefs.method = 'UPI'; changed = true; }
+            if (paymentPrefs.method === 'UPI' && !paymentPrefs.subtype) {
+                paymentPrefs.subtype = 'PhonePe';
+                changed = true;
+            }
+            if (changed) persistLocalOnly();
+        }
+
         function initFirebaseSDK() {
             try {
                 if (window.firebase && !firebaseApp) {
@@ -896,6 +1015,7 @@
                     }
                     migrateCategories();
                     migrateIcons();
+                    migratePaymentDefaults();
                     persistLocalOnly();
                 }
             } catch (e) { console.warn('Cloud pull warning:', e); }
@@ -1031,7 +1151,7 @@
         function renderIconMarkup(icon, extraClass = '') {
             if (!icon) return `<i class="ph ph-tag ${extraClass}"></i>`;
             if (icon === MILK_BOTTLE_ICON) {
-                return `<svg class="inline-block align-middle ${extraClass}" viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3.5h6M9.5 3.5v2.2c0 .8-.3 1.5-.9 2l-1.2 1c-.9.8-1.4 1.9-1.4 3.1v7A2.7 2.7 0 0 0 8.7 22h6.6a2.7 2.7 0 0 0 2.7-2.7v-7c0-1.2-.5-2.3-1.4-3.1l-1.2-1c-.6-.5-.9-1.2-.9-2V3.5"/><path d="M8.1 10h7.8M6.5 15.2h11"/></svg>`;
+                return `<svg class="inline-block align-middle shrink-0 ${extraClass}" viewBox="0 0 24 24" width="1.25em" height="1.25em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Milk bottle"><path d="M9 2.5h6v2.2c0 .9.3 1.7 1 2.3l1.1 1c.9.8 1.4 1.9 1.4 3.1v8.1a2.3 2.3 0 0 1-2.3 2.3H7.8a2.3 2.3 0 0 1-2.3-2.3v-8.1c0-1.2.5-2.3 1.4-3.1l1.1-1c.7-.6 1-1.4 1-2.3V2.5Z"/><path d="M8 10h8M6 15h12M9 2.5h6"/></svg>`;
             }
             if (icon.startsWith('ph-')) return `<i class="ph ${icon} ${extraClass}"></i>`;
             return `<span class="text-sm leading-none">${icon}</span>`;
@@ -1125,23 +1245,40 @@
             };
 
             overlay.querySelector('#backup-download-btn').onclick = () => {
+                let url = '';
+                let anchor = null;
                 try {
-                    const blob = new Blob([json], { type: 'application/json' });
-                    const url = URL.createObjectURL(blob);
-                    const a = document.createElement('a');
-                    a.href = url;
-                    a.download = fileName;
-                    a.style.display = 'none';
-                    document.body.appendChild(a);
-                    a.click();
-                    setTimeout(() => {
-                        document.body.removeChild(a);
-                        URL.revokeObjectURL(url);
-                    }, 1500);
-                    showToast('Check your Downloads folder');
+                    const blob = new Blob([json], { type: 'application/json;charset=utf-8' });
+                    if (window.navigator && typeof window.navigator.msSaveOrOpenBlob === 'function') {
+                        window.navigator.msSaveOrOpenBlob(blob, fileName);
+                    } else {
+                        url = URL.createObjectURL(blob);
+                        anchor = document.createElement('a');
+                        anchor.href = url;
+                        anchor.download = fileName;
+                        anchor.setAttribute('download', fileName);
+                        anchor.rel = 'noopener';
+                        anchor.style.position = 'fixed';
+                        anchor.style.left = '-9999px';
+                        document.body.appendChild(anchor);
+                        anchor.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, view: window }));
+                    }
+                    showToast('Backup download started');
                     close();
                 } catch (e) {
-                    showToast('Download failed — use Copy');
+                    // Some embedded browsers block Blob downloads; open the JSON as a saveable fallback.
+                    try {
+                        if (!url) url = URL.createObjectURL(new Blob([json], { type: 'application/json;charset=utf-8' }));
+                        const opened = window.open(url, '_blank');
+                        if (!opened) throw e;
+                        showToast('Backup opened — use your browser menu to save it');
+                        close();
+                    } catch (_) {
+                        showToast('Download blocked by this browser — use Share or Copy');
+                    }
+                } finally {
+                    if (anchor && anchor.parentNode) anchor.parentNode.removeChild(anchor);
+                    if (url) setTimeout(() => URL.revokeObjectURL(url), 10000);
                 }
             };
 
@@ -1201,20 +1338,21 @@
                     okText: 'Import',
                     danger: true,
                     onConfirm: () => {
-                        if (data.transactions) state.transactions = data.transactions;
+                        if (data.transactions) state.transactions = data.transactions.map(tx => ({ ...tx, paymentMethod: (!tx.paymentMethod || tx.paymentMethod === 'Imported') ? 'UPI' : tx.paymentMethod, paymentSubtype: ((!tx.paymentMethod || tx.paymentMethod === 'Imported' || tx.paymentMethod === 'UPI') && !tx.paymentSubtype) ? 'PhonePe' : tx.paymentSubtype }));
                         if (data.accounts) state.accounts = data.accounts;
                         if (data.budgets) state.budgets = data.budgets;
                         if (data.recurring) state.recurring = data.recurring;
                         if (data.debts) state.debts = data.debts;
                         if (data.currency) state.currency = data.currency;
                         if (data.appCategories) appCategories = data.appCategories;
-                        if (data.paymentPrefs) paymentPrefs = data.paymentPrefs;
+                        if (data.paymentPrefs) paymentPrefs = { ...data.paymentPrefs, method: data.paymentPrefs.method || 'UPI', subtype: data.paymentPrefs.subtype || (data.paymentPrefs.method === 'UPI' || !data.paymentPrefs.method ? 'PhonePe' : '') };
                         if (data.userName) {
                             state.userName = String(data.userName);
                             localStorage.setItem('vyaya_username', state.userName);
                         }
                         migrateCategories();
                         migrateIcons();
+                        migratePaymentDefaults();
                         saveState();
                         showToast('Backup imported successfully!');
                     }
@@ -1333,7 +1471,8 @@
                     note: note,
                     date: isoDate,
                     accountId: acc.id,
-                    paymentMethod: 'Imported',
+                    paymentMethod: 'UPI',
+                    paymentSubtype: 'PhonePe',
                     accountSnapshot: accName,
                     originalType: rawType
                 });
@@ -1647,28 +1786,88 @@
         /* ============================================================
            SPLITS
            ============================================================ */
+        // Build a per-transaction ledger. Positive amounts mean the friend owes Me;
+        // negative amounts mean I owe the friend. Settlements consume matching items FIFO.
+        function buildSplitLedger(excludeSettlementId = null) {
+            const items = [];
+            const ordered = [...state.transactions].sort((a, b) => new Date(a.date || 0) - new Date(b.date || 0));
+            ordered.forEach(tx => {
+                if (tx.type !== 'split') return;
+                if (Array.isArray(tx.splits) && tx.splits.length) {
+                    const payer = tx.splitPayer || 'Me';
+                    if (payer === 'Me') {
+                        tx.splits.forEach(part => {
+                            if (part?.name && part.name !== 'Me') {
+                                const amount = Math.max(0, parseFloat(part.amount) || 0);
+                                if (amount > 0) items.push({ splitTxId: tx.id, friendName: String(part.name), remaining: amount, original: amount, direction: 'them' });
+                            }
+                        });
+                    } else {
+                        const amount = Math.max(0, parseFloat(tx.splits.find(part => part.name === 'Me')?.amount) || 0);
+                        if (amount > 0) items.push({ splitTxId: tx.id, friendName: payer, remaining: -amount, original: amount, direction: 'me' });
+                    }
+                } else if (tx.friendName) {
+                    const amount = (parseFloat(tx.amount) || 0) / 2;
+                    const names = String(tx.friendName).split(',').map(n => n.trim()).filter(Boolean);
+                    names.forEach(friendName => items.push({ splitTxId: tx.id, friendName, remaining: tx.whoPaid === 'me' ? amount : -amount, original: amount, direction: tx.whoPaid === 'me' ? 'them' : 'me' }));
+                }
+            });
+
+            ordered.forEach(settle => {
+                if (settle.type !== 'settlement' || !settle.friendName || (excludeSettlementId !== null && String(settle.id) === String(excludeSettlementId))) return;
+                const amount = Math.max(0, parseFloat(settle.amount) || 0);
+                if (!amount) return;
+                const sign = settle.whoPaid === 'them' ? 1 : -1;
+                let left = amount;
+                const allocations = Array.isArray(settle.allocations) ? settle.allocations : null;
+                if (allocations && allocations.length) {
+                    allocations.forEach(allocation => {
+                        if (left <= 0.004) return;
+                        const item = items.find(entry => String(entry.splitTxId) === String(allocation.splitTxId) && entry.friendName.toLowerCase() === String(settle.friendName).toLowerCase() && Math.sign(entry.remaining) === sign);
+                        if (!item) return;
+                        const applied = Math.min(Math.abs(item.remaining), Math.max(0, parseFloat(allocation.amount) || 0));
+                        item.remaining -= sign * applied;
+                        left -= applied;
+                    });
+                } else {
+                    // Backward compatibility: old settlements had no transaction links.
+                    items.filter(item => item.friendName.toLowerCase() === String(settle.friendName).toLowerCase() && Math.sign(item.remaining) === sign)
+                        .forEach(item => {
+                            if (left <= 0.004) return;
+                            const applied = Math.min(Math.abs(item.remaining), left);
+                            item.remaining -= sign * applied;
+                            left -= applied;
+                        });
+                }
+            });
+            return items;
+        }
+
+        function getPendingSplitItems(friendName) {
+            return buildSplitLedger().filter(item => item.friendName.toLowerCase() === String(friendName).toLowerCase() && Math.abs(item.remaining) >= 0.005);
+        }
+
+        function getSettlementAllocations(friendName, whoPaid, amount, excludeSettlementId = null) {
+            const sign = whoPaid === 'them' ? 1 : -1;
+            let left = Math.max(0, parseFloat(amount) || 0);
+            const allocations = [];
+            buildSplitLedger(excludeSettlementId)
+                .filter(item => item.friendName.toLowerCase() === String(friendName).toLowerCase() && Math.sign(item.remaining) === sign)
+                .forEach(item => {
+                    if (left <= 0.004) return;
+                    const applied = Math.min(Math.abs(item.remaining), left);
+                    if (applied > 0) allocations.push({ splitTxId: item.splitTxId, amount: +applied.toFixed(2) });
+                    left -= applied;
+                });
+            return allocations;
+        }
+
         function calculateSplits() {
             const balances = {};
-            state.transactions.forEach(tx => {
-                if (tx.type === 'split') {
-                    if (Array.isArray(tx.splits) && tx.splits.length > 0) {
-                        const payer = tx.splitPayer || 'Me';
-                        if (payer === 'Me') {
-                            tx.splits.forEach(s => {
-                                if (s.name !== 'Me') balances[s.name] = (balances[s.name] || 0) + (parseFloat(s.amount) || 0);
-                            });
-                        } else {
-                            const myShare = parseFloat(tx.splits.find(s => s.name === 'Me')?.amount) || 0;
-                            balances[payer] = (balances[payer] || 0) - myShare;
-                        }
-                    } else if (tx.friendName) {
-                        const half = (parseFloat(tx.amount) || 0) / 2;
-                        balances[tx.friendName] = (balances[tx.friendName] || 0) + (tx.whoPaid === 'me' ? half : -half);
-                    }
-                } else if (tx.type === 'settlement' && tx.friendName) {
-                    const amt = parseFloat(tx.amount) || 0;
-                    balances[tx.friendName] = (balances[tx.friendName] || 0) + (tx.whoPaid === 'them' ? -amt : amt);
-                }
+            buildSplitLedger().forEach(item => { balances[item.friendName] = (balances[item.friendName] || 0) + item.remaining; });
+            // Preserve names that have historical settlement records, including zero balances.
+            state.transactions.filter(tx => tx.type === 'settlement' && tx.friendName).forEach(tx => {
+                if (!(tx.friendName in balances)) balances[tx.friendName] = 0;
             });
             return balances;
         }
@@ -2073,7 +2272,8 @@
             const balances = calculateSplits();
             const names = [...new Set([
                 ...Object.keys(balances),
-                ...state.transactions.filter(tx => tx.type === 'split').flatMap(tx => getSplitParticipantNames(tx))
+                ...state.transactions.filter(tx => tx.type === 'split').flatMap(tx => getSplitParticipantNames(tx)),
+                ...state.transactions.filter(tx => tx.type === 'settlement' && tx.friendName).map(tx => tx.friendName)
             ])];
 
             const activeRows = names.map(name => {
@@ -2180,13 +2380,13 @@
             `;
 
             const isSettled = Math.abs(balance) < 0.005;
+            const pendingItems = getPendingSplitItems(name);
+            const pendingIds = new Set(pendingItems.map(item => String(item.splitTxId)));
             const allRelevant = state.transactions.filter(tx => {
-                if (tx.type === 'split') return getSplitParticipantNames(tx).includes(name);
+                if (tx.type === 'split') return pendingIds.has(String(tx.id));
                 return tx.type === 'settlement' && tx.friendName === name;
             }).sort(txSortDesc);
-            // Once the person's net balance reaches zero, hide the individual split entries.
-            // Keep settlement/write-off entries visible as a compact record of how it was closed.
-            const relevant = isSettled ? allRelevant.filter(tx => tx.type === 'settlement') : allRelevant;
+            const relevant = allRelevant;
 
             const rows = relevant.map(tx => {
                 const amt = parseFloat(tx.amount) || 0;
@@ -2199,7 +2399,8 @@
                             ${tx.isWriteOff ? `<button type="button" onclick="deleteWriteOff('${tx.id}')" class="mt-3 text-[11px] font-semibold text-app-red press-effect">Delete write-off</button>` : ''}
                         </div>`;
                 }
-                const personShare = Array.isArray(tx.splits) ? (parseFloat(tx.splits.find(s => s.name === name)?.amount) || 0) : amt / 2;
+                const pendingEntry = pendingItems.find(item => String(item.splitTxId) === String(tx.id));
+                const personShare = pendingEntry ? Math.abs(pendingEntry.remaining) : (Array.isArray(tx.splits) ? (parseFloat(tx.splits.find(s => s.name === name)?.amount) || 0) : amt / 2);
                 let direction = 'Included in group split';
                 if ((tx.splitPayer || 'Me') === 'Me') direction = `${name} owes you their share`;
                 else if (tx.splitPayer === name) direction = `You owe ${name} your share`;
@@ -2214,11 +2415,11 @@
                 <div class="bg-app-card border border-app-border rounded-2xl p-5 mt-3 mb-5">
                     <p class="text-[10px] text-app-mut uppercase tracking-wider">Current net balance</p>
                     <p class="text-2xl font-semibold mt-1 ${Math.abs(balance) < 0.005 ? 'text-app-text' : (balance > 0 ? 'text-app-green' : 'text-app-red')}">${formatCurrency(Math.abs(balance))}</p>
-                    <p class="text-xs text-app-mut mt-1">${isSettled ? 'Settled in full — individual split entries are hidden.' : (balance > 0 ? `${escapeHTML(name)} owes you` : `You owe ${escapeHTML(name)}`)}</p>
+                    <p class="text-xs text-app-mut mt-1">${isSettled ? 'All split shares are settled.' : (balance > 0 ? `${escapeHTML(name)} owes you` : `You owe ${escapeHTML(name)}`)}</p>
                     ${Math.abs(balance) >= 0.005 ? `<button type="button" onclick="settleUp('${String(name).replace(/\\/g, '\\\\').replace(/'/g, "\\'")}', ${balance})" class="mt-4 px-4 py-2 rounded-xl bg-app-text text-app-bg text-xs font-semibold press-effect">Settle balance</button>` : ''}
                 </div>
                 <div class="flex items-center justify-between mb-3 px-1"><h3 class="text-xs font-medium text-app-mut uppercase tracking-wider">${isSettled ? `${relevant.filter(tx => tx.type === 'settlement').length} settlement records` : `${relevant.filter(tx => tx.type === 'split').length} split records · ${relevant.filter(tx => tx.type === 'settlement').length} settlements`}</h3><span class="text-[10px] text-app-mut">All time</span></div>
-                <div class="pb-6">${rows || `<div class="text-center text-app-mut text-sm py-10 bg-app-card/40 border border-app-border rounded-2xl">${isSettled ? 'This balance is settled. Individual split entries are hidden.' : 'No split records found for this person.'}</div>`}</div>
+                <div class="pb-6">${rows || `<div class="text-center text-app-mut text-sm py-10 bg-app-card/40 border border-app-border rounded-2xl">${isSettled ? 'No pending split items. Settlement history is shown above.' : 'No pending split records found for this person.'}</div>`}</div>
             `;
         }
 
@@ -2978,7 +3179,7 @@
                 splitPayer: 'Me', splitType: 'equal',
                 splits: [{ name: 'Me', amount: 0, included: true }],
                 paymentMethod: paymentPrefs.method || 'UPI',
-                paymentSubtype: paymentPrefs.subtype || 'Google Pay',
+                paymentSubtype: paymentPrefs.subtype || 'PhonePe',
                 cardType: paymentPrefs.cardType || 'Debit Card',
                 cardNetwork: paymentPrefs.cardNetwork || 'Visa',
                 accountId: defaultAcc, fromAccountId: defaultAcc, toAccountId: secondAcc,
@@ -3015,8 +3216,8 @@
                     { name: 'Me', amount: parseFloat(tx.amount) / 2, included: true },
                     ...(tx.friendName ? [{ name: tx.friendName, amount: parseFloat(tx.amount) / 2, included: true }] : [])
                 ],
-                paymentMethod: tx.paymentMethod || 'UPI',
-                paymentSubtype: tx.paymentSubtype || 'Google Pay',
+                paymentMethod: (!tx.paymentMethod || tx.paymentMethod === 'Imported') ? 'UPI' : tx.paymentMethod,
+                paymentSubtype: tx.paymentSubtype || 'PhonePe',
                 cardType: tx.cardType || 'Debit Card',
                 cardNetwork: tx.cardNetwork || 'Visa',
                 accountId: tx.accountId ?? tx.walletId ?? null,
@@ -3778,6 +3979,7 @@
                 whoPaid: state.draftSettle.whoPaid,
                 accountId: state.draftSettle.accountId,
                 accountSnapshot: accObj ? formatAccountDisplayName(accObj) : '',
+                allocations: getSettlementAllocations(state.draftSettle.friendName, state.draftSettle.whoPaid, amt, state.draftSettle.id),
                 date: new Date().toISOString()
             };
             if (state.draftSettle.id !== null) {
@@ -3800,6 +4002,7 @@
                     category: 'Settlement', friendName: state.draftSettle.friendName,
                     whoPaid: writeOffWhoPaid, accountId: null,
                     accountSnapshot: 'Write-off', writeOffKind: difference > 0 ? 'extra' : 'remaining',
+                    allocations: getSettlementAllocations(state.draftSettle.friendName, writeOffWhoPaid, Math.abs(difference)),
                     date: new Date().toISOString(), isWriteOff: true
                 });
             }
@@ -4292,6 +4495,7 @@
         (function bootFintly() {
             migrateCategories();
             migrateIcons();
+            migratePaymentDefaults();
             updateCurrencySymbols();
             if (state.isAuthenticated && !state.isLoggedOut) {
                 hideAuthScreen();
