@@ -4,14 +4,19 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <title>Fintly</title>
+
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link rel="preconnect" href="https://unpkg.com" crossorigin>
+    <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+
+    <!-- ✅ FIX: Official, reliable jsDelivr CDN for Phosphor Icons (v2.1.2) -->
+    <link rel="stylesheet" type="text/css" href="https://cdn.jsdelivr.net/npm/@phosphor-icons/web@2.1.2/src/regular/style.css" />
+
     <script defer src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
     <script defer src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
     <script defer src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
         tailwind.config = {
@@ -434,7 +439,8 @@
         const MILK_BOTTLE_ICON = 'fintly-milk-bottle';
 
         /* ─────────────── Category icon palette (~200 icons) ─────────────── */
-        const CATEGORY_ICONS = [
+        // This will be dynamically expanded to include ALL Phosphor icons on boot.
+        let CATEGORY_ICONS = [
             'ph-fork-knife','ph-knife','ph-hamburger','ph-pizza','ph-coffee','ph-tea-bag','ph-wine','ph-beer-stein',
             'ph-cocktail','ph-martini','ph-bowl-food','ph-bowl-steam','ph-bread','ph-cookie','ph-cake','ph-ice-cream',
             'ph-popsicle','ph-lollipop','ph-popcorn','ph-cheese','ph-avocado','ph-carrot','ph-pepper','ph-fish','ph-egg',
@@ -699,6 +705,29 @@
             }
             if (!merchantIcon && !categoryRule) return null;
             return { icon: merchantIcon || categoryRule.icon, category: categoryRule ? categoryRule.category : null };
+        }
+
+        /* ─────────────── Dynamic Icon Loading ─────────────── */
+        // Fetches the full, official list of every Phosphor icon name and
+        // merges it into CATEGORY_ICONS so no icon is ever missing.
+        async function loadAllPhosphorIconNames() {
+            try {
+                const response = await fetch('https://cdn.jsdelivr.net/npm/@phosphor-icons/web@2.1.2/src/regular/selection.json');
+                if (!response.ok) throw new Error('Failed to fetch icon manifest');
+                const manifest = await response.json();
+                if (!manifest.icons || !Array.isArray(manifest.icons)) throw new Error('Invalid manifest format');
+
+                const allIconNames = manifest.icons
+                    .map(icon => icon.properties?.name)
+                    .filter(name => typeof name === 'string' && name.length > 0)
+                    .map(name => `ph-${name}`);
+
+                // Merge and deduplicate.
+                CATEGORY_ICONS = [...new Set([...CATEGORY_ICONS, ...allIconNames])];
+                console.log(`Loaded ${allIconNames.length} Phosphor icon names. Total available: ${CATEGORY_ICONS.length}`);
+            } catch (error) {
+                console.warn('Could not load full Phosphor icon list. Falling back to built-in short list.', error);
+            }
         }
 
         const DEFAULT_AVATAR_SVG = '<i class="ph ph-user text-xl text-app-text"></i>';
@@ -2951,7 +2980,9 @@
         }
 
         /* ─────────────── Boot ─────────────── */
-        (function bootFintly() {
+        (async function bootFintly() {
+            // Fetch the complete Phosphor icon list before rendering anything.
+            await loadAllPhosphorIconNames();
             migrateCategories();
             migrateIcons();
             updateCurrencySymbols();
