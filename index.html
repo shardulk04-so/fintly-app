@@ -10,7 +10,7 @@
     <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 
-    <!-- ✅ FIX: Official, reliable jsDelivr CDN for Phosphor Icons (v2.1.2) -->
+    <!-- Official jsDelivr CDN for Phosphor Icons -->
     <link rel="stylesheet" type="text/css" href="https://cdn.jsdelivr.net/npm/@phosphor-icons/web@2.1.2/src/regular/style.css" />
 
     <script defer src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
@@ -50,7 +50,8 @@
     </style>
 </head>
 <body class="bg-app-bg text-app-text min-h-screen flex justify-center overflow-hidden">
-    <input type="file" id="import-file-input" accept=".json,.csv" onchange="handleImportFile(event)" class="hidden">
+    
+    <input type="file" id="import-file-input" accept=".json,.csv,.txt,application/json,text/plain,*/*" onchange="handleImportFile(event)" class="hidden">
 
     <div id="app-shell" class="relative w-full max-w-md h-[100dvh] bg-app-bg flex flex-col overflow-hidden">
 
@@ -95,6 +96,7 @@
 
         <div id="sheet-overlay" onclick="closeTopmostSheet()" class="hidden opacity-0 transition-opacity duration-200 absolute inset-0 bg-black/75 z-40"></div>
 
+        <!-- ADD TRANSACTION SHEET -->
         <div id="add-sheet" class="sheet-panel absolute bottom-0 w-full max-h-[90dvh] bg-app-sec border-t border-app-border rounded-t-[32px] z-50 transform translate-y-full transition-transform duration-300 flex flex-col">
             <div data-drag-sheet="add-sheet" class="w-full pt-6 pb-8 -mb-4 flex justify-center cursor-grab shrink-0"><div class="w-14 h-1.5 bg-app-border rounded-full pointer-events-none"></div></div>
             <div class="px-6 pb-8 pt-1 overflow-y-auto no-scrollbar">
@@ -168,6 +170,7 @@
             </div>
         </div>
 
+        <!-- ACCOUNTS MANAGE SHEET -->
         <div id="accounts-manage-sheet" class="sheet-panel absolute bottom-0 w-full max-h-[85dvh] bg-app-sec border-t border-app-border rounded-t-[32px] z-50 transform translate-y-full transition-transform duration-300 flex flex-col">
             <div data-drag-sheet="accounts-manage-sheet" class="w-full pt-6 pb-8 -mb-4 flex justify-center cursor-grab shrink-0"><div class="w-14 h-1.5 bg-app-border rounded-full pointer-events-none"></div></div>
             <div class="px-6 pb-8 pt-1 overflow-y-auto no-scrollbar">
@@ -179,6 +182,7 @@
             </div>
         </div>
 
+        <!-- ACCOUNT SHEET -->
         <div id="account-sheet" class="sheet-panel absolute bottom-0 w-full max-h-[88dvh] bg-app-sec border-t border-app-border rounded-t-[32px] z-[60] transform translate-y-full transition-transform duration-300 flex flex-col">
             <div data-drag-sheet="account-sheet" class="w-full pt-6 pb-8 -mb-4 flex justify-center cursor-grab shrink-0"><div class="w-14 h-1.5 bg-app-border rounded-full pointer-events-none"></div></div>
             <div class="px-6 pb-8 pt-1 overflow-y-auto no-scrollbar">
@@ -215,6 +219,7 @@
             </div>
         </div>
 
+        <!-- ADJUSTMENT SHEET -->
         <div id="adjustment-sheet" class="sheet-panel absolute bottom-0 w-full max-h-[82dvh] bg-app-sec border-t border-app-border rounded-t-[32px] z-50 transform translate-y-full transition-transform duration-300 flex flex-col">
             <div data-drag-sheet="adjustment-sheet" class="w-full pt-6 pb-8 -mb-4 flex justify-center cursor-grab shrink-0"><div class="w-14 h-1.5 bg-app-border rounded-full pointer-events-none"></div></div>
             <div class="px-6 pb-8 pt-1 overflow-y-auto no-scrollbar">
@@ -223,6 +228,7 @@
             </div>
         </div>
 
+        <!-- CATEGORIES SHEET -->
         <div id="categories-sheet" class="sheet-panel absolute bottom-0 w-full max-h-[85dvh] bg-app-sec border-t border-app-border rounded-t-[32px] z-50 transform translate-y-full transition-transform duration-300 flex flex-col">
             <div data-drag-sheet="categories-sheet" class="w-full pt-6 pb-8 -mb-4 flex justify-center cursor-grab shrink-0"><div class="w-14 h-1.5 bg-app-border rounded-full pointer-events-none"></div></div>
             <div class="px-6 pb-8 pt-1 overflow-y-auto no-scrollbar">
@@ -241,6 +247,7 @@
             </div>
         </div>
 
+        <!-- BUDGETS SHEET -->
         <div id="budgets-sheet" class="sheet-panel absolute bottom-0 w-full max-h-[85dvh] bg-app-sec border-t border-app-border rounded-t-[32px] z-50 transform translate-y-full transition-transform duration-300 flex flex-col">
             <div data-drag-sheet="budgets-sheet" class="w-full pt-6 pb-8 -mb-4 flex justify-center cursor-grab shrink-0"><div class="w-14 h-1.5 bg-app-border rounded-full pointer-events-none"></div></div>
             <div class="px-6 pb-8 pt-1 overflow-y-auto no-scrollbar">
@@ -256,6 +263,7 @@
             </div>
         </div>
 
+        <!-- RECURRING SHEET -->
         <div id="recurring-sheet" class="sheet-panel absolute bottom-0 w-full max-h-[85dvh] bg-app-sec border-t border-app-border rounded-t-[32px] z-50 transform translate-y-full transition-transform duration-300 flex flex-col">
             <div data-drag-sheet="recurring-sheet" class="w-full pt-6 pb-8 -mb-4 flex justify-center cursor-grab shrink-0"><div class="w-14 h-1.5 bg-app-border rounded-full pointer-events-none"></div></div>
             <div class="px-6 pb-8 pt-1 overflow-y-auto no-scrollbar">
@@ -284,6 +292,7 @@
             </div>
         </div>
 
+        <!-- CURRENCY SHEET -->
         <div id="currency-sheet" class="sheet-panel absolute bottom-0 w-full max-h-[80dvh] bg-app-sec border-t border-app-border rounded-t-[32px] z-50 transform translate-y-full transition-transform duration-300 flex flex-col">
             <div data-drag-sheet="currency-sheet" class="w-full pt-6 pb-8 -mb-4 flex justify-center cursor-grab shrink-0"><div class="w-14 h-1.5 bg-app-border rounded-full pointer-events-none"></div></div>
             <div class="px-6 pb-8 pt-1 overflow-y-auto no-scrollbar">
@@ -292,6 +301,7 @@
             </div>
         </div>
 
+        <!-- SETTLE SHEET -->
         <div id="settle-sheet" class="sheet-panel absolute bottom-0 w-full bg-app-sec border-t border-app-border rounded-t-[32px] z-50 transform translate-y-full transition-transform duration-300 flex flex-col">
             <div data-drag-sheet="settle-sheet" class="w-full pt-6 pb-8 -mb-4 flex justify-center cursor-grab shrink-0"><div class="w-14 h-1.5 bg-app-border rounded-full pointer-events-none"></div></div>
             <div class="px-6 pb-8 pt-1">
@@ -313,6 +323,7 @@
             </div>
         </div>
 
+        <!-- EDIT NAME SHEET -->
         <div id="edit-name-sheet" class="sheet-panel absolute bottom-0 w-full bg-app-sec border-t border-app-border rounded-t-[32px] z-[60] transform translate-y-full transition-transform duration-300 flex flex-col">
             <div data-drag-sheet="edit-name-sheet" class="w-full pt-6 pb-8 -mb-4 flex justify-center cursor-grab shrink-0"><div class="w-14 h-1.5 bg-app-border rounded-full pointer-events-none"></div></div>
             <div class="px-6 pb-8 pt-2">
@@ -323,6 +334,7 @@
             </div>
         </div>
 
+        <!-- DEBTS SHEET -->
         <div id="debts-sheet" class="sheet-panel absolute bottom-0 w-full max-h-[85dvh] bg-app-sec border-t border-app-border rounded-t-[32px] z-50 transform translate-y-full transition-transform duration-300 flex flex-col">
             <div data-drag-sheet="debts-sheet" class="w-full pt-6 pb-8 -mb-4 flex justify-center cursor-grab shrink-0"><div class="w-14 h-1.5 bg-app-border rounded-full pointer-events-none"></div></div>
             <div class="px-6 pb-8 pt-1 overflow-y-auto no-scrollbar">
@@ -335,6 +347,7 @@
             </div>
         </div>
 
+        <!-- DEBT FORM SHEET -->
         <div id="debt-form-sheet" class="sheet-panel absolute bottom-0 w-full max-h-[88dvh] bg-app-sec border-t border-app-border rounded-t-[32px] z-[60] transform translate-y-full transition-transform duration-300 flex flex-col">
             <div data-drag-sheet="debt-form-sheet" class="w-full pt-6 pb-8 -mb-4 flex justify-center cursor-grab shrink-0"><div class="w-14 h-1.5 bg-app-border rounded-full pointer-events-none"></div></div>
             <div class="px-6 pb-8 pt-1 overflow-y-auto no-scrollbar">
@@ -370,6 +383,7 @@
             </div>
         </div>
 
+        <!-- OPTION PICKER MODAL -->
         <div id="option-picker-overlay" onclick="closeOptionPicker()" class="hidden opacity-0 transition-opacity duration-200 absolute inset-0 bg-black/80 z-[65]"></div>
         <div id="option-picker-modal" class="hidden flex-col absolute bottom-0 w-full max-h-[75dvh] bg-[#141416] border-t border-[#262626] rounded-t-[32px] z-[70] transform translate-y-full transition-transform duration-300">
             <div data-drag-sheet="option-picker-modal" class="w-full pt-6 pb-8 -mb-4 flex justify-center cursor-grab shrink-0"><div class="w-14 h-1.5 bg-[#2A2A2E] rounded-full pointer-events-none"></div></div>
@@ -380,6 +394,7 @@
             <div id="option-picker-body" class="px-6 pb-8 overflow-y-auto no-scrollbar"></div>
         </div>
 
+        <!-- CALENDAR SHEET -->
         <div id="calendar-overlay" onclick="closeCalendarSheet()" class="hidden opacity-0 transition-opacity duration-200 absolute inset-0 bg-black/80 z-[65]"></div>
         <div id="calendar-sheet" class="absolute bottom-0 w-full bg-[#141416] border-t border-[#262626] rounded-t-[32px] z-[70] transform translate-y-full transition-transform duration-300 flex flex-col">
             <div data-drag-sheet="calendar-sheet" class="w-full pt-6 pb-8 -mb-4 flex justify-center cursor-grab shrink-0"><div class="w-14 h-1.5 bg-[#2A2A2E] rounded-full pointer-events-none"></div></div>
@@ -394,6 +409,7 @@
             </div>
         </div>
 
+        <!-- CENTERED CONFIRM MODAL -->
         <div id="center-confirm-overlay" class="hidden opacity-0 transition-opacity duration-200 absolute inset-0 bg-black/80 z-[85] items-center justify-center p-6" onclick="closeCenterConfirm()">
             <div id="center-confirm-box" class="w-full max-w-xs bg-app-sec border border-app-border rounded-3xl p-6 opacity-0 scale-95 transition-all duration-200" onclick="event.stopPropagation()">
                 <h2 id="center-confirm-title" class="text-lg font-semibold mb-2">Are you sure?</h2>
@@ -438,46 +454,29 @@
 
         const MILK_BOTTLE_ICON = 'fintly-milk-bottle';
 
-        /* ─────────────── Category icon palette (~200 icons) ─────────────── */
-        // This will be dynamically expanded to include ALL Phosphor icons on boot.
+        /* ─────────────── Category icon palette (STRICTLY VERIFIED) ─────────────── */
         let CATEGORY_ICONS = [
-            'ph-fork-knife','ph-knife','ph-hamburger','ph-pizza','ph-coffee','ph-tea-bag','ph-wine','ph-beer-stein',
-            'ph-cocktail','ph-martini','ph-bowl-food','ph-bowl-steam','ph-bread','ph-cookie','ph-cake','ph-ice-cream',
-            'ph-popsicle','ph-lollipop','ph-popcorn','ph-cheese','ph-avocado','ph-carrot','ph-pepper','ph-fish','ph-egg',
-            'ph-drumstick','ph-orange-slice','ph-lemon','ph-cherries','ph-drop','ph-fire',MILK_BOTTLE_ICON,'ph-cooking-pot',
-            'ph-tag','ph-shopping-bag','ph-shopping-bag-open','ph-shopping-cart','ph-basket','ph-storefront','ph-package',
-            'ph-t-shirt','ph-dress','ph-sneaker','ph-handbag','ph-glasses','ph-sunglasses','ph-watch','ph-crown','ph-diamond',
-            'ph-ring','ph-purse','ph-briefcase','ph-gift','ph-balloon','ph-tote','ph-tote-simple',
-            'ph-car','ph-car-profile','ph-taxi','ph-jeep','ph-van','ph-truck','ph-truck-trailer','ph-motorcycle','ph-scooter',
-            'ph-bicycle','ph-gas-pump','ph-charging-station','ph-tire','ph-traffic-cone','ph-traffic-sign','ph-traffic-signal',
-            'ph-road-horizon','ph-train','ph-train-regional','ph-train-simple','ph-tram','ph-bus','ph-boat','ph-airplane',
-            'ph-airplane-tilt','ph-anchor','ph-compass','ph-map-pin','ph-map-trifold','ph-signpost',
-            'ph-suitcase','ph-suitcase-rolling','ph-suitcase-simple','ph-tent','ph-mountains','ph-tree-palm','ph-binoculars',
-            'ph-globe','ph-bed','ph-house','ph-house-line','ph-buildings',
-            'ph-armchair','ph-couch','ph-lamp','ph-toilet','ph-bathtub','ph-shower','ph-washing-machine','ph-fan','ph-plug',
-            'ph-lightning','ph-wifi-high','ph-wifi-low','ph-wifi-medium','ph-device-mobile','ph-desktop','ph-laptop',
-            'ph-desktop-tower','ph-keyboard','ph-mouse','ph-hard-drives','ph-usb','ph-bluetooth','ph-monitor','ph-television',
-            'ph-television-simple','ph-radio','ph-speaker-hifi','ph-camera','ph-video-camera','ph-headphones',
-            'ph-game-controller','ph-cpu','ph-printer',
-            'ph-heartbeat','ph-heart','ph-first-aid','ph-first-aid-kit','ph-pill','ph-syringe','ph-stethoscope','ph-tooth',
-            'ph-barbell','ph-person-simple-run','ph-person-simple-walk','ph-test-tube','ph-flask','ph-virus','ph-bacteria',
-            'ph-eye','ph-brain','ph-lungs','ph-bone',
-            'ph-wallet','ph-bank','ph-credit-card','ph-coins','ph-piggy-bank','ph-money','ph-tip-jar','ph-hand-coins',
-            'ph-handshake','ph-receipt','ph-calculator','ph-chart-bar','ph-chart-line-up','ph-chart-pie-slice','ph-chart-donut',
-            'ph-trend-up','ph-trend-down','ph-currency-btc','ph-currency-circle-dollar','ph-currency-dollar','ph-currency-eur',
-            'ph-currency-gbp','ph-currency-inr','ph-currency-jpy','ph-currency-krw','ph-currency-rub',
-            'ph-graduation-cap','ph-student','ph-book','ph-books','ph-notebook','ph-pencil-simple','ph-clipboard','ph-paperclip',
-            'ph-file-text','ph-folder','ph-archive','ph-newspaper','ph-certificate','ph-medal','ph-trophy',
-            'ph-film-strip','ph-film-reel','ph-ticket','ph-microphone','ph-microphone-stage','ph-music-note','ph-music-notes',
-            'ph-piano-keys','ph-vinyl-record','ph-sparkle','ph-smiley','ph-smiley-wink','ph-confetti','ph-crown-simple',
-            'ph-sun','ph-moon','ph-cloud','ph-cloud-rain','ph-snowflake','ph-umbrella','ph-tree','ph-tree-evergreen','ph-plant',
-            'ph-flower','ph-flower-lotus','ph-flower-tulip','ph-leaf','ph-paw-print','ph-dog','ph-cat','ph-bird','ph-fish-simple',
-            'ph-rabbit','ph-butterfly','ph-bug','ph-baby','ph-user','ph-users','ph-users-three','ph-users-four',
-            'ph-shield-check','ph-lock','ph-key','ph-identification-card','ph-fingerprint','ph-robot','ph-rocket','ph-rocket-launch',
-            'ph-lightbulb','ph-wrench','ph-hammer','ph-paint-brush','ph-scissors','ph-copy','ph-share-network','ph-flag',
-            'ph-arrows-left-right','ph-arrows-clockwise','ph-arrow-u-up-left','ph-arrow-u-up-right','ph-arrow-down-left',
-            'ph-arrow-up-right','ph-download-simple','ph-upload-simple','ph-qr-code','ph-barcode','ph-sliders-horizontal',
-            'ph-hourglass','ph-calendar','ph-calendar-blank','ph-calendar-check','ph-check-circle','ph-x-circle','ph-x'
+            'ph-fork-knife','ph-hamburger','ph-pizza','ph-coffee','ph-tea-bag','ph-wine','ph-beer-stein',
+            'ph-cocktail','ph-martini','ph-bowl-food','ph-bread','ph-cookie','ph-cake','ph-ice-cream',
+            'ph-popcorn','ph-cheese','ph-carrot','ph-pepper','ph-fish','ph-egg','ph-drumstick',
+            MILK_BOTTLE_ICON,'ph-cooking-pot','ph-tag','ph-shopping-bag','ph-shopping-cart','ph-basket',
+            'ph-storefront','ph-package','ph-t-shirt','ph-dress','ph-sneaker','ph-handbag','ph-glasses',
+            'ph-watch','ph-crown','ph-diamond','ph-briefcase','ph-gift','ph-balloon',
+            'ph-car','ph-taxi','ph-motorcycle','ph-scooter','ph-bicycle','ph-gas-pump','ph-train',
+            'ph-bus','ph-boat','ph-airplane','ph-compass','ph-map-pin','ph-suitcase','ph-tent',
+            'ph-mountains','ph-globe','ph-bed','ph-house','ph-house-line','ph-buildings',
+            'ph-armchair','ph-lamp','ph-plug','ph-lightning','ph-wifi-high','ph-device-mobile',
+            'ph-desktop','ph-laptop','ph-monitor','ph-television','ph-camera','ph-headphones',
+            'ph-game-controller','ph-heartbeat','ph-first-aid','ph-pill','ph-stethoscope','ph-tooth',
+            'ph-barbell','ph-flask','ph-eye','ph-wallet','ph-bank','ph-credit-card','ph-coins',
+            'ph-money','ph-hand-coins','ph-handshake','ph-receipt','ph-calculator','ph-chart-bar',
+            'ph-chart-line-up','ph-chart-pie-slice','ph-currency-circle-dollar','ph-graduation-cap',
+            'ph-book','ph-notebook','ph-file-text','ph-folder','ph-film-strip','ph-ticket',
+            'ph-microphone','ph-music-note','ph-sparkle','ph-smiley','ph-sun','ph-moon',
+            'ph-cloud','ph-umbrella','ph-tree','ph-plant','ph-paw-print','ph-dog','ph-cat','ph-bird',
+            'ph-user','ph-users','ph-shield-check','ph-lock','ph-key','ph-robot','ph-rocket',
+            'ph-lightbulb','ph-wrench','ph-paint-brush','ph-scissors','ph-share-network','ph-flag',
+            'ph-calendar','ph-check-circle','ph-x-circle'
         ];
 
         const ACCOUNT_TYPES = [
@@ -537,197 +536,122 @@
             ]
         };
 
-        /* ─────────────── Category rules ─────────────── */
-        const SMART_RULES = [
-            { keywords: ['irctc','indian rail','railway','rail ticket','train ticket','redrail','vande bharat','rajdhani','shatabdi','garib rath','duronto','tejas','indian railways'], icon: 'ph-train', category: 'Travel' },
-            { keywords: ['redbus','bus ticket','msrtc','ksrtc','apsrtc','volvo bus','sleeper bus','ac bus','upsrtc','tsrtc','gsrtc'], icon: 'ph-bus', category: 'Travel' },
-            { keywords: ['flight','air india','indigo airline','spicejet','vistara','akasa','airlines','go air','go first','emirates','qatar airways','lufthansa','plane ticket'], icon: 'ph-airplane', category: 'Travel' },
-            { keywords: ['makemytrip','goibibo','ixigo','yatra','cleartrip','easemytrip','via.com','trip.com','skyscanner'], icon: 'ph-airplane', category: 'Travel' },
-            { keywords: ['oyo','airbnb','booking.com','treebo','fab hotels','trivago','hotel booking','homestay','hostel stay'], icon: 'ph-bed', category: 'Travel' },
-            { keywords: ['passport','visa fee','embassy','immigration fee'], icon: 'ph-globe', category: 'Travel' },
-            { keywords: ['travel insurance','trip cancellation','trip insurance'], icon: 'ph-umbrella', category: 'Travel' },
-            { keywords: ['uber','ola cab','rapido','namma yatri','auto ride','auto rickshaw','cab fare','taxi','ride','blusmart','indrive'], icon: 'ph-taxi', category: 'Transportation' },
-            { keywords: ['metro card','dmrc','bmrcl','metro recharge','ncmc','metro qr','metro ticket'], icon: 'ph-train', category: 'Transportation' },
-            { keywords: ['fastag','toll','toll plaza','parking','paid parking'], icon: 'ph-car', category: 'Transportation' },
-            { keywords: ['petrol','diesel','fuel','cng','indian oil','hp petrol','bharat petroleum','shell petrol','essar','nayara'], icon: 'ph-gas-pump', category: 'Transportation' },
-            { keywords: ['bike service','scooter repair','puncture','mechanic','garage','servicing','car wash','car service'], icon: 'ph-scooter', category: 'Transportation' },
-            { keywords: ['driving license','vehicle tax','rto fee'], icon: 'ph-identification-card', category: 'Transportation' },
-            { keywords: ['hospital','emergency','urgent care','apollo hospital','fortis','max hospital','manipal','medanta','aiims','narayana','stethoscope'], icon: 'ph-stethoscope', category: 'Health' },
-            { keywords: ['doctor','dr ','dr.','physician','consultation','checkup'], icon: 'ph-heartbeat', category: 'Health' },
-            { keywords: ['pharmacy','medical','medicine','tablet','chemist','apollo pharmacy','netmeds','pharmeasy','1mg','medplus','wellness forever'], icon: 'ph-pill', category: 'Health' },
-            { keywords: ['lab test','diagnostic','blood test','scan','x-ray','mri','pathology','thyrocare','dr lal','metropolis'], icon: 'ph-heartbeat', category: 'Health' },
-            { keywords: ['dentist','dental','tooth','orthodontist'], icon: 'ph-tooth', category: 'Health' },
-            { keywords: ['eye check','optical','lenskart','spectacle','contact lens'], icon: 'ph-glasses', category: 'Health' },
-            { keywords: ['gym','cultfit','cult fit','fitness','yoga','zumba','crossfit','gold gym','anytime fitness'], icon: 'ph-barbell', category: 'Health' },
-            { keywords: ['netflix','prime video','hotstar','disney+','sonyliv','zee5','jiocinema','apple tv','voot'], icon: 'ph-television', category: 'Subscriptions' },
-            { keywords: ['spotify','gaana','wynk','jiosaavn','apple music','youtube premium','youtube music','tidal'], icon: 'ph-music-note', category: 'Subscriptions' },
-            { keywords: ['chatgpt','openai','claude','anthropic','gemini advanced','copilot','microsoft copilot'], icon: 'ph-sparkle', category: 'Subscriptions' },
-            { keywords: ['notion','canva','figma','adobe','microsoft 365','google one','dropbox','icloud'], icon: 'ph-cloud', category: 'Subscriptions' },
-            { keywords: ['airtel','jio recharge','vi recharge','vodafone','bsnl','mobile recharge','prepaid','postpaid','mobile bill','sim card'], icon: 'ph-device-mobile', category: 'Bills' },
-            { keywords: ['electricity','bescom','mseb','tneb','discom','power bill','tata power','adani electricity','cesc','bspl'], icon: 'ph-lightning', category: 'Bills' },
-            { keywords: ['water bill','municipal','jal board','bwssb','water tax'], icon: 'ph-drop', category: 'Bills' },
-            { keywords: ['gas bill','indane','hp gas','bharat gas','piped gas','gas cylinder','lpg'], icon: 'ph-fire', category: 'Bills' },
-            { keywords: ['broadband','wifi bill','act fibernet','hathway','excitel','jiofiber','airtel xstream','you broadband'], icon: 'ph-wifi-high', category: 'Bills' },
-            { keywords: ['dth','tata sky','dish tv','sun direct','tatasky','videocon d2h'], icon: 'ph-television', category: 'Bills' },
-            { keywords: ['insurance','lic policy','policy premium','term plan','health insurance','car insurance','bike insurance','hdfc ergo','icici lombard','max bupa'], icon: 'ph-shield-check', category: 'Insurance' },
-            { keywords: ['amul','mother dairy','heritage dairy','dairy','milk','curd','paneer','butter','ghee','cheese','yogurt'], icon: MILK_BOTTLE_ICON, category: 'Groceries' },
-            { keywords: ['zepto','blinkit','instamart','bigbasket','dmart','grofers','jiomart','reliance fresh','amazon fresh','amazon now','more supermarket','spencer','natures basket','dunzo'], icon: 'ph-shopping-cart', category: 'Groceries' },
-            { keywords: ['vegetables','sabzi','fruits','mandi','kirana','grocery','supermarket','local market'], icon: 'ph-basket', category: 'Groceries' },
-            { keywords: ['swiggy','zomato','dominos','pizza hut','mcdonald','burger king','kfc','subway','eatsure','faasos','behrouz biryani','box8','freshmenu'], icon: 'ph-fork-knife', category: 'Food' },
-            { keywords: ['starbucks','ccd','cafe coffee day','third wave','blue tokai','coffee','chai point','tea shop'], icon: 'ph-coffee', category: 'Food' },
-            { keywords: ['restaurant','dhaba','hotel food','biryani','pizza','burger','noodles','lunch','dinner','breakfast','snacks','tiffin','thali','barbeque','bbq','dining'], icon: 'ph-fork-knife', category: 'Food' },
-            { keywords: ['amazon','flipkart','myntra','meesho','ajio','nykaa fashion','tata cliq','snapdeal','shopclues','limeroad'], icon: 'ph-shopping-cart', category: 'Shopping' },
-            { keywords: ['zara','h&m','uniqlo','levis','puma','nike','adidas','decathlon','westside','pantaloons','max fashion','reliance trends','lifestyle store'], icon: 'ph-t-shirt', category: 'Shopping' },
-            { keywords: ['ikea','pepperfry','urban ladder','furniture','mattress','home decor','wakefit'], icon: 'ph-armchair', category: 'Shopping' },
-            { keywords: ['school fee','college fee','tuition','coaching','byju','unacademy','vedantu','physics wallah','coursera','udemy','upgrad','khan academy'], icon: 'ph-graduation-cap', category: 'Education' },
-            { keywords: ['book','books','novel','stationery','exam fee','entrance fee'], icon: 'ph-book', category: 'Education' },
-            { keywords: ['rent payment','landlord','house rent','flat rent','pg rent','hostel fee','maintenance charges','society maintenance'], icon: 'ph-house-line', category: 'Rent' },
-            { keywords: ['salon','spa','haircut','beauty parlour','parlour','parlor','barber','naturals','lakme','enrich','body craft','urban company'], icon: 'ph-scissors', category: 'Personal Care' },
-            { keywords: ['nykaa cosmetics','sephora','makeup','perfume','deodorant','skincare'], icon: 'ph-sparkle', category: 'Personal Care' },
-            { keywords: ['bookmyshow','pvr','inox','cinema','movie ticket','theatre','concert','ticketmaster','paytm insider'], icon: 'ph-ticket', category: 'Entertainment' },
-            { keywords: ['steam game','playstation','xbox','nintendo','game pass','gaming','epic games','valorant','bgmi','psn'], icon: 'ph-game-controller', category: 'Entertainment' },
-            { keywords: ['gift','present','birthday gift','anniversary','wedding gift','family function','puja','festival expense','diwali','holi'], icon: 'ph-gift', category: 'Family' },
-            { keywords: ['salary','payroll','monthly salary','employer','company paid','stipend','appraisal','hike'], icon: 'ph-briefcase', category: 'Salary' },
-            { keywords: ['freelance','client payment','invoice','consulting','gig','upwork','fiverr'], icon: 'ph-laptop', category: 'Freelance' },
-            { keywords: ['refund','cashback','return','reversal'], icon: 'ph-arrow-u-up-left', category: 'Refund' },
-            { keywords: ['interest earned','savings interest','fd interest','rd interest','interest credit'], icon: 'ph-chart-line-up', category: 'Interest' },
-            { keywords: ['dividend','mutual fund','stock gain','investment gain','sip return','zerodha','groww','upstox'], icon: 'ph-chart-bar', category: 'Investment' },
-            { keywords: ['settlement received','split settled'], icon: 'ph-handshake', category: 'Settlement' },
-            { keywords: ['pocket money','allowance','monthly allowance'], icon: 'ph-hand-coins', category: 'Monthly Allowance' }
+        /* ─────────────── MERCHANT OVERRIDES ─────────────── */
+        const MERCHANT_ICONS = [
+            { keywords: ['dominos', "domino's"], icon: 'ph-pizza', category: 'Food' },
+            { keywords: ['pizza hut', 'pizzahut'], icon: 'ph-pizza', category: 'Food' },
+            { keywords: ['mcdonald', "mcdonald's"], icon: 'ph-hamburger', category: 'Food' },
+            { keywords: ['burger king', 'burgerking'], icon: 'ph-hamburger', category: 'Food' },
+            { keywords: ['kfc', 'kentucky fried', 'popeyes'], icon: 'ph-fork-knife', category: 'Food' },
+            { keywords: ['subway'], icon: 'ph-bread', category: 'Food' },
+            { keywords: ['taco bell', 'tacobell'], icon: 'ph-bowl-food', category: 'Food' },
+            { keywords: ['barbeque nation', 'bbq nation'], icon: 'ph-bowl-food', category: 'Food' },
+            { keywords: ['haldiram', 'bikanervala'], icon: 'ph-bowl-food', category: 'Food' },
+            { keywords: ['starbucks', 'dunkin', 'ccd', 'cafe coffee day'], icon: 'ph-coffee', category: 'Food' },
+            { keywords: ['chai point'], icon: 'ph-tea-bag', category: 'Food' },
+            { keywords: ['baskin robbins', 'naturals'], icon: 'ph-ice-cream', category: 'Food' },
+            
+            { keywords: ['amul', 'mother dairy', 'britannia', 'nestle', 'dabur', 'paneer', 'butter', 'ghee', 'curd', 'yogurt', 'cheese', 'milk'], icon: MILK_BOTTLE_ICON, category: 'Groceries' },
+            { keywords: ['bigbasket'], icon: 'ph-basket', category: 'Groceries' },
+            { keywords: ['zepto', 'blinkit', 'instamart', 'dmart', 'jiomart', 'reliance fresh'], icon: 'ph-shopping-cart', category: 'Groceries' },
+
+            { keywords: ['amazon', 'flipkart', 'snapdeal', 'meesho'], icon: 'ph-shopping-cart', category: 'Shopping' },
+            { keywords: ['myntra', 'ajio', 'zara', 'h&m', 'uniqlo', 'westside', 'pantaloons'], icon: 'ph-t-shirt', category: 'Shopping' },
+            { keywords: ['nike', 'adidas', 'puma', 'reebok', 'decathlon'], icon: 'ph-sneaker', category: 'Shopping' },
+            { keywords: ['croma', 'reliance digital', 'vijay sales'], icon: 'ph-laptop', category: 'Shopping' },
+            { keywords: ['titan', 'fastrack', 'tanishq', 'kalyan jewellers'], icon: 'ph-watch', category: 'Shopping' },
+            { keywords: ['lenskart', 'titan eye', 'vision express'], icon: 'ph-glasses', category: 'Shopping' },
+            { keywords: ['ikea', 'pepperfry', 'urban ladder', 'wakefit'], icon: 'ph-armchair', category: 'Shopping' },
+            { keywords: ['nykaa', 'sephora', 'mamaearth', 'plum'], icon: 'ph-sparkle', category: 'Shopping' },
+
+            { keywords: ['uber', 'ola cab', 'blusmart', 'indrive'], icon: 'ph-taxi', category: 'Transportation' },
+            { keywords: ['rapido'], icon: 'ph-motorcycle', category: 'Transportation' },
+            { keywords: ['yulu', 'bounce'], icon: 'ph-bicycle', category: 'Transportation' },
+            { keywords: ['dmrc', 'bmrcl', 'metro card'], icon: 'ph-train', category: 'Transportation' },
+            { keywords: ['irctc', 'indian rail'], icon: 'ph-train', category: 'Travel' },
+            { keywords: ['redbus'], icon: 'ph-bus', category: 'Travel' },
+            { keywords: ['air india', 'indigo', 'spicejet', 'vistara', 'akasa'], icon: 'ph-airplane', category: 'Travel' },
+            { keywords: ['makemytrip', 'goibibo', 'ixigo', 'yatra', 'cleartrip'], icon: 'ph-airplane', category: 'Travel' },
+            { keywords: ['oyo', 'airbnb'], icon: 'ph-bed', category: 'Travel' },
+            { keywords: ['indian oil', 'hp petrol', 'bharat petroleum', 'shell', 'nayara'], icon: 'ph-gas-pump', category: 'Transportation' },
+
+            { keywords: ['airtel', 'jio', 'vodafone', 'vi recharge', 'bsnl'], icon: 'ph-device-mobile', category: 'Bills' },
+            { keywords: ['act fibernet', 'hathway', 'excitel', 'jiofiber'], icon: 'ph-wifi-high', category: 'Bills' },
+            { keywords: ['tata sky', 'tata play', 'dish tv'], icon: 'ph-television', category: 'Bills' },
+            { keywords: ['tata power', 'adani electricity', 'bescom', 'mseb'], icon: 'ph-lightning', category: 'Bills' },
+            { keywords: ['indane', 'hp gas'], icon: 'ph-fire', category: 'Bills' },
+
+            { keywords: ['apollo pharmacy', 'netmeds', 'pharmeasy', '1mg', 'medplus'], icon: 'ph-pill', category: 'Health' },
+            { keywords: ['apollo hospital', 'fortis', 'max hospital', 'manipal', 'medanta'], icon: 'ph-stethoscope', category: 'Health' },
+            { keywords: ['cult fit', 'gold gym', 'anytime fitness'], icon: 'ph-barbell', category: 'Health' },
+            { keywords: ['thyrocare', 'dr lal', 'metropolis'], icon: 'ph-flask', category: 'Health' },
+
+            { keywords: ['netflix', 'prime video', 'hotstar', 'sonyliv', 'zee5', 'jiocinema'], icon: 'ph-television', category: 'Subscriptions' },
+            { keywords: ['spotify', 'gaana', 'wynk', 'jiosaavn', 'apple music'], icon: 'ph-music-note', category: 'Subscriptions' },
+            { keywords: ['chatgpt', 'openai', 'claude', 'gemini', 'midjourney'], icon: 'ph-sparkle', category: 'Subscriptions' },
+            { keywords: ['notion', 'canva', 'figma', 'adobe', 'microsoft 365'], icon: 'ph-cloud', category: 'Subscriptions' },
+
+            { keywords: ['bookmyshow', 'pvr', 'inox'], icon: 'ph-ticket', category: 'Entertainment' },
+            { keywords: ['steam', 'playstation', 'xbox', 'nintendo', 'epic games'], icon: 'ph-game-controller', category: 'Entertainment' },
+
+            { keywords: ['zerodha', 'groww', 'upstox'], icon: 'ph-chart-line-up', category: 'Investment' },
+            { keywords: ['coursera', 'udemy', 'byju', 'unacademy', 'vedantu'], icon: 'ph-graduation-cap', category: 'Education' },
+            { keywords: ['kindle', 'audible'], icon: 'ph-book', category: 'Education' },
+            { keywords: ['supertails', 'heads up for tails'], icon: 'ph-paw-print', category: 'Personal Care' }
         ];
 
-        /* ─────────────── Merchant icon overrides ─────────────── */
-        const MERCHANT_ICONS = [
-            { keywords: ['dominos', "domino's", 'domino s'], icon: 'ph-pizza' },
-            { keywords: ['pizza hut', 'pizzahut'], icon: 'ph-pizza' },
-            { keywords: ['la pinoz', 'lapinoz'], icon: 'ph-pizza' },
-            { keywords: ['mcdonald', "mcdonald's", 'mcdelivery'], icon: 'ph-hamburger' },
-            { keywords: ['burger king', 'burgerking'], icon: 'ph-hamburger' },
-            { keywords: ["wendy's", 'wendys'], icon: 'ph-hamburger' },
-            { keywords: ['kfc', 'kentucky fried'], icon: 'ph-drumstick' },
-            { keywords: ['popeyes', 'popeye'], icon: 'ph-drumstick' },
-            { keywords: ['subway'], icon: 'ph-bread' },
-            { keywords: ['taco bell', 'tacobell'], icon: 'ph-bowl-food' },
-            { keywords: ['barbeque nation', 'bbq nation'], icon: 'ph-bowl-steam' },
-            { keywords: ['haldiram', "haldiram's", 'haldirams', 'bikanervala', 'bikanerwala'], icon: 'ph-bowl-food' },
-            { keywords: ['biryani blues', 'behrouz', 'bawarchi', 'paradise biryani'], icon: 'ph-bowl-food' },
-            { keywords: ['saravana bhavan', 'sagar ratna', 'udupi'], icon: 'ph-bowl-food' },
-            { keywords: ['starbucks', 'dunkin'], icon: 'ph-coffee' },
-            { keywords: ['cafe coffee day', 'ccd', 'blue tokai', 'third wave coffee', 'third wave'], icon: 'ph-coffee' },
-            { keywords: ['chai point', 'chai sutta'], icon: 'ph-tea-bag' },
-            { keywords: ['baskin robbins', 'baskin-robbins', 'baskin', 'haagen dazs', 'haagen-dazs', 'naturals ice cream'], icon: 'ph-ice-cream' },
-            { keywords: ['amul', 'mother dairy', 'motherdairy', 'heritage dairy', 'heritage foods', 'britannia', 'nestle', 'dabur', 'yakult', 'danone'], icon: MILK_BOTTLE_ICON },
-            { keywords: ['paneer', 'butter', 'ghee', 'curd', 'yogurt', 'yoghurt', 'cheese', 'milk'], icon: MILK_BOTTLE_ICON },
-            { keywords: ['amazon', 'amazon.in', 'amazon fresh', 'amazon now'], icon: 'ph-shopping-cart' },
-            { keywords: ['flipkart', 'snapdeal', 'shopclues'], icon: 'ph-shopping-cart' },
-            { keywords: ['myntra', 'ajio', 'meesho', 'limeroad', 'tata cliq'], icon: 'ph-t-shirt' },
-            { keywords: ['nykaa fashion'], icon: 'ph-dress' },
-            { keywords: ['nykaa beauty', 'nykaa', 'sephora', 'ulta', 'mamaearth', 'plum', 'sugar cosmetics', 'wow skin'], icon: 'ph-sparkle' },
-            { keywords: ['nike', 'adidas', 'puma', 'reebok', 'asics', 'under armour', 'decathlon'], icon: 'ph-sneaker' },
-            { keywords: ['zara', 'h&m', 'h & m', 'uniqlo', 'westside', 'pantaloons', 'max fashion', 'lifestyle store'], icon: 'ph-t-shirt' },
-            { keywords: ['ikea', 'pepperfry', 'urban ladder', 'wakefit'], icon: 'ph-armchair' },
-            { keywords: ['lenskart', 'titan eye', 'vision express'], icon: 'ph-glasses' },
-            { keywords: ['croma', 'reliance digital', 'vijay sales'], icon: 'ph-laptop' },
-            { keywords: ['fastrack', 'titan', 'tanishq', 'kalyan jewellers'], icon: 'ph-watch' },
-            { keywords: ['bigbasket', 'big basket'], icon: 'ph-basket' },
-            { keywords: ['zepto', 'blinkit', 'blink it', 'grofers', 'instamart', 'swiggy instamart'], icon: 'ph-lightning' },
-            { keywords: ['dmart', 'd mart', 'reliance fresh', 'more supermarket', 'spencer', 'natures basket', "nature's basket"], icon: 'ph-shopping-cart' },
-            { keywords: ['jiomart', 'jio mart'], icon: 'ph-shopping-cart' },
-            { keywords: ['swiggy', 'swiggy genie'], icon: 'ph-fork-knife' },
-            { keywords: ['zomato', 'zomato gold'], icon: 'ph-fork-knife' },
-            { keywords: ['eatsure', 'faasos', 'box8', 'freshmenu'], icon: 'ph-fork-knife' },
-            { keywords: ['uber', 'uber go', 'uber premier', 'uber eats'], icon: 'ph-taxi' },
-            { keywords: ['ola cab', 'ola cabs', 'ola auto', 'olacabs', 'ola money'], icon: 'ph-taxi' },
-            { keywords: ['rapido', 'rapido bike'], icon: 'ph-motorcycle' },
-            { keywords: ['blusmart', 'blu smart', 'indrive', 'in drive', 'namma yatri', 'nammayatri'], icon: 'ph-taxi' },
-            { keywords: ['yulu', 'bounce', 'vogo'], icon: 'ph-bicycle' },
-            { keywords: ['dmrc', 'bmrcl', 'metro card', 'metro recharge'], icon: 'ph-train' },
-            { keywords: ['irctc', 'indian rail', 'indian railways', 'redrail'], icon: 'ph-train' },
-            { keywords: ['redbus', 'red bus', 'abhibus'], icon: 'ph-bus' },
-            { keywords: ['air india', 'indigo', 'spicejet', 'vistara', 'akasa', 'go first', 'goair', 'emirates', 'qatar airways', 'lufthansa'], icon: 'ph-airplane' },
-            { keywords: ['makemytrip', 'make my trip', 'goibibo', 'ixigo', 'yatra', 'cleartrip', 'easemytrip'], icon: 'ph-airplane' },
-            { keywords: ['oyo', 'oyorooms', 'treebo', 'fab hotels'], icon: 'ph-bed' },
-            { keywords: ['airbnb'], icon: 'ph-house-line' },
-            { keywords: ['indian oil', 'iocl', 'indianoil'], icon: 'ph-gas-pump' },
-            { keywords: ['hp petrol', 'hindustan petroleum', 'hpcl', 'hp gas'], icon: 'ph-gas-pump' },
-            { keywords: ['bharat petroleum', 'bpcl'], icon: 'ph-gas-pump' },
-            { keywords: ['shell', 'shell petrol', 'shell select', 'nayara', 'nayara energy', 'essar oil', 'reliance petro'], icon: 'ph-gas-pump' },
-            { keywords: ['airtel', 'airtel xstream', 'airtel fiber', 'airtel prepaid', 'airtel postpaid'], icon: 'ph-device-mobile' },
-            { keywords: ['jio', 'jio recharge', 'jiofiber', 'jio fiber', 'jio postpaid'], icon: 'ph-device-mobile' },
-            { keywords: ['vodafone idea', 'vodafone', 'idea cellular', 'vi recharge'], icon: 'ph-device-mobile' },
-            { keywords: ['bsnl', 'bsnl broadband'], icon: 'ph-device-mobile' },
-            { keywords: ['act fibernet', 'act broadband', 'actfibernet', 'hathway', 'excitel', 'you broadband'], icon: 'ph-wifi-high' },
-            { keywords: ['tata sky', 'tata play', 'dish tv', 'd2h', 'sun direct'], icon: 'ph-television' },
-            { keywords: ['tata power', 'tatapower', 'adani electricity', 'adani power', 'torrent power', 'cesc', 'bspl'], icon: 'ph-lightning' },
-            { keywords: ['bescom', 'mseb', 'tneb', 'pspcl', 'uppcl', 'bses', 'brpl', 'bypl', 'discom'], icon: 'ph-lightning' },
-            { keywords: ['indane', 'hp gas cylinder', 'bharat gas', 'lpg cylinder'], icon: 'ph-fire' },
-            { keywords: ['jal board', 'bwssb', 'water bill', 'municipal water'], icon: 'ph-drop' },
-            { keywords: ['apollo pharmacy', 'apollo 24/7', 'apollo247'], icon: 'ph-pill' },
-            { keywords: ['netmeds', 'net meds', 'pharmeasy', 'pharm easy', '1mg', 'tata 1mg', 'medplus', 'med plus', 'wellness forever'], icon: 'ph-pill' },
-            { keywords: ['practo'], icon: 'ph-stethoscope' },
-            { keywords: ['cult fit', 'cult.fit', 'cultfit', 'gold gym', "gold's gym", 'anytime fitness'], icon: 'ph-barbell' },
-            { keywords: ['apollo hospital', 'fortis', 'max hospital', 'manipal', 'medanta', 'aiims', 'narayana health'], icon: 'ph-stethoscope' },
-            { keywords: ['thyrocare', 'dr lal', 'metropolis', 'pathkind', 'healthians', 'pathology', 'lab test'], icon: 'ph-test-tube' },
-            { keywords: ['netflix', 'prime video', 'amazon prime', 'primevideo', 'hotstar', 'disney+', 'disney plus', 'jiocinema', 'sonyliv', 'zee5', 'voot', 'aha', 'apple tv'], icon: 'ph-television' },
-            { keywords: ['spotify', 'gaana', 'wynk', 'jiosaavn', 'apple music', 'youtube music', 'youtube premium', 'tidal'], icon: 'ph-music-note' },
-            { keywords: ['bookmyshow', 'book my show', 'ticketmaster', 'paytm insider'], icon: 'ph-ticket' },
-            { keywords: ['pvr cinemas', 'pvr', 'inox', 'cinepolis', 'miraj'], icon: 'ph-film-strip' },
-            { keywords: ['steam', 'playstation', 'xbox', 'nintendo', 'epic games', 'riot games', 'valorant', 'bgmi', 'psn'], icon: 'ph-game-controller' },
-            { keywords: ['chatgpt', 'openai', 'chat gpt', 'claude', 'anthropic', 'gemini', 'google gemini', 'bard', 'midjourney', 'dall-e', 'dalle', 'copilot'], icon: 'ph-sparkle' },
-            { keywords: ['notion', 'obsidian', 'evernote', 'onenote'], icon: 'ph-notebook' },
-            { keywords: ['canva', 'figma', 'adobe', 'photoshop', 'illustrator', 'premiere pro'], icon: 'ph-paint-brush' },
-            { keywords: ['microsoft 365', 'office 365', 'microsoft office'], icon: 'ph-file-text' },
-            { keywords: ['google one', 'google workspace', 'g suite', 'dropbox', 'icloud', 'onedrive', 'google drive'], icon: 'ph-cloud' },
-            { keywords: ['vercel', 'netlify', 'aws', 'amazon web services', 'heroku', 'digitalocean'], icon: 'ph-cloud' },
-            { keywords: ['zerodha', 'groww', 'upstox', 'angel one', 'icici direct', 'hdfc securities', 'kotak securities', '5paisa'], icon: 'ph-chart-line-up' },
-            { keywords: ['coursera', 'udemy', 'edx', 'khan academy', 'byju', "byju's", 'unacademy', 'vedantu', 'physics wallah'], icon: 'ph-graduation-cap' },
-            { keywords: ['kindle', 'audible', 'storytel'], icon: 'ph-book' },
-            { keywords: ['supertails', 'heads up for tails', 'petsworld', 'pawfect'], icon: 'ph-paw-print' }
+        /* ─────────────── General Rules (Fallback) ─────────────── */
+        const SMART_RULES = [
+            { keywords: ['flight', 'airlines', 'plane ticket'], icon: 'ph-airplane', category: 'Travel' },
+            { keywords: ['hotel booking', 'homestay'], icon: 'ph-bed', category: 'Travel' },
+            { keywords: ['passport', 'visa fee'], icon: 'ph-globe', category: 'Travel' },
+            { keywords: ['auto ride', 'cab fare', 'taxi', 'ride'], icon: 'ph-taxi', category: 'Transportation' },
+            { keywords: ['toll', 'parking', 'fastag'], icon: 'ph-car', category: 'Transportation' },
+            { keywords: ['petrol', 'diesel', 'fuel', 'cng'], icon: 'ph-gas-pump', category: 'Transportation' },
+            { keywords: ['puncture', 'mechanic', 'garage', 'car wash'], icon: 'ph-scooter', category: 'Transportation' },
+            { keywords: ['doctor', 'physician', 'consultation', 'checkup'], icon: 'ph-heartbeat', category: 'Health' },
+            { keywords: ['medicine', 'tablet', 'chemist'], icon: 'ph-pill', category: 'Health' },
+            { keywords: ['blood test', 'scan', 'mri', 'pathology'], icon: 'ph-flask', category: 'Health' },
+            { keywords: ['dentist', 'dental', 'tooth'], icon: 'ph-tooth', category: 'Health' },
+            { keywords: ['gym', 'fitness', 'yoga', 'zumba'], icon: 'ph-barbell', category: 'Health' },
+            { keywords: ['salon', 'spa', 'haircut', 'parlour', 'barber'], icon: 'ph-scissors', category: 'Personal Care' },
+            { keywords: ['makeup', 'perfume', 'skincare'], icon: 'ph-sparkle', category: 'Personal Care' },
+            { keywords: ['cinema', 'movie ticket', 'theatre', 'concert'], icon: 'ph-ticket', category: 'Entertainment' },
+            { keywords: ['gaming', 'valoran', 'bgmi'], icon: 'ph-game-controller', category: 'Entertainment' },
+            { keywords: ['salary', 'payroll', 'employer'], icon: 'ph-briefcase', category: 'Salary' },
+            { keywords: ['freelance', 'client payment', 'invoice', 'upwork'], icon: 'ph-laptop', category: 'Freelance' },
+            { keywords: ['refund', 'cashback', 'return', 'reversal'], icon: 'ph-arrow-u-up-left', category: 'Refund' },
+            { keywords: ['interest', 'dividend', 'mutual fund', 'stock'], icon: 'ph-chart-bar', category: 'Investment' },
+            { keywords: ['rent payment', 'landlord', 'house rent', 'hostel fee', 'maintenance'], icon: 'ph-house-line', category: 'Rent' },
+            { keywords: ['gift', 'present', 'wedding gift', 'puja', 'festival'], icon: 'ph-gift', category: 'Family' },
+            { keywords: ['school fee', 'college fee', 'tuition', 'coaching'], icon: 'ph-graduation-cap', category: 'Education' },
+            { keywords: ['book', 'novel', 'stationery'], icon: 'ph-book', category: 'Education' },
+            { keywords: ['restaurant', 'dhaba', 'biryani', 'burger', 'pizza', 'lunch', 'dinner', 'snacks'], icon: 'ph-fork-knife', category: 'Food' },
+            { keywords: ['grocery', 'vegetables', 'fruits', 'mandi', 'kirana'], icon: 'ph-basket', category: 'Groceries' }
         ];
 
         function findSmartRule(text) {
             if (!text) return null;
             const lower = text.toLowerCase().trim();
             if (!lower) return null;
-            let merchantIcon = null;
+
+            // 1. Check Merchants First (Guaranteed Icon + Category)
             for (const rule of MERCHANT_ICONS) {
                 for (const kw of rule.keywords) {
-                    if (lower.includes(kw)) { merchantIcon = rule.icon; break; }
+                    if (lower.includes(kw)) {
+                        return { icon: rule.icon, category: rule.category };
+                    }
                 }
-                if (merchantIcon) break;
             }
-            let categoryRule = null;
+            // 2. Check General Rules
             for (const rule of SMART_RULES) {
                 for (const kw of rule.keywords) {
-                    if (lower.includes(kw)) { categoryRule = rule; break; }
+                    if (lower.includes(kw)) {
+                        return { icon: rule.icon, category: rule.category };
+                    }
                 }
-                if (categoryRule) break;
             }
-            if (!merchantIcon && !categoryRule) return null;
-            return { icon: merchantIcon || categoryRule.icon, category: categoryRule ? categoryRule.category : null };
-        }
-
-        /* ─────────────── Dynamic Icon Loading ─────────────── */
-        // Fetches the full, official list of every Phosphor icon name and
-        // merges it into CATEGORY_ICONS so no icon is ever missing.
-        async function loadAllPhosphorIconNames() {
-            try {
-                const response = await fetch('https://cdn.jsdelivr.net/npm/@phosphor-icons/web@2.1.2/src/regular/selection.json');
-                if (!response.ok) throw new Error('Failed to fetch icon manifest');
-                const manifest = await response.json();
-                if (!manifest.icons || !Array.isArray(manifest.icons)) throw new Error('Invalid manifest format');
-
-                const allIconNames = manifest.icons
-                    .map(icon => icon.properties?.name)
-                    .filter(name => typeof name === 'string' && name.length > 0)
-                    .map(name => `ph-${name}`);
-
-                // Merge and deduplicate.
-                CATEGORY_ICONS = [...new Set([...CATEGORY_ICONS, ...allIconNames])];
-                console.log(`Loaded ${allIconNames.length} Phosphor icon names. Total available: ${CATEGORY_ICONS.length}`);
-            } catch (error) {
-                console.warn('Could not load full Phosphor icon list. Falling back to built-in short list.', error);
-            }
+            return null;
         }
 
         const DEFAULT_AVATAR_SVG = '<i class="ph ph-user text-xl text-app-text"></i>';
@@ -1004,24 +928,49 @@
 
         /* ─────────────── Backup / Import ─────────────── */
         async function saveBackupFile(json, fileName) {
-            // 1) Capacitor native
             const cap = window.Capacitor;
-            if (cap && cap.isNativePlatform && cap.isNativePlatform() && cap.Plugins && cap.Plugins.Filesystem && cap.Plugins.Share) {
+            const plugins = cap && cap.Plugins ? cap.Plugins : {};
+
+            // Android APK: save a real .json file in the user's public Documents folder.
+            // This avoids placing the only copy in the temporary CACHE folder/share sheet.
+            if (cap && cap.isNativePlatform && cap.isNativePlatform() && plugins.Filesystem) {
                 try {
-                    const { Filesystem, Share } = cap.Plugins;
-                    const write = await Filesystem.writeFile({ path: fileName, data: json, directory: 'CACHE', encoding: 'utf8' });
-                    await Share.share({ title: 'Fintly Backup', url: write.uri, dialogTitle: 'Save Fintly Backup' });
-                    return { ok: true, via: 'native' };
+                    const { Filesystem } = plugins;
+                    const folder = 'Fintly Backups';
+                    try {
+                        await Filesystem.mkdir({ path: folder, directory: 'DOCUMENTS', recursive: true });
+                    } catch (_) { /* Folder may already exist. */ }
+                    const write = await Filesystem.writeFile({
+                        path: `${folder}/${fileName}`,
+                        data: json,
+                        directory: 'DOCUMENTS',
+                        encoding: 'utf8',
+                        recursive: true
+                    });
+                    return { ok: true, via: 'native-documents', uri: write && write.uri };
                 } catch (e) {
-                    if (e && e.message && /cancel/i.test(e.message)) return { ok: false, canceled: true };
+                    console.warn('Direct Documents backup failed; trying share fallback:', e);
+                    // Some Android builds restrict public Documents access. Keep a usable fallback.
+                    if (plugins.Filesystem && plugins.Share) {
+                        try {
+                            const write = await plugins.Filesystem.writeFile({
+                                path: fileName, data: json, directory: 'CACHE', encoding: 'utf8'
+                            });
+                            await plugins.Share.share({ title: 'Fintly Backup', url: write.uri, dialogTitle: 'Save Fintly Backup' });
+                            return { ok: true, via: 'native-share' };
+                        } catch (shareError) {
+                            if (shareError && /cancel/i.test(shareError.message || '')) return { ok: false, canceled: true };
+                        }
+                    }
                 }
             }
-            // 2) File System Access API
+
+            // Laptop/desktop browser: show a normal Save As dialog when supported.
             if (typeof window.showSaveFilePicker === 'function') {
                 try {
                     const handle = await window.showSaveFilePicker({
                         suggestedName: fileName,
-                        types: [{ description: 'JSON backup', accept: { 'application/json': ['.json'] } }]
+                        types: [{ description: 'Fintly JSON backup', accept: { 'application/json': ['.json'] } }]
                     });
                     const writable = await handle.createWritable();
                     await writable.write(json);
@@ -1031,9 +980,10 @@
                     if (e && e.name === 'AbortError') return { ok: false, canceled: true };
                 }
             }
-            // 3) Blob anchor — MUST NOT be display:none
+
+            // Fallback for browsers without the File System Access API.
             try {
-                const blob = new Blob([json], { type: 'application/json' });
+                const blob = new Blob([json], { type: 'application/json;charset=utf-8' });
                 const url = URL.createObjectURL(blob);
                 const a = document.createElement('a');
                 a.href = url;
@@ -1045,6 +995,31 @@
                 setTimeout(() => { a.remove(); URL.revokeObjectURL(url); }, 5000);
                 return { ok: true, via: 'blob' };
             } catch (e) { return { ok: false }; }
+        }
+
+        async function shareBackupFile(json, fileName) {
+            const cap = window.Capacitor;
+            const plugins = cap && cap.Plugins ? cap.Plugins : {};
+            try {
+                if (cap && cap.isNativePlatform && cap.isNativePlatform() && plugins.Filesystem && plugins.Share) {
+                    const write = await plugins.Filesystem.writeFile({
+                        path: fileName, data: json, directory: 'CACHE', encoding: 'utf8'
+                    });
+                    await plugins.Share.share({ title: 'Fintly Backup', url: write.uri, dialogTitle: 'Share Fintly Backup' });
+                    return true;
+                }
+                if (navigator.canShare) {
+                    const file = new File([json], fileName, { type: 'application/json' });
+                    if (navigator.canShare({ files: [file] })) {
+                        await navigator.share({ files: [file], title: 'Fintly Backup' });
+                        return true;
+                    }
+                }
+                showToast('Sharing is not supported on this device');
+            } catch (e) {
+                if (e && e.name !== 'AbortError') showToast('Share failed');
+            }
+            return false;
         }
 
         function exportData() {
@@ -1062,10 +1037,10 @@
             overlay.innerHTML = `
                 <div class="bg-app-sec border border-app-border rounded-2xl p-5 w-full max-w-sm">
                     <h3 class="text-base font-semibold mb-1">Backup Data</h3>
-                    <p class="text-xs text-app-mut mb-4">If Download doesn't save the file, try Share or Copy.</p>
+                    <p class="text-xs text-app-mut mb-4">Save a valid Fintly <strong>.json</strong> backup. On Android, it will be saved in <strong>Documents / Fintly Backups</strong>. On your laptop, choose where to save it.</p>
                     <div class="flex flex-col gap-2">
-                        <button id="backup-share-btn" class="w-full py-3 rounded-xl bg-app-text text-app-bg text-sm font-semibold press-effect flex items-center justify-center gap-2"><i class="ph ph-share-network text-base"></i> Share / Save File</button>
-                        <button id="backup-download-btn" class="w-full py-3 rounded-xl bg-app-card border border-app-border text-sm font-medium press-effect flex items-center justify-center gap-2"><i class="ph ph-download-simple text-base"></i> Download File</button>
+                        <button id="backup-save-btn" class="w-full py-3 rounded-xl bg-app-text text-app-bg text-sm font-semibold press-effect flex items-center justify-center gap-2"><i class="ph ph-download-simple text-base"></i> Save to Device</button>
+                        <button id="backup-share-btn" class="w-full py-3 rounded-xl bg-app-card border border-app-border text-sm font-medium press-effect flex items-center justify-center gap-2"><i class="ph ph-share-network text-base"></i> Share Backup</button>
                         <button id="backup-copy-btn" class="w-full py-3 rounded-xl bg-app-card border border-app-border text-sm font-medium press-effect flex items-center justify-center gap-2"><i class="ph ph-copy text-base"></i> Copy JSON</button>
                         <button id="backup-cancel-btn" class="w-full py-3 rounded-xl bg-transparent border border-app-border text-sm font-medium text-app-mut press-effect">Cancel</button>
                     </div>
@@ -1074,36 +1049,27 @@
             const close = () => overlay.remove();
             overlay.addEventListener('click', e => { if (e.target === overlay) close(); });
 
-            overlay.querySelector('#backup-share-btn').onclick = async () => {
-                try {
-                    if (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.Filesystem && window.Capacitor.Plugins.Share) {
-                        const { Filesystem, Share } = window.Capacitor.Plugins;
-                        const write = await Filesystem.writeFile({ path: fileName, data: json, directory: 'CACHE', encoding: 'utf8' });
-                        await Share.share({ title: 'Fintly Backup', url: write.uri, dialogTitle: 'Save Fintly Backup' });
-                        showToast('Backup shared'); close(); return;
-                    }
-                    if (navigator.canShare) {
-                        const file = new File([json], fileName, { type: 'application/json' });
-                        if (navigator.canShare({ files: [file] })) {
-                            await navigator.share({ files: [file], title: 'Fintly Backup' });
-                            showToast('Backup shared'); close(); return;
-                        }
-                    }
-                    showToast('Sharing not supported — use Download or Copy');
-                } catch (e) {
-                    if (e && e.name !== 'AbortError') showToast('Share failed — use Download or Copy');
+            overlay.querySelector('#backup-save-btn').onclick = async () => {
+                const btn = overlay.querySelector('#backup-save-btn');
+                btn.disabled = true;
+                btn.innerHTML = '<i class="ph ph-spinner-gap animate-spin"></i> Saving...';
+                const result = await saveBackupFile(json, fileName);
+                if (result.canceled) { btn.disabled = false; btn.innerHTML = '<i class="ph ph-download-simple text-base"></i> Save to Device'; return; }
+                if (result.ok) {
+                    if (result.via === 'native-documents') showToast('Saved in Documents / Fintly Backups');
+                    else if (result.via === 'native-share') showToast('Choose Files or Drive in the share menu');
+                    else if (result.via === 'blob') showToast('Backup download started');
+                    else showToast('Backup saved');
+                    close();
+                } else {
+                    btn.disabled = false;
+                    btn.innerHTML = '<i class="ph ph-download-simple text-base"></i> Save to Device';
+                    showToast('Could not save backup — try Share Backup');
                 }
             };
 
-            overlay.querySelector('#backup-download-btn').onclick = async () => {
-                const result = await saveBackupFile(json, fileName);
-                if (result.canceled) return;
-                if (result.ok) {
-                    showToast(result.via === 'blob' ? 'If nothing appeared, use Share or Copy' : 'Backup saved');
-                    close();
-                } else {
-                    showToast('Download failed — try Share or Copy instead');
-                }
+            overlay.querySelector('#backup-share-btn').onclick = async () => {
+                if (await shareBackupFile(json, fileName)) { showToast('Backup shared'); close(); }
             };
 
             overlay.querySelector('#backup-copy-btn').onclick = async () => {
@@ -1127,11 +1093,30 @@
             if (!file) return;
             const reader = new FileReader();
             reader.onload = (e) => {
-                const text = e.target.result;
-                const extension = file.name.toLowerCase();
-                if (extension.endsWith('.json')) processImportJSON(text);
-                else if (extension.endsWith('.csv')) processImportCSV(text);
-                else showToast('Unsupported file. Please use .json or .csv');
+                const text = e.target.result.trim();
+                if (!text) {
+                    showToast('File is empty');
+                    event.target.value = '';
+                    return;
+                }
+                try {
+                    const data = JSON.parse(text);
+                    if (data.transactions || data.accounts) {
+                        processImportJSON(text);
+                        event.target.value = '';
+                        return;
+                    }
+                } catch (err) {}
+                const lines = text.split(/\r?\n/).filter(l => l.trim());
+                if (lines.length >= 2) {
+                    const firstLine = lines[0].toLowerCase();
+                    if (firstLine.includes(',') && (firstLine.includes('date') || firstLine.includes('amount'))) {
+                        processImportCSV(text);
+                        event.target.value = '';
+                        return;
+                    }
+                }
+                showToast('Unsupported or invalid backup file format.');
                 event.target.value = '';
             };
             reader.readAsText(file);
@@ -2395,11 +2380,25 @@
             const others = state.draftTx.splits.filter(s => s.name !== 'Me').map(s => s.name);
             const cpVal = (document.getElementById('tx-counterparty').value || '').trim();
             const noteVal = (document.getElementById('tx-note').value || '').trim();
+            
+            // Final smart detection pass
             let finalIcon = state.draftTx.customIcon || '';
-            if (!finalIcon && (cpVal || noteVal)) { const match = findSmartRule(cpVal + ' ' + noteVal); if (match) finalIcon = match.icon; }
+            let finalCategory = state.draftTx.category;
+            if (!state.draftTx._manualCategoryOverride && (cpVal || noteVal)) {
+                const match = findSmartRule(cpVal + ' ' + noteVal);
+                if (match) {
+                    if (match.icon) finalIcon = match.icon;
+                    if (match.category) {
+                        const catList = appCategories[type] || appCategories.expense;
+                        const found = catList.find(c => c.name.toLowerCase() === match.category.toLowerCase());
+                        if (found) finalCategory = found.name;
+                    }
+                }
+            }
+
             const newTx = {
                 id: editingTxId !== null ? editingTxId : Date.now(),
-                type, amount: +amt.toFixed(2), category: state.draftTx.category,
+                type, amount: +amt.toFixed(2), category: finalCategory,
                 counterparty: cpVal, customIcon: finalIcon, note: noteVal,
                 date: state.draftTx.date || new Date().toISOString(),
                 paymentMethod: state.draftTx.paymentMethod, paymentSubtype: state.draftTx.paymentSubtype,
@@ -2980,9 +2979,7 @@
         }
 
         /* ─────────────── Boot ─────────────── */
-        (async function bootFintly() {
-            // Fetch the complete Phosphor icon list before rendering anything.
-            await loadAllPhosphorIconNames();
+        (function bootFintly() {
             migrateCategories();
             migrateIcons();
             updateCurrencySymbols();
