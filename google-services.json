@@ -15,13 +15,34 @@
       },
       "oauth_client": [
         {
-          "client_id": "770749227500-9jl7g1e3019ngvoujujsh3laobrd1525.apps.googleusercontent.com",
-          "client_type": 1,
-          "android_info": {
-            "package_name": "com.fintly.app",
-            "certificate_hash": "911a1ea99b142ac76ed9fd039c579db760b4baa7"
-          }
-        },
+          "client_id": "770749227500-bcuelbshtnapo4ndmm7tnnhmvbpjuqhm.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCH3gvUYgbKp2guyNyEz7LQ_DL81ZHBWZo"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "770749227500-bcuelbshtnapo4ndmm7tnnhmvbpjuqhm.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:770749227500:android:97c02675dcfb2ec12520c9",
+        "android_client_info": {
+          "package_name": "com.shardul.fintly"
+        }
+      },
+      "oauth_client": [
         {
           "client_id": "770749227500-bcuelbshtnapo4ndmm7tnnhmvbpjuqhm.apps.googleusercontent.com",
           "client_type": 3
