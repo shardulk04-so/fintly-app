@@ -61,7 +61,7 @@ jobs:
           with open(strings_path, "w") as f:
               f.write(xml)
 
-          main_activity_path = "android/app/src/main/java/com/fintly/app/MainActivity.java"
+          main_activity_path = 'android/app/src/main/java/com/shardul/fintly/MainActivity.java'
           java_code = """package com.fintly.app;
 
           import android.graphics.Color;
