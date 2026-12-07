@@ -116,8 +116,8 @@ jobs:
       - name: Cache Android Debug Keystore
         uses: actions/cache@v4
         with:
-          path: ~/.android/debug.keystore
-          key: fintly-debug-keystore-v2
+          path: ~/.config/.android/debug.keystore
+          key: fintly-debug-keystore-v3
 
       - name: Build Debug APK
         run: |
