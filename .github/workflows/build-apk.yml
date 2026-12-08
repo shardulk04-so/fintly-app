@@ -29,10 +29,21 @@ jobs:
 
       - name: Initialize and Sync Capacitor
         run: |
+          if [ -f android/app/google-services.json ]; then
+            cp android/app/google-services.json /tmp/google-services.json
+          elif [ -f google-services.json ]; then
+            cp google-services.json /tmp/google-services.json
+          fi
           rm -rf android
           npx cap add android
+          if [ -f /tmp/google-services.json ]; then
+            cp /tmp/google-services.json android/app/google-services.json
+          fi
           npx cap sync android
           python3 - << 'EOF'
+          import json
+          import os
+
           vars_path = "android/variables.gradle"
           with open(vars_path, "r") as f:
               vars_gradle = f.read()
@@ -51,18 +62,31 @@ jobs:
           with open(gradle_path, "w") as f:
               f.write(gradle)
 
-          strings_path = "android/app/src/main/res/values/strings.xml"
-          with open(strings_path, "r") as f:
-              xml = f.read()
-          xml = xml.replace(
-              "</resources>",
-              '    <string name="default_web_client_id" translatable="false">770749227500-bcuelbshtnapo4ndmm7tnnhmvbpjuqhm.apps.googleusercontent.com</string>\n</resources>'
-          )
-          with open(strings_path, "w") as f:
-              f.write(xml)
+          gs_path = "android/app/google-services.json"
+          has_web_client_in_gs = False
+          if os.path.exists(gs_path):
+              with open(gs_path, "r") as f:
+                  gs_data = json.load(f)
+              for client in gs_data.get("client", []):
+                  pkg = client.get("client_info", {}).get("android_client_info", {}).get("package_name")
+                  if pkg == "com.shardul.fintly":
+                      oauths = client.get("oauth_client", []) + client.get("services", {}).get("appinvite_service", {}).get("other_platform_oauth_client", [])
+                      if any(o.get("client_type") == 3 for o in oauths):
+                          has_web_client_in_gs = True
 
-          main_activity_path = 'android/app/src/main/java/com/shardul/fintly/MainActivity.java'
-          java_code = """package com.fintly.app;
+          if not has_web_client_in_gs:
+              strings_path = "android/app/src/main/res/values/strings.xml"
+              with open(strings_path, "r") as f:
+                  xml = f.read()
+              xml = xml.replace(
+                  "</resources>",
+                  '    <string name="default_web_client_id" translatable="false">770749227500-bcuelbshtnapo4ndmm7tnnhmvbpjuqhm.apps.googleusercontent.com</string>\n</resources>'
+              )
+              with open(strings_path, "w") as f:
+                  f.write(xml)
+
+          main_activity_path = "android/app/src/main/java/com/shardul/fintly/MainActivity.java"
+          java_code = """package com.shardul.fintly;
 
           import android.graphics.Color;
           import android.os.Bundle;
@@ -71,22 +95,13 @@ jobs:
           import android.widget.TextView;
           import com.getcapacitor.BridgeActivity;
           import com.google.firebase.FirebaseApp;
-          import com.google.firebase.FirebaseOptions;
 
           public class MainActivity extends BridgeActivity {
               @Override
               public void onCreate(Bundle savedInstanceState) {
                   try {
                       if (FirebaseApp.getApps(this).isEmpty()) {
-                          FirebaseOptions options = new FirebaseOptions.Builder()
-                              .setProjectId("fintly-67e64")
-                              .setApplicationId("1:770749227500:android:747c875bf1b85e2a2520c9")
-                              .setApiKey("AIzaSyAxpk9F18opZ2gjD_BpECiajIE_R-VcZgw")
-                              .setDatabaseUrl("https://fintly-67e64-default-rtdb.asia-southeast1.firebasedatabase.app")
-                              .setGcmSenderId("770749227500")
-                              .setStorageBucket("fintly-67e64.firebasestorage.app")
-                              .build();
-                          FirebaseApp.initializeApp(this, options);
+                          FirebaseApp.initializeApp(this);
                       }
                       super.onCreate(savedInstanceState);
                   } catch (Throwable t) {
@@ -113,20 +128,4 @@ jobs:
           distribution: 'zulu'
           java-version: '21'
 
-      - name: Cache Android Debug Keystore
-        uses: actions/cache@v4
-        with:
-          path: ~/.config/.android/debug.keystore
-          key: fintly-debug-keystore-v3
-
-      - name: Build Debug APK
-        run: |
-          cd android
-          chmod +x gradlew
-          ./gradlew assembleDebug signingReport
-
-      - name: Upload APK Artifact
-        uses: actions/upload-artifact@v4
-        with:
-          name: app-debug.apk
-          path: android/app/build/outputs/apk/debug/app-debug.apk
+      - name: Cache
